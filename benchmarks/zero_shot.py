@@ -20,11 +20,15 @@ WEIGHTS = "2db5482b20d746879bb3ef79b5203e9075a2e2b98f54ec7c2f281c1477ddc550"
 PANELS = ("recent", "sounds", "clips", "documents", "events", "vision", "motion")
 
 
-def load_model(path):
+def check_weights(path):
     if path:
         with (path / "model.safetensors").open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() != WEIGHTS:
                 raise ValueError("The benchmark requires the original Gemma 4 E2B weights")
+
+
+def load_model(path):
+    check_weights(path)
     return MMev(model_path=path)
 
 

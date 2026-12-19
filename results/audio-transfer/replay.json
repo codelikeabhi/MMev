@@ -1,0 +1,26 @@
+{
+  "digits": {
+    "test": {
+      "recordings": 200,
+      "correct": 200,
+      "shuffled_correct": 20
+    },
+    "confirmation": {
+      "recordings": 400,
+      "correct": 400,
+      "shuffled_correct": 46
+    }
+  },
+  "wildlife": {
+    "test": {
+      "recordings": 90,
+      "correct": 68,
+      "shuffled_correct": 42
+    },
+    "confirmation": {
+      "recordings": 90,
+      "correct": 47,
+      "shuffled_correct": 27
+    }
+  }
+}

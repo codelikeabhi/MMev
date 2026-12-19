@@ -58,8 +58,8 @@ def _case(source, filename, prompt, choices, label):
     }
 
 
-def audio(cache: Path) -> list[dict]:
-    """Use the first and last official test repetition per speaker and digit."""
+def audio(cache: Path, *, training=False) -> list[dict]:
+    """Use test repetitions 0 and 4, or five disjoint training repetitions."""
     path = _archive(
         cache / "fsdd.zip",
         f"https://codeload.github.com/Jakobovski/free-spoken-digit-dataset/zip/{FSDD}",
@@ -70,7 +70,7 @@ def audio(cache: Path) -> list[dict]:
     with ZipFile(path) as z:
         for speaker in SPEAKERS:
             for digit in choices:
-                for repeat in (0, 4):
+                for repeat in range(5, 50, 10) if training else (0, 4):
                     name = f"{digit}_{speaker}_{repeat}.wav"
                     raw = z.read(f"free-spoken-digit-dataset-{FSDD}/recordings/{name}")
                     target = hashlib.sha256(raw).hexdigest() + ".wav"

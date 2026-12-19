@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Select how many Gemma audio layers to run with `mmev fit-audio --select-depth`, or train a classifier on Perch or YAMNet embeddings with `--sound-model`. [Tested on 780 external recordings](results/audio-transfer/README.md), including a second set of speakers and wildlife observers.
 - Compare [862 external decisions](results/zero-shot/README.md) by source, format and option order. On a separate month of USGS events, reading one field per file improved hemisphere matching from 50/100 to 100/100.
 - Try nine examples in the full playground, change a question, omit a file or compare distributions with `POST /v1/compare`. [Check all 40 extensions](results/packed/README.md) and measure packed versus separate passes.
 

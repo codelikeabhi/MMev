@@ -6,12 +6,14 @@ import sys
 from pathlib import Path
 
 from .audio import GemmaAudioEncoder, noise_augmentation
+from .audio_depth import fit_audio, fit_sound, folded_audio, load_audio
 from .audit import LocalServer, audit, failures
 from .benchmarks import SUITES, benchmark
 from .evaluation import dataset, evaluate
 from .media import media
 from .model import MMev
 from .schema import DecisionRequest
+from .sound_models import MODELS, SoundEncoder
 from .specialist import Specialist
 
 
@@ -71,7 +73,18 @@ def main():
     listen.add_argument("file", type=Path)
     sound = commands.add_parser("fit-audio", help="Fit a specialist to labeled audio examples")
     sound.add_argument("--train", type=Path, required=True)
-    sound.add_argument("--calibration", type=Path, required=True)
+    method = sound.add_mutually_exclusive_group(required=True)
+    method.add_argument("--calibration", type=Path)
+    method.add_argument(
+        "--sound-model",
+        choices=tuple(MODELS),
+        help="Fit a frozen ONNX sound model using training rows with a fold field",
+    )
+    method.add_argument(
+        "--select-depth",
+        action="store_true",
+        help="Choose a depth and calibrate from training rows with a fold field",
+    )
     sound.add_argument("--output", type=Path, required=True)
     sound.add_argument(
         "--noise-augment",
@@ -196,8 +209,25 @@ def main():
         if args.audio_head or args.command == "fit-audio":
             if args.balance_choices or args.backend != "auto":
                 parser.error("Audio specialists have no letter options or language backend")
-            encoder = GemmaAudioEncoder(args.model, **settings)
             if args.command == "fit-audio":
+                if args.select_depth or args.sound_model:
+                    if args.noise_augment:
+                        parser.error("--noise-augment requires the separate --calibration split")
+                    if args.sound_model:
+                        if args.model or args.revision or args.device not in ("auto", "cpu"):
+                            parser.error(
+                                "--sound-model uses pinned CPU weights. Use --model-path for a local copy."
+                            )
+                        encoder = SoundEncoder(
+                            args.sound_model, model_path=args.model_path, offline=args.offline
+                        )
+                        plan = fit_sound(encoder, folded_audio(args.train))
+                    else:
+                        plan = fit_audio(folded_audio(args.train), model=args.model, **settings)
+                    plan.selected.save(args.output)
+                    print(json.dumps(plan.report(), indent=2))
+                    return
+                encoder = GemmaAudioEncoder(args.model, **settings)
                 model = Specialist.fit(
                     encoder,
                     dataset(args.train),
@@ -207,7 +237,7 @@ def main():
                 model.save(args.output)
                 print(json.dumps(model.info(), indent=2))
                 return
-            model = Specialist.load(encoder, args.audio_head)
+            model = load_audio(args.audio_head, model=args.model, **settings)
         else:
             model = MMev(
                 args.model,

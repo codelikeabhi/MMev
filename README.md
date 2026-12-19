@@ -8,7 +8,7 @@
 
 Ask yes/no, multiple-choice and scoring questions about text, images, PDFs, audio or video. Use Python, a CLI or a loopback HTTP server. Bring a compatible Transformers checkpoint or a custom scorer.
 
-**[Run locally](#run-locally)** · [Multimodal results](results/zero-shot/README.md) · [Compact playground](#compact-playground) · [Bring your own model](#bring-your-own-model) · [Research credits](#research-credits) · [Release history](CHANGELOG.md)
+**[Run locally](#run-locally)** · [Audio transfer](results/audio-transfer/README.md) · [Multimodal results](results/zero-shot/README.md) · [Compact playground](#compact-playground) · [Bring your own model](#bring-your-own-model) · [Research credits](#research-credits) · [Release history](CHANGELOG.md)
 
 ## What happens when the same information arrives in different files?
 
@@ -19,6 +19,8 @@ We tried a different approach on **100 new October pairs**. Asking for the hemis
 ![MMev accuracy by source with 95% group bootstrap intervals, from wildlife recordings to two-file decisions](results/zero-shot/accuracy.svg)
 
 The recent inputs have dates after the Gemma 4 weights were released. We used no task training on these examples. Earlier copies and base-model exposure to older benchmarks remain possible. Both methods predicted “Bird” for every wildlife recording, getting only **14/42** right. We have no matched results from Kev, Jev or Google Decisions on these files.
+
+We then used those 42 recordings to train wildlife classifiers. On a [separate confirmation set](results/audio-transfer/README.md#wildlife), MMev with Perch identified **47 of 90** animal groups correctly. The general model got **30 of the same 90** right.
 
 [Inspect the sources, paired errors and uncertainty](results/zero-shot/README.md) · [Download and score the same inputs](results/zero-shot/README.md#reproduce) · [Compare on Kev’s text benchmark](results/transfer-v4/README.md)
 
@@ -87,6 +89,15 @@ Both arms use the same frozen BGE Small checkpoint and the same labeled training
 
 ### Audio and vision results
 
+We tested small, supervised classifiers on **780 recordings** held out from fitting. Each classifier answers one fixed question.
+
+![Accuracy on 180 wildlife recordings and 600 spoken digits, with separate first and confirmation results](results/audio-transfer/accuracy.svg)
+
+- **Spoken digits.** After training on 300 FSDD clips, MMev recognized **600/600** sampled AudioMNIST digits across 60 speakers. Direct prompting got 292/600 and averaging option orders got 426/600. Three, five and twelve Gemma audio layers all reached the same accuracy. The pretrained model’s exposure to AudioMNIST is unknown.
+- **Wildlife.** Perch scored 68/90 in the first comparison and **47/90** on recordings from 90 new observers. The confirmation gain over direct prompting was **18.9 percentage points** (paired 95% interval +6.7 to +31.1). Eight of 37 predictions above the 90% confidence threshold were wrong.
+
+[Inspect the errors and sampling protocol](results/audio-transfer/README.md) · [Rebuild the classifiers and try them locally](results/audio-transfer/README.md#reproduce)
+
 | Finding | How to try it |
 | --- | --- |
 | **78/80 held-out sounds** with a supervised ESC-10 classifier. Three frozen Gemma audio blocks and a 99 KB readout handle ten labels without running the language model. | [Classify a sound](#classify-a-sound-without-running-the-language-model) |
@@ -133,6 +144,20 @@ mmev serve --audio-head runs/audio.safetensors
 ```
 
 Add `--noise-augment` to `fit-audio` to include one noisy copy per training clip. Calibration inputs stay unchanged. The saved artifact contains a question, option descriptions, feature statistics, fitted weights and temperature. Review it before sharing. Serving enforces the trained question and options. The Python [Specialist](mmev/specialist.py) also accepts your own frozen encoder with a `kind` of `text`, `image` or `audio`, a stable `signature` identifying its preprocessing and weights, and a callable that maps one decoded input to a finite feature vector.
+
+### Choose an audio layer for your task
+
+To select a depth using only the training data, give each labeled JSONL row a top-level `fold` (integer or nonempty string). Assign related clips the same `group_id` and fold. Use at least two folds. Each time one fold is held out, the remaining rows must cover every class. MMev rejects repeated decoded audio and groups that cross folds.
+
+```sh
+mmev fit-audio --train data/folded.jsonl --select-depth --output runs/custom.safetensors
+mmev evaluate data/test.jsonl --audio-head runs/custom.safetensors
+mmev serve --audio-head runs/custom.safetensors
+```
+
+MMev chooses the shallowest layer with the best held-out accuracy across folds. It fits the temperature on those predictions, refits the classifier on all training clips and loads just the selected prefix for inference. Keep a separate test set to measure accuracy after selection.
+
+For a frozen CPU sound encoder, install `python -m pip install -e '.[audio,serve]'` and replace `--select-depth` with `--sound-model perch` or `--sound-model yamnet`. The saved head identifies the encoder. Perch averages embeddings across five-second windows for longer clips. The wildlife benchmark tested only the first five seconds. Noise augmentation requires the separate `--calibration` option.
 
 ## Balance multiple-choice positions
 
@@ -349,6 +374,8 @@ The [Kev-0.8B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d
 - [Kev’s evaluation suites](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/evals) supply the transfer-v4, decision-v2 and devtools-v1 examples. We use its adaptation of [NVIDIA When2Call](https://huggingface.co/datasets/nvidia/When2Call) to test when an assistant should use a tool or request more information.
 - [Wu et al., TinyCLIP](https://arxiv.org/abs/2309.12314) supplies the compact vision and text encoders. We [export the two towers](benchmarks/export_media.py) and compare descriptions with pooled visual features from photos, rendered pages and video frames.
 - [Google’s YAMNet](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet) supplies the audio embeddings through [mydubber-org’s ONNX conversion](https://huggingface.co/mydubber-org/yamnet-onnx/tree/fc1697c7001385c7aead5a7411cf0474a4812a5d). We fit the browser readout on ESC-10 folds 1–4.
+- [Pasad, Shi and Livescu](https://arxiv.org/abs/2211.03929) studied how speech representations vary by layer. MMev [compares each audio layer](mmev/audio_depth.py) by grouped classification accuracy. We fit on the [Free Spoken Digit Dataset](https://github.com/Jakobovski/free-spoken-digit-dataset) and tested on [Becker et al., AudioMNIST](https://www.sciencedirect.com/science/article/pii/S0016003223007536).
+- [Van Merriënboer et al., Perch 2.0](https://arxiv.org/abs/2508.04665) provides wildlife embeddings through [Calotriton’s hosted ONNX conversion](https://huggingface.co/Calotriton/perch-v2-onnx/tree/bb0f724ee99fa4e0dc3637d8bbdc6a0e26660480). See the [iNaturalist recording credits](benchmarks/wildlife_confirm.json) and [evaluation protocol](results/audio-transfer/README.md#protocol).
 - The [Google Decisions media table](https://aistudio.google.com/docs/decisions-api#media) informed the file format tests. The **Credits** link in the [compact playground](#compact-playground) and the bundled `media/credits.txt` cover the weights, sample files, PDF.js, HEIC decoder, FFmpeg and runtime licenses.
 - [Xin et al., DeeBERT](https://aclanthology.org/2020.acl-main.204/) inspired intermediate exits. [Our implementation](mmev/text.py) selects one exit per task using validation accuracy and loads just that prefix. DeeBERT uses input-dependent exits.
 - [Xiao et al., C-Pack](https://arxiv.org/abs/2309.07597) describes the BGE family. We use [BGE Small English v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a), average the non-padding token states and fit supervised ridge classifiers. [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) runs the exported stages in the local compact playground.

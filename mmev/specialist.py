@@ -135,13 +135,18 @@ class Specialist:
         return cls(encoder, question, head, temperature(head.logits(valid), target))
 
     def _metadata(self):
-        return {
+        metadata = {
             "format": "mmev-ridge-v1",
             "kind": self.encoder.kind,
             "encoder": self.revision,
             "question": self.question.model_dump_json(),
             "temperature": str(self.temperature),
         }
+        # Keep existing three-layer artifacts byte-compatible.
+        depth = getattr(self.encoder, "layers", None)
+        if self.encoder.kind == "audio" and type(depth) is int and depth != 3:
+            metadata["audio_layers"] = str(depth)
+        return metadata
 
     def save(self, path):
         path = Path(path)
@@ -184,6 +189,12 @@ class Specialist:
             "device": str(self.device) if self.device else None,
             "temperature": self.temperature,
             "head_sha256": digest.hexdigest(),
+            **(
+                {"audio_layers": self.encoder.layers}
+                if self.encoder.kind == "audio"
+                and type(getattr(self.encoder, "layers", None)) is int
+                else {}
+            ),
         }
 
     @torch.inference_mode()

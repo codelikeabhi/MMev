@@ -44,7 +44,14 @@ class GemmaAudioEncoder:
             model, model_path, revision, offline, device
         )
         cfg = getattr(config, "audio_config", None)
-        if config.model_type != "gemma4" or not cfg or not 1 <= layers <= cfg.num_hidden_layers:
+        if cfg and layers is None:
+            layers = cfg.num_hidden_layers
+        if (
+            config.model_type != "gemma4"
+            or not cfg
+            or type(layers) is not int
+            or not 1 <= layers <= cfg.num_hidden_layers
+        ):
             raise ValueError("Choose a Gemma 4 audio checkpoint and a valid layer count")
         self.layers = layers
         cfg.num_hidden_layers = layers
@@ -85,12 +92,19 @@ class GemmaAudioEncoder:
         self.parameters = sum(p.numel() for p in self.tower.parameters())
 
     @torch.inference_mode()
-    def __call__(self, waveform):
+    def encode(self, waveform, *, probe=False):
         batch = self.processor(
             [waveform], sampling_rate=SAMPLE_RATE, return_tensors="pt", truncation=False
         )
         outputs = self.tower(
             batch.input_features.to(self.device, self.tower.dtype),
             attention_mask=batch.input_features_mask.to(self.device),
+            output_hidden_states=probe,
         )
-        return statistics(outputs.last_hidden_state.cpu(), outputs.attention_mask.cpu())
+        valid = outputs.attention_mask.cpu()
+        if probe:
+            return torch.stack([statistics(x.cpu(), valid) for x in outputs.hidden_states[1:]])
+        return statistics(outputs.last_hidden_state.cpu(), valid)
+
+    def __call__(self, waveform):
+        return self.encode(waveform)

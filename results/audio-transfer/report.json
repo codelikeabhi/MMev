@@ -1,0 +1,1129 @@
+{
+  "checkpoint": "google/gemma-4-E2B-it",
+  "revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+  "weights_sha256": "2db5482b20d746879bb3ef79b5203e9075a2e2b98f54ec7c2f281c1477ddc550",
+  "tasks": {
+    "wildlife": {
+      "examples": 42,
+      "folds": 7,
+      "correct_by_layer": [
+        31,
+        33,
+        32,
+        30,
+        27,
+        22,
+        22,
+        20,
+        23,
+        20,
+        19,
+        24
+      ],
+      "selected": {
+        "id": "mmev-audio-specialist",
+        "backend": "ridge",
+        "revision": "6df260406fa0ba393e6354cca2d77b9c111ebc49a3b422a1b21bf6a207846404",
+        "modalities": [
+          "audio"
+        ],
+        "packed": false,
+        "device": "mps",
+        "temperature": 0.21497844746119707,
+        "head_sha256": "6c66176e41208390cb6644af4857a98f9d9a0344662422e2a35283e37179d498",
+        "audio_layers": 2
+      },
+      "development_sha256": "0427f54e4174f62c85487d0d626655fd57ba6cbbb23ef11e2f1e5e6ccaff48f0",
+      "yamnet": {
+        "correct": 24,
+        "model": {
+          "id": "mmev-audio-specialist",
+          "backend": "ridge",
+          "revision": "3881a2eeb65d96a69192ccf67d0294ce09033c251099b6c6a3e6ec7ab1e08ac6",
+          "modalities": [
+            "audio"
+          ],
+          "packed": false,
+          "device": "cpu",
+          "temperature": 0.29183658502746085,
+          "head_sha256": "9818fdf2fad9f89fbeb627e30dcdd60032bf2bb7d56f5374cc431d923b2b273a"
+        }
+      },
+      "perch": {
+        "correct": 35,
+        "model": {
+          "id": "mmev-audio-specialist",
+          "backend": "ridge",
+          "revision": "84b7e3ff9c9bca6c35e2e5c102aab66e580ae6e812fbc808a3fcfcd726ff305b",
+          "modalities": [
+            "audio"
+          ],
+          "packed": false,
+          "device": "cpu",
+          "temperature": 0.09522690331478216,
+          "head_sha256": "ae81ccaffb6ddcf1d9b747e155507d3be5d31a94634f3aaee3b8720f2b7ee950"
+        }
+      },
+      "test": {
+        "groups": 90,
+        "methods": {
+          "direct": {
+            "questions": 90,
+            "correct": 30,
+            "accuracy": 0.3333333333333333,
+            "brier": 1.333167193494827,
+            "nll": 6.7902232715383715,
+            "ece": 0.6665902230474684,
+            "ci95": [
+              0.23333333333333334,
+              0.43333333333333335
+            ],
+            "predicted": {
+              "Amphibian": 0,
+              "Bird": 90,
+              "Insect": 0
+            },
+            "correct_by_class": {
+              "Amphibian": 0,
+              "Bird": 30,
+              "Insect": 0
+            },
+            "accepted_at_90": 90,
+            "accepted_errors": 60
+          },
+          "balanced": {
+            "questions": 90,
+            "correct": 30,
+            "accuracy": 0.3333333333333333,
+            "brier": 1.3325853188059,
+            "nll": 5.981781699226982,
+            "ece": 0.6663036103601809,
+            "ci95": [
+              0.23333333333333334,
+              0.43333333333333335
+            ],
+            "predicted": {
+              "Amphibian": 0,
+              "Bird": 90,
+              "Insect": 0
+            },
+            "correct_by_class": {
+              "Amphibian": 0,
+              "Bird": 30,
+              "Insect": 0
+            },
+            "accepted_at_90": 90,
+            "accepted_errors": 60
+          },
+          "three": {
+            "questions": 90,
+            "correct": 42,
+            "accuracy": 0.4666666666666667,
+            "brier": 0.7206524704011799,
+            "nll": 1.2445679627755146,
+            "ece": 0.24254453036462703,
+            "ci95": [
+              0.36666666666666664,
+              0.5666666666666667
+            ],
+            "predicted": {
+              "Amphibian": 33,
+              "Bird": 17,
+              "Insect": 40
+            },
+            "correct_by_class": {
+              "Amphibian": 13,
+              "Bird": 9,
+              "Insect": 20
+            },
+            "accepted_at_90": 11,
+            "accepted_errors": 5
+          },
+          "full": {
+            "questions": 90,
+            "correct": 44,
+            "accuracy": 0.4888888888888889,
+            "brier": 0.6026164993435782,
+            "nll": 1.0101063156691459,
+            "ece": 0.08454873494816503,
+            "ci95": [
+              0.3888888888888889,
+              0.5888888888888889
+            ],
+            "predicted": {
+              "Amphibian": 29,
+              "Bird": 30,
+              "Insect": 31
+            },
+            "correct_by_class": {
+              "Amphibian": 11,
+              "Bird": 16,
+              "Insect": 17
+            },
+            "accepted_at_90": 0,
+            "accepted_errors": 0
+          },
+          "selected": {
+            "questions": 90,
+            "correct": 40,
+            "accuracy": 0.4444444444444444,
+            "brier": 0.7179284813349619,
+            "nll": 1.2942617625440558,
+            "ece": 0.24332165167423025,
+            "ci95": [
+              0.34444444444444444,
+              0.5444444444444444
+            ],
+            "predicted": {
+              "Amphibian": 27,
+              "Bird": 25,
+              "Insect": 38
+            },
+            "correct_by_class": {
+              "Amphibian": 9,
+              "Bird": 13,
+              "Insect": 18
+            },
+            "accepted_at_90": 10,
+            "accepted_errors": 5
+          },
+          "yamnet": {
+            "questions": 90,
+            "correct": 47,
+            "accuracy": 0.5222222222222223,
+            "brier": 0.7224917276919044,
+            "nll": 1.3024186429593587,
+            "ece": 0.2346622500856794,
+            "ci95": [
+              0.4222222222222222,
+              0.6222222222222222
+            ],
+            "predicted": {
+              "Amphibian": 21,
+              "Bird": 30,
+              "Insect": 39
+            },
+            "correct_by_class": {
+              "Amphibian": 11,
+              "Bird": 15,
+              "Insect": 21
+            },
+            "accepted_at_90": 13,
+            "accepted_errors": 6
+          },
+          "perch": {
+            "questions": 90,
+            "correct": 68,
+            "accuracy": 0.7555555555555555,
+            "brier": 0.3663623642674599,
+            "nll": 0.6987889348025971,
+            "ece": 0.11378969230574319,
+            "ci95": [
+              0.6666666666666666,
+              0.8333333333333334
+            ],
+            "predicted": {
+              "Amphibian": 22,
+              "Bird": 26,
+              "Insect": 42
+            },
+            "correct_by_class": {
+              "Amphibian": 20,
+              "Bird": 20,
+              "Insect": 28
+            },
+            "accepted_at_90": 39,
+            "accepted_errors": 4
+          }
+        },
+        "selected_minus": {
+          "direct": {
+            "fixed": 27,
+            "broken": 17,
+            "delta_ci95": [
+              -0.03333333333333333,
+              0.24444444444444444
+            ]
+          },
+          "balanced": {
+            "fixed": 27,
+            "broken": 17,
+            "delta_ci95": [
+              -0.03333333333333333,
+              0.24444444444444444
+            ]
+          },
+          "three": {
+            "fixed": 4,
+            "broken": 6,
+            "delta_ci95": [
+              -0.08888888888888889,
+              0.044444444444444446
+            ]
+          },
+          "full": {
+            "fixed": 8,
+            "broken": 12,
+            "delta_ci95": [
+              -0.14444444444444443,
+              0.044444444444444446
+            ]
+          },
+          "yamnet": {
+            "fixed": 8,
+            "broken": 15,
+            "delta_ci95": [
+              -0.17777777777777778,
+              0.022222222222222223
+            ]
+          },
+          "perch": {
+            "fixed": 3,
+            "broken": 31,
+            "delta_ci95": [
+              -0.4222222222222222,
+              -0.2
+            ]
+          }
+        },
+        "perch_minus": {
+          "direct": {
+            "fixed": 48,
+            "broken": 10,
+            "delta_ci95": [
+              0.2777777777777778,
+              0.5555555555555556
+            ]
+          },
+          "balanced": {
+            "fixed": 48,
+            "broken": 10,
+            "delta_ci95": [
+              0.2777777777777778,
+              0.5555555555555556
+            ]
+          },
+          "three": {
+            "fixed": 30,
+            "broken": 4,
+            "delta_ci95": [
+              0.17777777777777778,
+              0.4
+            ]
+          },
+          "full": {
+            "fixed": 29,
+            "broken": 5,
+            "delta_ci95": [
+              0.15555555555555556,
+              0.37777777777777777
+            ]
+          },
+          "selected": {
+            "fixed": 31,
+            "broken": 3,
+            "delta_ci95": [
+              0.2,
+              0.4222222222222222
+            ]
+          },
+          "yamnet": {
+            "fixed": 28,
+            "broken": 7,
+            "delta_ci95": [
+              0.1111111111111111,
+              0.35555555555555557
+            ]
+          }
+        },
+        "manifest_sha256": "ca9518a2c80e496025d02c4c05b7ac68ce8e52ffcaa1ab809edd433fbbfda4ef",
+        "audio_parameters": {
+          "three": 76627616,
+          "full": 303250208,
+          "selected": 51447328
+        }
+      },
+      "confirmation": {
+        "groups": 90,
+        "methods": {
+          "direct": {
+            "questions": 90,
+            "correct": 30,
+            "accuracy": 0.3333333333333333,
+            "brier": 1.3331808157237057,
+            "nll": 6.884759696318928,
+            "ece": 0.6665917098522186,
+            "ci95": [
+              0.23333333333333334,
+              0.43333333333333335
+            ],
+            "predicted": {
+              "Amphibian": 0,
+              "Bird": 90,
+              "Insect": 0
+            },
+            "correct_by_class": {
+              "Amphibian": 0,
+              "Bird": 30,
+              "Insect": 0
+            },
+            "accepted_at_90": 90,
+            "accepted_errors": 60
+          },
+          "balanced": {
+            "questions": 90,
+            "correct": 30,
+            "accuracy": 0.3333333333333333,
+            "brier": 1.3326076123626334,
+            "nll": 6.0520973129651665,
+            "ece": 0.6663080679045782,
+            "ci95": [
+              0.23333333333333334,
+              0.43333333333333335
+            ],
+            "predicted": {
+              "Amphibian": 0,
+              "Bird": 90,
+              "Insect": 0
+            },
+            "correct_by_class": {
+              "Amphibian": 0,
+              "Bird": 30,
+              "Insect": 0
+            },
+            "accepted_at_90": 90,
+            "accepted_errors": 60
+          },
+          "three": {
+            "questions": 90,
+            "correct": 35,
+            "accuracy": 0.3888888888888889,
+            "brier": 0.7633774054740742,
+            "nll": 1.3269643706894207,
+            "ece": 0.2542872085720902,
+            "ci95": [
+              0.28888888888888886,
+              0.4888888888888889
+            ],
+            "predicted": {
+              "Amphibian": 41,
+              "Bird": 24,
+              "Insect": 25
+            },
+            "correct_by_class": {
+              "Amphibian": 13,
+              "Bird": 10,
+              "Insect": 12
+            },
+            "accepted_at_90": 9,
+            "accepted_errors": 6
+          },
+          "full": {
+            "questions": 90,
+            "correct": 41,
+            "accuracy": 0.45555555555555555,
+            "brier": 0.652536998712641,
+            "nll": 1.086861861711529,
+            "ece": 0.09993033379316288,
+            "ci95": [
+              0.35555555555555557,
+              0.5555555555555556
+            ],
+            "predicted": {
+              "Amphibian": 28,
+              "Bird": 36,
+              "Insect": 26
+            },
+            "correct_by_class": {
+              "Amphibian": 10,
+              "Bird": 17,
+              "Insect": 14
+            },
+            "accepted_at_90": 0,
+            "accepted_errors": 0
+          },
+          "selected": {
+            "questions": 90,
+            "correct": 40,
+            "accuracy": 0.4444444444444444,
+            "brier": 0.7315925773396316,
+            "nll": 1.303401384471657,
+            "ece": 0.2462726299210095,
+            "ci95": [
+              0.34444444444444444,
+              0.5444444444444444
+            ],
+            "predicted": {
+              "Amphibian": 36,
+              "Bird": 32,
+              "Insect": 22
+            },
+            "correct_by_class": {
+              "Amphibian": 13,
+              "Bird": 14,
+              "Insect": 13
+            },
+            "accepted_at_90": 14,
+            "accepted_errors": 5
+          },
+          "yamnet": {
+            "questions": 90,
+            "correct": 38,
+            "accuracy": 0.4222222222222222,
+            "brier": 0.7712798672844836,
+            "nll": 1.3128744021953103,
+            "ece": 0.24226167096387927,
+            "ci95": [
+              0.32222222222222224,
+              0.5222222222222223
+            ],
+            "predicted": {
+              "Amphibian": 34,
+              "Bird": 37,
+              "Insect": 19
+            },
+            "correct_by_class": {
+              "Amphibian": 10,
+              "Bird": 17,
+              "Insect": 11
+            },
+            "accepted_at_90": 3,
+            "accepted_errors": 2
+          },
+          "perch": {
+            "questions": 90,
+            "correct": 47,
+            "accuracy": 0.5222222222222223,
+            "brier": 0.633847467954729,
+            "nll": 1.232532902387247,
+            "ece": 0.28231216728559555,
+            "ci95": [
+              0.4222222222222222,
+              0.6222222222222222
+            ],
+            "predicted": {
+              "Amphibian": 26,
+              "Bird": 36,
+              "Insect": 28
+            },
+            "correct_by_class": {
+              "Amphibian": 11,
+              "Bird": 20,
+              "Insect": 16
+            },
+            "accepted_at_90": 37,
+            "accepted_errors": 8
+          }
+        },
+        "selected_minus": {
+          "direct": {
+            "fixed": 26,
+            "broken": 16,
+            "delta_ci95": [
+              -0.03333333333333333,
+              0.24444444444444444
+            ]
+          },
+          "balanced": {
+            "fixed": 26,
+            "broken": 16,
+            "delta_ci95": [
+              -0.03333333333333333,
+              0.24444444444444444
+            ]
+          },
+          "three": {
+            "fixed": 9,
+            "broken": 4,
+            "delta_ci95": [
+              -0.022222222222222223,
+              0.13333333333333333
+            ]
+          },
+          "full": {
+            "fixed": 12,
+            "broken": 13,
+            "delta_ci95": [
+              -0.12222222222222222,
+              0.08888888888888889
+            ]
+          },
+          "yamnet": {
+            "fixed": 12,
+            "broken": 10,
+            "delta_ci95": [
+              -0.07777777777777778,
+              0.12222222222222222
+            ]
+          },
+          "perch": {
+            "fixed": 12,
+            "broken": 19,
+            "delta_ci95": [
+              -0.2,
+              0.03333333333333333
+            ]
+          }
+        },
+        "perch_minus": {
+          "direct": {
+            "fixed": 27,
+            "broken": 10,
+            "delta_ci95": [
+              0.06666666666666667,
+              0.3111111111111111
+            ]
+          },
+          "balanced": {
+            "fixed": 27,
+            "broken": 10,
+            "delta_ci95": [
+              0.06666666666666667,
+              0.3111111111111111
+            ]
+          },
+          "three": {
+            "fixed": 22,
+            "broken": 10,
+            "delta_ci95": [
+              0.011111111111111112,
+              0.24444444444444444
+            ]
+          },
+          "full": {
+            "fixed": 21,
+            "broken": 15,
+            "delta_ci95": [
+              -0.06666666666666667,
+              0.18888888888888888
+            ]
+          },
+          "selected": {
+            "fixed": 19,
+            "broken": 12,
+            "delta_ci95": [
+              -0.044444444444444446,
+              0.18888888888888888
+            ]
+          },
+          "yamnet": {
+            "fixed": 20,
+            "broken": 11,
+            "delta_ci95": [
+              -0.022222222222222223,
+              0.2111111111111111
+            ]
+          }
+        },
+        "manifest_sha256": "34c1132bda5e12c18c15271b206b75780ba69602064f94e184a06fcdb55ac84e",
+        "audio_parameters": {
+          "three": 76627616,
+          "full": 303250208,
+          "selected": 51447328
+        }
+      }
+    },
+    "digits": {
+      "examples": 300,
+      "folds": 6,
+      "correct_by_layer": [
+        249,
+        280,
+        291,
+        293,
+        297,
+        294,
+        295,
+        295,
+        295,
+        295,
+        296,
+        295
+      ],
+      "selected": {
+        "id": "mmev-audio-specialist",
+        "backend": "ridge",
+        "revision": "1dd55018e7c578f0e8a2897284605799297ac9b8a286ac6f83db85ccb1a1366f",
+        "modalities": [
+          "audio"
+        ],
+        "packed": false,
+        "device": "mps",
+        "temperature": 0.044520862021060724,
+        "head_sha256": "b4efbcfb7a43104c9ea7e4b6ec80904b607853020eafc3d366caaa492f20ded1",
+        "audio_layers": 5
+      },
+      "development_sha256": "5103a9a6e0d761d30373e04a2b354dae691b3622bcd225b6ffd185594680ad3a",
+      "test": {
+        "groups": 20,
+        "methods": {
+          "direct": {
+            "questions": 200,
+            "correct": 97,
+            "accuracy": 0.485,
+            "brier": 0.93772965494386,
+            "nll": 2.9607158506286804,
+            "ece": 0.4691389262676239,
+            "ci95": [
+              0.43,
+              0.54
+            ],
+            "predicted": {
+              "0": 14,
+              "1": 0,
+              "2": 1,
+              "3": 7,
+              "4": 0,
+              "5": 11,
+              "6": 16,
+              "7": 18,
+              "8": 123,
+              "9": 10
+            },
+            "correct_by_class": {
+              "0": 14,
+              "1": 0,
+              "2": 1,
+              "3": 7,
+              "4": 0,
+              "5": 11,
+              "6": 16,
+              "7": 18,
+              "8": 20,
+              "9": 10
+            },
+            "accepted_at_90": 172,
+            "accepted_errors": 84
+          },
+          "balanced": {
+            "questions": 200,
+            "correct": 148,
+            "accuracy": 0.74,
+            "brier": 0.43813673881642956,
+            "nll": 1.100687150454514,
+            "ece": 0.22664500916896396,
+            "ci95": [
+              0.685,
+              0.795
+            ],
+            "predicted": {
+              "0": 20,
+              "1": 9,
+              "2": 10,
+              "3": 20,
+              "4": 9,
+              "5": 16,
+              "6": 64,
+              "7": 20,
+              "8": 14,
+              "9": 18
+            },
+            "correct_by_class": {
+              "0": 19,
+              "1": 4,
+              "2": 10,
+              "3": 20,
+              "4": 9,
+              "5": 16,
+              "6": 20,
+              "7": 19,
+              "8": 14,
+              "9": 17
+            },
+            "accepted_at_90": 66,
+            "accepted_errors": 0
+          },
+          "three": {
+            "questions": 200,
+            "correct": 200,
+            "accuracy": 1.0,
+            "brier": 0.0010376315505944405,
+            "nll": 0.008321354735000609,
+            "ece": 0.007959908393713792,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "predicted": {
+              "0": 20,
+              "1": 20,
+              "2": 20,
+              "3": 20,
+              "4": 20,
+              "5": 20,
+              "6": 20,
+              "7": 20,
+              "8": 20,
+              "9": 20
+            },
+            "correct_by_class": {
+              "0": 20,
+              "1": 20,
+              "2": 20,
+              "3": 20,
+              "4": 20,
+              "5": 20,
+              "6": 20,
+              "7": 20,
+              "8": 20,
+              "9": 20
+            },
+            "accepted_at_90": 197,
+            "accepted_errors": 0
+          },
+          "full": {
+            "questions": 200,
+            "correct": 200,
+            "accuracy": 1.0,
+            "brier": 0.00016941524466668528,
+            "nll": 0.0009550170373439642,
+            "ece": 0.0009070984133564647,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "predicted": {
+              "0": 20,
+              "1": 20,
+              "2": 20,
+              "3": 20,
+              "4": 20,
+              "5": 20,
+              "6": 20,
+              "7": 20,
+              "8": 20,
+              "9": 20
+            },
+            "correct_by_class": {
+              "0": 20,
+              "1": 20,
+              "2": 20,
+              "3": 20,
+              "4": 20,
+              "5": 20,
+              "6": 20,
+              "7": 20,
+              "8": 20,
+              "9": 20
+            },
+            "accepted_at_90": 199,
+            "accepted_errors": 0
+          },
+          "selected": {
+            "questions": 200,
+            "correct": 200,
+            "accuracy": 1.0,
+            "brier": 1.2817148761698262e-05,
+            "nll": 0.00029470058786292024,
+            "ece": 0.00028989772017508965,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "predicted": {
+              "0": 20,
+              "1": 20,
+              "2": 20,
+              "3": 20,
+              "4": 20,
+              "5": 20,
+              "6": 20,
+              "7": 20,
+              "8": 20,
+              "9": 20
+            },
+            "correct_by_class": {
+              "0": 20,
+              "1": 20,
+              "2": 20,
+              "3": 20,
+              "4": 20,
+              "5": 20,
+              "6": 20,
+              "7": 20,
+              "8": 20,
+              "9": 20
+            },
+            "accepted_at_90": 200,
+            "accepted_errors": 0
+          }
+        },
+        "selected_minus": {
+          "direct": {
+            "fixed": 103,
+            "broken": 0,
+            "delta_ci95": [
+              0.46,
+              0.57
+            ]
+          },
+          "balanced": {
+            "fixed": 52,
+            "broken": 0,
+            "delta_ci95": [
+              0.205,
+              0.315
+            ]
+          },
+          "three": {
+            "fixed": 0,
+            "broken": 0,
+            "delta_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "full": {
+            "fixed": 0,
+            "broken": 0,
+            "delta_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "manifest_sha256": "6ab66a943b35aa0da6789a597a3596965262ba6eec8fb38d4f9b59f22dfc86a0",
+        "audio_parameters": {
+          "three": 76627616,
+          "full": 303250208,
+          "selected": 126988192
+        }
+      },
+      "confirmation": {
+        "groups": 40,
+        "methods": {
+          "direct": {
+            "questions": 400,
+            "correct": 195,
+            "accuracy": 0.4875,
+            "brier": 0.9424063045434746,
+            "nll": 3.1627616509996126,
+            "ece": 0.4649461883306503,
+            "ci95": [
+              0.4425,
+              0.53
+            ],
+            "predicted": {
+              "0": 27,
+              "1": 0,
+              "2": 1,
+              "3": 18,
+              "4": 0,
+              "5": 25,
+              "6": 31,
+              "7": 35,
+              "8": 245,
+              "9": 18
+            },
+            "correct_by_class": {
+              "0": 27,
+              "1": 0,
+              "2": 1,
+              "3": 18,
+              "4": 0,
+              "5": 25,
+              "6": 31,
+              "7": 35,
+              "8": 40,
+              "9": 18
+            },
+            "accepted_at_90": 347,
+            "accepted_errors": 172
+          },
+          "balanced": {
+            "questions": 400,
+            "correct": 278,
+            "accuracy": 0.695,
+            "brier": 0.4609171867679082,
+            "nll": 1.1685229526316687,
+            "ece": 0.20105747999022533,
+            "ci95": [
+              0.645,
+              0.745
+            ],
+            "predicted": {
+              "0": 41,
+              "1": 21,
+              "2": 14,
+              "3": 37,
+              "4": 17,
+              "5": 34,
+              "6": 144,
+              "7": 39,
+              "8": 22,
+              "9": 31
+            },
+            "correct_by_class": {
+              "0": 37,
+              "1": 10,
+              "2": 14,
+              "3": 37,
+              "4": 17,
+              "5": 34,
+              "6": 40,
+              "7": 39,
+              "8": 22,
+              "9": 28
+            },
+            "accepted_at_90": 125,
+            "accepted_errors": 0
+          },
+          "three": {
+            "questions": 400,
+            "correct": 400,
+            "accuracy": 1.0,
+            "brier": 0.001448706767264371,
+            "nll": 0.007134311438470593,
+            "ece": 0.006462406473732005,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "predicted": {
+              "0": 40,
+              "1": 40,
+              "2": 40,
+              "3": 40,
+              "4": 40,
+              "5": 40,
+              "6": 40,
+              "7": 40,
+              "8": 40,
+              "9": 40
+            },
+            "correct_by_class": {
+              "0": 40,
+              "1": 40,
+              "2": 40,
+              "3": 40,
+              "4": 40,
+              "5": 40,
+              "6": 40,
+              "7": 40,
+              "8": 40,
+              "9": 40
+            },
+            "accepted_at_90": 396,
+            "accepted_errors": 0
+          },
+          "full": {
+            "questions": 400,
+            "correct": 400,
+            "accuracy": 1.0,
+            "brier": 0.0004339806661386149,
+            "nll": 0.001847188717734448,
+            "ece": 0.0016887672095981551,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "predicted": {
+              "0": 40,
+              "1": 40,
+              "2": 40,
+              "3": 40,
+              "4": 40,
+              "5": 40,
+              "6": 40,
+              "7": 40,
+              "8": 40,
+              "9": 40
+            },
+            "correct_by_class": {
+              "0": 40,
+              "1": 40,
+              "2": 40,
+              "3": 40,
+              "4": 40,
+              "5": 40,
+              "6": 40,
+              "7": 40,
+              "8": 40,
+              "9": 40
+            },
+            "accepted_at_90": 398,
+            "accepted_errors": 0
+          },
+          "selected": {
+            "questions": 400,
+            "correct": 400,
+            "accuracy": 1.0,
+            "brier": 2.8271716017902746e-05,
+            "nll": 0.0003471087961722799,
+            "ece": 0.0003358542592385386,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "predicted": {
+              "0": 40,
+              "1": 40,
+              "2": 40,
+              "3": 40,
+              "4": 40,
+              "5": 40,
+              "6": 40,
+              "7": 40,
+              "8": 40,
+              "9": 40
+            },
+            "correct_by_class": {
+              "0": 40,
+              "1": 40,
+              "2": 40,
+              "3": 40,
+              "4": 40,
+              "5": 40,
+              "6": 40,
+              "7": 40,
+              "8": 40,
+              "9": 40
+            },
+            "accepted_at_90": 400,
+            "accepted_errors": 0
+          }
+        },
+        "selected_minus": {
+          "direct": {
+            "fixed": 205,
+            "broken": 0,
+            "delta_ci95": [
+              0.47,
+              0.5575
+            ]
+          },
+          "balanced": {
+            "fixed": 122,
+            "broken": 0,
+            "delta_ci95": [
+              0.255,
+              0.355
+            ]
+          },
+          "three": {
+            "fixed": 0,
+            "broken": 0,
+            "delta_ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "full": {
+            "fixed": 0,
+            "broken": 0,
+            "delta_ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "manifest_sha256": "ea591857f7c880b2bd89d66da41b580f44b6f587acd67acf6213a382d383c77d",
+        "audio_parameters": {
+          "three": 76627616,
+          "full": 303250208,
+          "selected": 126988192
+        }
+      }
+    }
+  }
+}
