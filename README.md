@@ -1,12 +1,14 @@
 # MMev
 
-MMev is a local, open-source decision model for text, images, PDFs, audio and short videos. Ask several questions about the same input and get probabilities you can use in code. The model runs one forward pass and generates zero output tokens.
+MMev runs structured decisions on your own model and shows which decisions break when you change models. Ask yes/no, multiple-choice and scoring questions about text, images, PDFs, audio or short videos. Get probabilities back through Python, the CLI or a local HTTP server.
 
-For example, a support system can check a damage report against a photo, pick a team and rate urgency in the same call. Each question sees the evidence and its own answer options. It cannot read the other questions.
+**Why compare individual decisions?** In a [matched test](#check-a-model-change) on JevBench Hard, Gemma and Qwen each accepted 82 decisions at 90% confidence and got 49 of them wrong. Switching to Qwen introduced **24 newly accepted errors**. The overall error rate stayed identical.
+
+Try [the four-image example](examples/swap.py) after installation. Two simple classifiers each score 75%. MMev identifies exactly which image regressed. No model download is needed for this example.
 
 ## Run locally
 
-Use Python 3.11–3.13. The first run downloads [Gemma 4 E2B IT](https://huggingface.co/google/gemma-4-E2B-it/tree/4adf15748de9e1a0097b6274cee9c15836c41c37) from Hugging Face, about 10.3 GB. Allow additional memory for vision and attention. MMev automatically selects CUDA, Apple Metal (MPS) or CPU, in that order. CPU inference can be slow.
+Use Python 3.11–3.13. MMev automatically selects CUDA, Apple Metal (MPS) or CPU, in that order. CPU inference can be slow.
 
 ```sh
 git clone https://github.com/codelikeabhi/MMev.git
@@ -14,10 +16,58 @@ cd MMev
 python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[serve]'
-mmev decide examples/ticket.json
+python examples/swap.py
 ```
 
-Use `--device cpu`, `--device mps` or `--device cuda` to choose a device. Pass `--model-path /path/to/gemma-4-E2B-it` to use a local copy of the checkpoint, tokenizer and processor offline. The same flags work on all commands.
+Choose a model for inference. The default is [Gemma 4 E2B IT](https://huggingface.co/google/gemma-4-E2B-it/tree/4adf15748de9e1a0097b6274cee9c15836c41c37), about 10.3 GB on first download. Allow additional memory for vision and attention.
+
+```sh
+mmev decide examples/ticket.json
+mmev decide examples/ticket.json --model Qwen/Qwen3-1.7B
+mmev decide examples/ticket.json --model-path /path/to/local/checkpoint
+```
+
+Use `--device cpu`, `--device mps` or `--device cuda` to choose a device. Pin a Hub commit with `--revision`. Use `--offline` to require cached model files. A local directory must contain the checkpoint, tokenizer and any required processor. Public benchmark data downloads are separate.
+
+## Check a model change
+
+Run the same labeled questions against the current model and the candidate. Each process loads just one model. These commands reproduce the comparison above on the public [JevBench Hard](https://github.com/fstandhartinger/jevbench/tree/609a664e81f46e03731600bd7bd9f1b7a61257c5/datasets/public) split.
+
+```sh
+mmev audit --suite jev-hard --threshold 0.90 --save runs/baseline.json
+mmev audit --suite jev-hard --threshold 0.90 --against runs/baseline.json \
+  --model Qwen/Qwen3-1.7B --revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e \
+  --save runs/candidate.json --max-new-errors 0 --min-coverage 0.70
+```
+
+The second command is expected to exit **1** because the candidate introduces errors. The audit simulates accepting a question when its maximum option probability meets the threshold. Lower-confidence questions go to review. It never executes a downstream action. Use `--server-port 8009` to audit an existing loopback server instead of loading weights.
+
+| Public selection | Questions | Gemma correct | Qwen correct | Gemma errors / accepted | Qwen errors / accepted | Newly accepted errors |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| JevBench Easy | 48 | 48 | 47 | 0 / 48 | 1 / 46 | 1 |
+| JevBench Original | 72 | 63 | 37 | 6 / 66 | 23 / 57 | 23 |
+| JevBench Hard | 111 | 41 | 40 | 49 / 82 | 49 / 82 | 24 |
+| Kev Hard, `--limit 100` | 153 | 53 | 51 | 45 / 87 | 45 / 74 | 28 |
+
+These runs used Apple Metal, the packed Gemma default and the portable Qwen3-1.7B backend with unfitted heads. Both use the same 0.90 cutoff. This compares the complete scoring setups, including their different prompts and tokenizers. Qwen here is a base for direct option scoring, separate from Kev's fine-tuned models. Hardware and library versions can affect close decisions.
+
+- `--max-new-errors` counts wrong answers the candidate accepts where the reference was correct or sent the question to review. Of the 24 on Hard, 15 were previously correct and 9 were already wrong but below threshold. The report lists one-based record and question positions.
+- `--min-coverage` limits how much work can go to review. `--max-error-rate` limits errors among accepted answers and fails if there are none to evaluate. These are observed rates on a finite sample. Choose thresholds on separate calibration data.
+- Replace `--suite jev-hard` with your [labeled JSONL](#tune-the-readout). To test evidence changes, give exactly two different inputs the same top-level `pair_id` and identical ordered questions. Change the labels that should change. MMev counts missed changes, unexpected changes and pairs with both answers correct. `--min-pair-accuracy` applies to that last fraction across question pairs. The full `jev-original` suite automatically groups its 36 same-label pairs.
+- An unmet limit exits 1. Invalid cases, unmatched inputs or labels, and different thresholds reject the comparison. Without limits, an audit reports results only. Reports use a dataset digest and numeric predictions. They omit raw requests, media, labels and question names. Keep reports private because prediction data can still be sensitive. `--save` requires a new path.
+
+## Bring your own model
+
+| Integration | When to use it | Execution |
+| --- | --- | --- |
+| `MMev()` | Compatible causal Gemma 4 checkpoint with tied embeddings and vision and audio towers | One packed pass for all questions |
+| `MMev("Qwen/Qwen3-1.7B")` | Supported Transformers causal language model | One independent pass per question, repeated input included in usage |
+| `MMev.from_transformers(lm, processor, name="my-model")` | An already loaded model and tokenizer or multimodal processor | Uses the existing model device |
+| `MMev.from_scorer(name, score, modalities=["text"])` | A classifier, custom runtime or other model that can score the options | One callback per question, `usage` is null |
+
+Automatic selection uses the packed path for compatible Gemma checkpoints. Force a path with `--backend gemma` or `--backend transformers`. The portable path requires a causal base exposing final hidden states, a linear vocabulary projection and distinct single-token A–Z codes. It uses A/B when Yes/No are unavailable. Multimodal inputs need a compatible processor, chat template, media placeholders and features. Text-only models reject attachments. Video uses sampled images and requires audio support when a soundtrack is present. Remote model code stays disabled.
+
+For other architectures, follow [the scorer example](examples/swap.py). The callback receives decoded strings, RGB images or 16 kHz mono NumPy waveforms in input order and one typed question. Return a mapping from every key in `mmev.packing.options(question)` to a finite, unnormalized logit. Keys are `"false"` and `"true"`, the choice keys, or zero-based level strings. MMev applies softmax. The adapter owns its model's calibration and input limits. Use `mmev.audit.audit(model, examples, against=previous_report)` for the same comparison from Python.
 
 ## Ask questions from Python
 
@@ -70,22 +120,22 @@ curl -sS http://127.0.0.1:8009/v1/decisions \
   -H 'Content-Type: application/json' --data-binary @examples/ticket.json
 ```
 
-The server exposes the same request at `/v1beta/decisions` and `/v1/systemone`. It also accepts a text or JSON `state` in place of `input`. JSON state is serialized as text. Omit `model` or set it to `"mmev"`. See [the example request](examples/ticket.json) and the running server's `/docs` page for the schema.
+The server exposes the same request at `/v1beta/decisions` and `/v1/systemone`. It also accepts a text or JSON `state` in place of `input`. JSON state is serialized as text. Use `GET /v1/models` or Python's `model.info()` to inspect the loaded model and supported inputs. Omit `model`, set it to `"mmev"` or pass the loaded ID. Requests cannot load new weights. See [the example request](examples/ticket.json) and the running server's `/docs` page for the schema.
 
 Use a string, one block or an ordered list of blocks for `input`. A text block has fields `type` and `text`. A media block has `type`, `mime_type` and standard base64 `data`. The Python helper `media(path)` reads the file on the client and constructs the block. The server accepts inline data only. It never resolves request URLs or file paths. It binds to loopback, processes one request at a time and has no authentication. Use it with trusted local clients.
 
 | Block | Formats | Representation |
 | --- | --- | --- |
-| `image` | PNG, JPEG, WebP | RGB image with up to 140 vision tokens |
+| `image` | PNG, JPEG, WebP | RGB image, up to 140 vision tokens on packed Gemma |
 | `document` | PDF | Rendered pages plus embedded text, up to 8 pages |
 | `audio` | WAV, MP3, FLAC, Ogg, M4A | Mono 16 kHz waveform through the audio encoder |
 | `video` | MP4, MOV, WebM | Up to 8 timestamped frames plus the first audio track if present |
 
-A request supports up to 64 questions, 2–26 alternatives per choice or score, and 6,144 tokens across the input and all question branches. Dense attention masks consume memory quadratically. On Apple Silicon, MMev keeps the per-layer embedding table on the CPU and processes long attention queries in chunks to limit GPU memory use.
+A request supports up to 64 questions and 2–26 alternatives per choice or score. Packed Gemma allows 6,144 tokens across the input and all question branches. The portable backend applies the smaller of 6,144 and the model context limit to each question with its input. Dense attention masks consume memory quadratically. On Apple Silicon, packed Gemma keeps the per-layer embedding table on the CPU and processes long attention queries in chunks to limit GPU memory use.
 
 The media limits are 16 MiB total decoded file bytes, 32 blocks, 12 images including pages and frames, and four audio tracks. Clips can be up to 30 seconds and videos up to 1,800 frames. Frame sampling can miss brief events. Fine print and small objects may be lost during resizing.
 
-## How MMev works
+## How packed Gemma works
 
 1. Gemma encodes the input once. Each question follows it at the same logical starting position. Full and sliding attention masks allow each question to attend to the shared input and its own preceding tokens.
 2. MMev reads the final hidden state for each question. A trainable 28-row projection starts from the backbone's tied embeddings for `No`, `Yes` and `A` through `Z`. It computes just the decision logits and applies Gemma's logit soft cap.
@@ -109,7 +159,20 @@ mmev evaluate data/test.jsonl --head checkpoints/team.safetensors
 mmev serve --head checkpoints/team.safetensors
 ```
 
-Training freezes the backbone, caches final question features in RAM and updates the readout by cross-entropy. The calibration step fits one temperature to held-out negative log likelihood. Omit `--train` to fit only the temperature. The saved file contains the small head and temperature. Use the same backbone revision for training and inference.
+Training freezes the backbone, caches final question features in RAM and updates the readout by cross-entropy. The calibration step fits one temperature to held-out negative log likelihood. Omit `--train` to fit only the temperature. The saved file contains the small head and temperature. Reuse the model ID, revision and backend for inference. New heads also check a fingerprint of the original output projection. Keep local checkpoint directories versioned because this check covers only the selected output rows.
+
+### What calibration changed
+
+For a reproducible stress test, use JevBench Original for calibration and reserve Easy and Hard for evaluation. This changes the role of the Original split. Exclude it from any subsequent performance claim about this fitted head.
+
+```sh
+mmev fit --model Qwen/Qwen3-1.7B --revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e \
+  --calibration-suite jev-original --output runs/temperature.safetensors
+mmev audit --model Qwen/Qwen3-1.7B --revision 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e \
+  --head runs/temperature.safetensors --suite jev-hard --threshold 0.90 --min-coverage 0.70
+```
+
+The fitted temperature reached the upper bound of 8. The winning options stayed the same. On Hard the ten-bin calibration error fell from 0.534 to 0.174, but coverage fell from 82/111 to **0/111**. The coverage check fails and the accepted error rate is undefined. On Easy the calibration error rose from 0.028 to 0.176 and coverage fell from 46/48 to 10/48. A threshold needs validation on the intended workload, including the amount of review it creates.
 
 ## Benchmarks
 

@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from mmev import Noul, Text, media
+from mmev import MMev, Noul, Text, media
 from mmev.media import decode
 from mmev.schema import Media
 
@@ -55,6 +55,9 @@ def test_video_and_soundtrack(tmp_path):
     assert frames[0].getpixel((0, 0))[0] < frames[-1].getpixel((0, 0))[0]
     assert isinstance(parts[-1], np.ndarray)
     assert 79000 <= len(parts[-1]) < 82000
+    engine = MMev.from_scorer("silent", lambda parts, q: {}, modalities=["video"])
+    with pytest.raises(ValueError, match="soundtrack"):
+        engine.decide(input=media(path), questions={"q": Noul(instructions="Is it red?")})
 
 
 @pytest.mark.parametrize(

@@ -31,12 +31,17 @@ def _plain(text: str) -> str:
     )
 
 
-def prompt(q: Query) -> str:
+def prompt(q: Query, *, binary_letters=False) -> str:
     lines = [q.instructions]
     if isinstance(q, Noul):
-        if q.criteria:
+        if binary_letters:
+            no = q.criteria.false_description if q.criteria else "No"
+            yes = q.criteria.true_description if q.criteria else "Yes"
+            lines += [f"A. {no}", f"B. {yes}", "Answer with only the letter A or B."]
+        elif q.criteria:
             lines += [f"Yes: {q.criteria.true_description}", f"No: {q.criteria.false_description}"]
-        lines.append("Answer with only Yes or No.")
+        if not binary_letters:
+            lines.append("Answer with only Yes or No.")
     else:
         if isinstance(q, Choice):
             labels = [f"{k}: {v}" if v else k for k, v in q.criteria.items()]

@@ -1,23 +1,26 @@
 """Fit the readout on labeled requests and scale logits on a separate split."""
 
+from collections.abc import Iterable
 from pathlib import Path
 
 import torch
 from torch.nn import functional as F
 
-from .evaluation import dataset
+from .evaluation import Example, dataset
 
 
-def _encode(model, path):
+def _encode(model, source):
     features, questions, labels = [], [], []
-    for example in dataset(path):
+    for example in dataset(source) if isinstance(source, Path) else source:
         hidden, _ = model.encode(example.request)
         features.append(hidden)
         for key, question in example.request.questions.items():
             questions.append(question)
+            if 1.0 not in example.targets[key]:
+                raise ValueError("Fitting requires one target option per question")
             labels.append(example.targets[key].index(1.0))
     if not features:
-        raise ValueError(f"No training examples in {path}")
+        raise ValueError("No training or calibration examples")
     return torch.cat(features), questions, torch.tensor(labels)
 
 
@@ -42,8 +45,10 @@ def fit_temperature(logits: torch.Tensor, labels: torch.Tensor) -> float:
     return 1 / beta
 
 
-def fit(model, train: Path | None, calibration: Path, output: Path, epochs: int = 5):
-    if train and train.samefile(calibration):
+def fit(
+    model, train: Path | None, calibration: Path | Iterable[Example], output: Path, epochs: int = 5
+):
+    if train and isinstance(calibration, Path) and train.samefile(calibration):
         raise ValueError("Use a separate calibration split")
     if epochs < 1:
         raise ValueError("Epochs must be positive")

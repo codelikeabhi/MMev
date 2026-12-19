@@ -143,6 +143,7 @@ def _visual(row, archive):
 def benchmark(suite: str, cache: Path, limit: int | None = None):
     """Take an evenly spaced subset of complete states before running inference."""
     rows = _records(suite, cache)
+    complete_pairs = suite == "jev-original" and (limit is None or limit >= len(rows))
     if suite == "esc10":
         criteria = {r["category"]: r["category"].replace("_", " ") for r in rows}
     if limit is not None:
@@ -170,4 +171,7 @@ def benchmark(suite: str, cache: Path, limit: int | None = None):
                 yield _visual(row, archive)
     else:
         for row in rows:
-            yield _jev(row) if suite.startswith("jev-") else labeled(row)
+            example = _jev(row) if suite.startswith("jev-") else labeled(row)
+            if complete_pairs:
+                example.pair_id = row["group"]
+            yield example

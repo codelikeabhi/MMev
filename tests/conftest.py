@@ -66,7 +66,12 @@ def checkpoint(tmp_path_factory):
         Gemma4ImageProcessor(),
         tokenizer,
         Gemma4VideoProcessor(),
-        chat_template="""<bos>{{ messages[0]["content"] }}<eos>{% if enable_thinking %}think{% endif %}""",
+        chat_template=(
+            "<bos>{% set c = messages[0]['content'] %}{% if c is string %}{{ c }}"
+            "{% else %}{% for block in c %}{% if block.type == 'text' %}{{ block.text }}"
+            "{% else %}<|{{ block.type }}|>{% endif %}{% endfor %}{% endif %}"
+            "<eos>{% if enable_thinking %}think{% endif %}"
+        ),
     )
     cfg = Gemma4Config(
         text_config=Gemma4TextConfig(

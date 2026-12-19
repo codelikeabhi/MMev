@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mmev"
-version = "0.1.0"
-description = "Local multimodal decisions with isolated questions and trainable readouts"
+version = "0.2.0"
+description = "Run multimodal decisions locally and test model changes on matched examples"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"

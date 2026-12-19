@@ -1,12 +1,20 @@
-"""Frozen Gemma 4 encoder and a small, trainable decision head."""
+"""Local decision engine with packed Gemma, portable Transformers and custom scoring."""
 
+import hashlib
+import warnings
+from collections.abc import Callable, Mapping
+from numbers import Real
 from pathlib import Path
 
+import numpy as np
 import torch
+from safetensors import safe_open
 from safetensors.torch import load_file, save_file
 from torch import nn
 
-from .packing import LETTERS, options, pack
+from . import transformers_backend as portable
+from .media import Part, decode
+from .packing import LETTERS, MAX_TOKENS, options, pack
 from .schema import (
     Choice,
     ChoiceAnswer,
@@ -68,20 +76,45 @@ def answer(q: Query, probabilities: list[float]):
 
 
 class DecisionHead(nn.Module):
-    """Two binary rows and 26 choice/rubric rows initialized from tied token embeddings."""
+    """Two binary rows and 26 choice/rubric rows initialized from the LM output head."""
 
-    def __init__(self, embeddings, tokenizer, softcap: float):
+    def __init__(self, embeddings, tokenizer, softcap, *, bias=None, packed=False):
         super().__init__()
-        codes = ["No", "Yes", *LETTERS]
-        ids = [tokenizer.encode(c, add_special_tokens=False) for c in codes]
-        if any(len(i) != 1 for i in ids) or len({i[0] for i in ids}) != len(codes):
-            raise ValueError("The backbone must encode each decision code as one distinct token")
-        self.weight = nn.Parameter(embeddings.detach()[[i[0] for i in ids]].float().cpu())
+
+        def code_id(code):
+            for prefix in ("", " "):
+                ids = tokenizer.encode(prefix + code, add_special_tokens=False)
+                if (
+                    len(ids) == 1
+                    and ids[0] not in tokenizer.all_special_ids
+                    and 0 <= ids[0] < embeddings.shape[0]
+                ):
+                    return ids[0]
+            return None
+
+        letters = [code_id(c) for c in LETTERS]
+        if None in letters or len(set(letters)) != len(letters):
+            raise ValueError(
+                "Need distinct single-token A-Z codes. Use MMev.from_scorer for other tokenizers"
+            )
+        binary = [code_id("No"), code_id("Yes")]
+        self.binary_letters = None in binary or len(set(binary + letters)) != 28
+        if self.binary_letters and packed:
+            raise ValueError("Packed Gemma requires distinct Yes and No tokens")
+        ids = (letters[:2] if self.binary_letters else binary) + letters
+        self.weight = nn.Parameter(embeddings.detach()[ids].float().cpu())
+        self.register_buffer("bias", bias.detach()[ids].float().cpu() if bias is not None else None)
         self.softcap = softcap
         self.register_buffer("temperature", torch.tensor(1.0))
+        # Bind saved heads to the original vocabulary projection, even after training.
+        self.signature = hashlib.sha256(
+            self.weight.detach().numpy().tobytes()
+            + (self.bias.numpy().tobytes() if self.bias is not None else b"")
+            + str((ids, softcap)).encode()
+        ).hexdigest()
 
     def forward(self, features, questions: list[Query]):
-        raw = nn.functional.linear(features, self.weight)
+        raw = nn.functional.linear(features, self.weight, self.bias)
         if self.softcap:
             raw = self.softcap * torch.tanh(raw / self.softcap)
         rows = []
@@ -90,71 +123,252 @@ class DecisionHead(nn.Module):
         return nn.utils.rnn.pad_sequence(rows, batch_first=True, padding_value=-torch.inf)
 
     def save(self, path: str | Path):
-        save_file(
-            self.state_dict(), str(path), metadata={"backbone": CHECKPOINT, "revision": REVISION}
-        )
+        save_file(self.state_dict(), str(path), metadata=self.metadata)
 
     def load(self, path: str | Path):
-        self.load_state_dict(load_file(str(path)))
+        with safe_open(str(path), framework="pt") as f:
+            stored = f.metadata() or {}
+        legacy = stored == {"backbone": CHECKPOINT, "revision": REVISION}
+        if stored != self.metadata and not (
+            legacy
+            and self.metadata["backend"] == "gemma"
+            and (
+                self.metadata["revision"] == "local"
+                or (
+                    self.metadata["backbone"] == CHECKPOINT
+                    and self.metadata["revision"] == REVISION
+                )
+            )
+        ):
+            raise ValueError("Head and backbone differ. Fit a new head for this model and revision")
+        if legacy and self.metadata["revision"] == "local":
+            warnings.warn(
+                "Legacy heads cannot verify the local Gemma revision. Check the original checkpoint before use.",
+                stacklevel=2,
+            )
+        try:
+            self.load_state_dict(load_file(str(path)))
+        except RuntimeError as exc:
+            raise ValueError("Incompatible decision head tensors") from exc
         if (
             not self.temperature.isfinite()
             or self.temperature <= 0
             or not self.weight.isfinite().all()
+            or (self.bias is not None and not self.bias.isfinite().all())
         ):
             raise ValueError("Invalid decision head")
 
 
 class MMev:
-    def __init__(self, *, device="auto", model_path=None, head=None):
-        from transformers import AttentionInterface, AutoProcessor, Gemma4Model
+    """Select the model at startup. Requests can never change the loaded weights."""
 
+    def __init__(
+        self,
+        model=None,
+        *,
+        device="auto",
+        model_path=None,
+        head=None,
+        revision=None,
+        backend="auto",
+        offline=False,
+    ):
+        from transformers import AttentionInterface, AutoConfig, Gemma4Model
+
+        if model and model_path:
+            raise ValueError("Choose either model or model_path")
+        if backend not in ("auto", "gemma", "transformers"):
+            raise ValueError("Expected backend auto, gemma or transformers")
         if device == "auto":
             device = (
                 "cuda"
                 if torch.cuda.is_available()
                 else ("mps" if torch.backends.mps.is_available() else "cpu")
             )
-        source = str(model_path or CHECKPOINT)
-        kwargs = {"local_files_only": True} if model_path else {"revision": REVISION}
-        processor = AutoProcessor.from_pretrained(source, **kwargs)
-        metal = torch.device(device).type == "mps"
-        if metal:
-            AttentionInterface.register("mmev_chunked", _chunked_attention)
-        model = Gemma4Model.from_pretrained(
-            source,
-            dtype=torch.bfloat16,
-            attn_implementation={
-                "text_config": "mmev_chunked" if metal else "sdpa",
-                "vision_config": "sdpa",
-                "audio_config": "eager",
-            },
-            **kwargs,
+        source = str(model_path or model or CHECKPOINT)
+        local = bool(model_path) or Path(source).is_dir()
+        if local and revision:
+            raise ValueError("Revisions apply to Hub IDs only")
+        if local and not Path(source).is_dir():
+            raise ValueError("Local model directory does not exist")
+        settings = {"local_files_only": local or offline, "trust_remote_code": False}
+        if not local:
+            settings["revision"] = revision or (REVISION if source == CHECKPOINT else "main")
+        cfg = AutoConfig.from_pretrained(source, **settings)
+        if not local:
+            settings["revision"] = getattr(cfg, "_commit_hash", None) or settings["revision"]
+        self.revision = settings.get("revision", "local")
+        self.model_id = Path(source).resolve().name if local else source
+        self.device = torch.device(device)
+        native = (
+            cfg.model_type == "gemma4"
+            and getattr(cfg, "audio_config", None) is not None
+            and getattr(cfg, "vision_config", None) is not None
+            and not cfg.text_config.use_bidirectional_attention
+            and cfg.text_config.tie_word_embeddings
         )
-        if metal:
-            # The E2B per-layer input table alone is 4.7 GB. Keep it on the host
-            # before moving the other parameters to avoid a full-size GPU copy.
-            table = model.get_per_layer_input_embeddings()
-            model.set_per_layer_input_embeddings(None)
-            model.to(device)
-            model.set_per_layer_input_embeddings(_HostEmbedding(table))
+        if backend == "gemma" and not native:
+            raise ValueError(
+                "Packed scoring requires a compatible causal Gemma 4 audio/vision checkpoint"
+            )
+        if backend == "transformers" or not native:
+            lm, processor = portable.load(source, cfg, settings)
+            self._setup_transformers(lm, processor, self.device)
         else:
-            model.to(device)
-        self._setup(model, processor)
-        if head:
-            self.head.load(head)
+            from transformers import AutoProcessor
 
-    def _setup(self, model, processor):
-        self.backbone = model.eval().requires_grad_(False)
+            processor = AutoProcessor.from_pretrained(source, **settings)
+            metal = self.device.type == "mps"
+            if metal:
+                AttentionInterface.register("mmev_chunked", _chunked_attention)
+            backbone = Gemma4Model.from_pretrained(
+                source,
+                config=cfg,
+                dtype=torch.bfloat16,
+                attn_implementation={
+                    "text_config": "mmev_chunked" if metal else "sdpa",
+                    "vision_config": "sdpa",
+                    "audio_config": "eager",
+                },
+                **settings,
+            )
+            if metal:
+                table = backbone.get_per_layer_input_embeddings()
+                backbone.set_per_layer_input_embeddings(None)
+                backbone.to(device)
+                backbone.set_per_layer_input_embeddings(_HostEmbedding(table))
+            else:
+                backbone.to(device)
+            self.backend = "gemma"
+            self.processor = processor
+            self.backbone = backbone.eval().requires_grad_(False)
+            self.context_limit = MAX_TOKENS
+            self.modalities = portable.modalities(processor)
+            self.head = DecisionHead(
+                backbone.get_input_embeddings().weight,
+                processor.tokenizer,
+                cfg.text_config.final_logit_softcapping,
+                packed=True,
+            )
+        self._bind_head(head)
+
+    def _bind_head(self, path):
+        self.head.metadata = {
+            "backbone": self.model_id,
+            "revision": self.revision,
+            "backend": self.backend,
+            "projection": self.head.signature,
+        }
+        if path:
+            self.head.load(path)
+
+    def _setup_transformers(self, lm, processor, device):
+        projection = lm.get_output_embeddings()
+        if (
+            lm.config.is_encoder_decoder
+            or lm.base_model is lm
+            or not isinstance(projection, nn.Linear)
+        ):
+            raise ValueError(
+                "Need a causal base model and linear output head. Use MMev.from_scorer for other architectures"
+            )
+        tokenizer = getattr(processor, "tokenizer", processor)
+        self.backend = "transformers"
         self.processor = processor
-        config = model.config.text_config
-        if config.use_bidirectional_attention or not config.tie_word_embeddings:
-            raise ValueError("Expected a causal Gemma 4 backbone with tied embeddings")
+        self.modalities = portable.modalities(processor)
+        self.context_limit = portable.context_limit(lm.config, tokenizer)
         self.head = DecisionHead(
-            model.get_input_embeddings().weight, processor.tokenizer, config.final_logit_softcapping
+            projection.weight,
+            tokenizer,
+            getattr(lm.config.get_text_config(), "final_logit_softcapping", None),
+            bias=projection.bias,
         )
+        self.backbone = lm.base_model.eval()
+        if device is not None:
+            self.backbone.to(device)
+        self.device = self.backbone.device
+
+    @classmethod
+    def from_transformers(cls, model, processor, *, name, revision="local", head=None):
+        """Reuse an already loaded Transformers model on its existing device."""
+        if not isinstance(name, str) or not 1 <= len(name.strip()) <= 256:
+            raise ValueError("Provide a model name of 1–256 characters")
+        self = cls.__new__(cls)
+        self.model_id = name.strip()
+        self.revision = revision
+        self._setup_transformers(model, processor, None)
+        self._bind_head(head)
+        return self
+
+    @classmethod
+    def from_scorer(
+        cls,
+        name: str,
+        score: Callable[[list[Part], Query], Mapping[str, float]],
+        *,
+        modalities=("text",),
+        revision="local",
+    ):
+        """Adapt any model that returns one finite logit per allowed option."""
+        if (
+            not isinstance(name, str)
+            or not 1 <= len(name.strip()) <= 256
+            or not callable(score)
+            or not modalities
+            or set(modalities) - {"text", "image", "document", "audio", "video"}
+        ):
+            raise ValueError("Provide a score function and supported modalities")
+        self = cls.__new__(cls)
+        self.model_id = name.strip()
+        self.revision = revision
+        self.modalities = sorted(set(modalities))
+        self.backend = "custom"
+        self.scorer = score
+        self.context_limit = None
+        self.device = None
+        self.head = None
+        return self
+
+    def info(self):
+        head_hash = None
+        if self.head is not None:
+            digest = hashlib.sha256()
+            for tensor in self.head.state_dict().values():
+                digest.update(tensor.numpy().tobytes())
+            head_hash = digest.hexdigest()
+        return {
+            "id": self.model_id,
+            "revision": self.revision,
+            "backend": self.backend,
+            "modalities": self.modalities,
+            "packed": self.backend == "gemma",
+            "max_tokens": self.context_limit,
+            "device": str(self.device) if self.device else None,
+            "temperature": self.head.temperature.item() if self.head is not None else None,
+            "head_sha256": head_hash,
+        }
+
+    def _validate(self, request):
+        if request.model not in ("mmev", self.model_id):
+            raise ValueError("Requested model is not loaded. Check /v1/models")
+        missing = {part.type for part in request.blocks} - set(self.modalities)
+        if missing:
+            raise ValueError("Unsupported input for this model: " + ", ".join(sorted(missing)))
 
     @torch.no_grad()
     def encode(self, request: DecisionRequest):
+        self._validate(request)
+        # Variable-length requests can leave multiple GiB in the Metal allocator.
+        if (
+            self.device is not None
+            and self.device.type == "mps"
+            and torch.mps.driver_allocated_memory() - torch.mps.current_allocated_memory() > 2**30
+        ):
+            torch.mps.empty_cache()
+        if self.backend == "transformers":
+            return portable.encode(self, request)
+        if self.backend == "custom":
+            raise ValueError("Custom scorers own their training and calibration")
         batch, ends, usage = pack(
             request, self.processor, self.backbone.config.text_config.sliding_window
         )
@@ -172,6 +386,25 @@ class MMev:
 
     @torch.inference_mode()
     def predict(self, request: DecisionRequest) -> Result:
+        output_id = "mmev" if self.backend == "gemma" and request.model == "mmev" else self.model_id
+        if self.backend == "custom":
+            self._validate(request)
+            parts = decode(request.blocks)
+            if "audio" not in self.modalities and any(isinstance(p, np.ndarray) for p in parts):
+                raise ValueError("A video soundtrack requires audio support")
+            answers = {}
+            for name, q in request.questions.items():
+                scores = self.scorer(parts, q)
+                keys = options(q)
+                if not isinstance(scores, Mapping) or set(scores) != set(keys):
+                    raise ValueError("Scorer must return exactly one logit per option")
+                if any(not isinstance(v, Real) or isinstance(v, bool) for v in scores.values()):
+                    raise ValueError("Scorer logits must be finite numbers")
+                logits = torch.tensor([scores[k] for k in keys], dtype=torch.float64)
+                if not logits.isfinite().all():
+                    raise ValueError("Scorer logits must be finite numbers")
+                answers[name] = answer(q, torch.softmax(logits, dim=0).tolist())
+            return Result(model=output_id, answers=answers, usage=None)
         features, usage = self.encode(request)
         logits = self.head(features, list(request.questions.values()))
         probs = torch.softmax(logits / self.head.temperature, dim=-1)
@@ -181,7 +414,7 @@ class MMev:
             key: answer(q, row[: len(options(q))].tolist())
             for (key, q), row in zip(request.questions.items(), probs, strict=True)
         }
-        return Result(answers=answers, usage=usage)
+        return Result(model=output_id, answers=answers, usage=usage)
 
     def decide(self, *, input, questions) -> Result:
         return self.predict(DecisionRequest(input=input, questions=questions))

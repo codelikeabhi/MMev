@@ -9,6 +9,7 @@ MAX_OPTIONS = 26
 MAX_BYTES = 16 * 1024 * 1024
 NonEmpty = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 QuestionKey = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9_-]{1,64}$")]
+ModelId = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=256)]
 
 
 class StrictModel(BaseModel):
@@ -65,7 +66,7 @@ Query = Annotated[Noul | Choice | Score, Field(discriminator="type")]
 
 
 class DecisionRequest(StrictModel):
-    model: Literal["mmev"] = "mmev"
+    model: ModelId = "mmev"
     input: str | Block | Annotated[list[Block], Field(min_length=1, max_length=32)]
     questions: dict[QuestionKey, Query] = Field(min_length=1, max_length=64)
 
@@ -134,6 +135,6 @@ class Usage(StrictModel):
 
 
 class Result(StrictModel):
-    model: Literal["mmev"] = "mmev"
+    model: ModelId = "mmev"
     answers: dict[str, Answer]
-    usage: Usage
+    usage: Usage | None

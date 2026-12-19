@@ -18,8 +18,13 @@ from .schema import Choice, DecisionRequest, Noul, NoulAnswer, Score
 class Example:
     request: DecisionRequest
     targets: dict[str, list[float]]
+    pair_id: str | None = None
 
     def __post_init__(self):
+        if self.pair_id is not None and (
+            not isinstance(self.pair_id, str) or not self.pair_id.strip()
+        ):
+            raise ValueError("pair_id must be a non-empty string")
         if self.targets.keys() != self.request.questions.keys():
             raise ValueError("Expected one target per question")
         for name, q in self.request.questions.items():
@@ -56,7 +61,7 @@ def labeled(record: dict) -> Example:
         else:
             raise ValueError(f"Invalid {q.type} label for {name}")
         targets[name] = [float(i == index) for i in range(len(keys))]
-    return Example(request, targets)
+    return Example(request, targets, record.get("pair_id"))
 
 
 def dataset(path: Path):
@@ -65,7 +70,7 @@ def dataset(path: Path):
             if line.strip():
                 try:
                     yield labeled(json.loads(line))
-                except (ValueError, KeyError, TypeError) as exc:
+                except (ValueError, KeyError, TypeError, AttributeError) as exc:
                     raise ValueError(f"Invalid example at {path}:{line_number}") from exc
 
 
@@ -92,6 +97,28 @@ def metrics(pairs):
     }
 
 
+def distributions(example, result):
+    if result.answers.keys() != example.request.questions.keys():
+        raise ValueError("Expected one answer per question")
+    for name, q in example.request.questions.items():
+        answer = result.answers[name]
+        if answer.type != q.type:
+            raise ValueError("Answer and question types differ")
+        if isinstance(answer, NoulAnswer):
+            p = [1 - answer.noul, answer.noul]
+        else:
+            if set(answer.probabilities) != set(options(q)):
+                raise ValueError("Answer options differ")
+            p = [answer.probabilities[k] for k in options(q)]
+        if (
+            not all(0 <= x <= 1 for x in p)
+            or not math.isclose(sum(p), 1, abs_tol=1e-5)
+            or not math.isclose(answer.confidence, max(p), abs_tol=1e-5)
+        ):
+            raise ValueError("Invalid answer probabilities")
+        yield q.type, p, example.targets[name]
+
+
 def evaluate(model, examples: Iterable[Example], *, progress=None):
     by_type = defaultdict(list)
     times = []
@@ -100,15 +127,12 @@ def evaluate(model, examples: Iterable[Example], *, progress=None):
         start = time.perf_counter()
         result = model.predict(example.request)
         times.append((time.perf_counter() - start) * 1000)
-        tokens += result.usage.total_input_tokens
-        for name, q in example.request.questions.items():
-            answer = result.answers[name]
-            p = (
-                [1 - answer.noul, answer.noul]
-                if isinstance(answer, NoulAnswer)
-                else [answer.probabilities[k] for k in options(q)]
-            )
-            by_type[q.type].append((p, example.targets[name]))
+        if result.usage is None:
+            tokens = None
+        elif tokens is not None:
+            tokens += result.usage.total_input_tokens
+        for kind, p, target in distributions(example, result):
+            by_type[kind].append((p, target))
         if progress:
             progress(len(times))
     return {

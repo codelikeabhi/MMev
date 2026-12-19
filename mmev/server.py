@@ -23,6 +23,10 @@ def create_app(model) -> FastAPI:
     def health():
         return {"status": "ready"}
 
+    @app.get("/v1/models")
+    def models():
+        return {"data": [model.info()]}
+
     @app.post("/v1/systemone")
     @app.post("/v1beta/decisions")
     @app.post("/v1/decisions")
