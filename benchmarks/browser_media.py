@@ -50,6 +50,11 @@ def fixtures(page, root):
         if not response.ok:
             raise RuntimeError(f"Could not load {name}")
         (root / name).write_bytes(response.body())
+    return encode_cases(root)
+
+
+def encode_cases(root):
+    """Use the same image and audio encodings for browser and packed-model checks."""
     out = root / "cases"
     out.mkdir()
     register_heif_opener()

@@ -1,0 +1,25 @@
+{
+  "label": "File match",
+  "files": [
+    "latitude.png",
+    "reading-1.json"
+  ],
+  "questions": {
+    "hemisphere": {
+      "type": "choice",
+      "instructions": "Are events A and B in the same hemisphere relative to the equator? Compare the signs of their latitudes.",
+      "criteria": {
+        "Same": null,
+        "Different": null
+      }
+    }
+  },
+  "field": {
+    "instructions": "Which hemisphere is this event in? Use the sign of the latitude. Positive is north, negative is south.",
+    "type": "choice",
+    "criteria": {
+      "North": null,
+      "South": null
+    }
+  }
+}

@@ -1,0 +1,20 @@
+MMev sample files
+
+portrait.png — Chelsea, by Stefan van der Walt. Public domain via scikit-image.
+https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea
+
+clip.mp4 — Flower video from the MDN interactive examples. CC0.
+https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
+
+recording.wav — ESC-10 by Karol J. Piczak, CC BY 3.0. 5-203128-A-0.wav, unmodified, from Toupie1.mp3 by Pierre Grandjean, CC0.
+https://github.com/karolpiczak/ESC-50/blob/master/LICENSE
+https://creativecommons.org/licenses/by/3.0/
+https://freesound.org/people/Pierre%20Grandjean/sounds/203128/
+
+The invoice, payment, support message and inventory are fictional examples created for MMev.
+
+Latitude chart and records derived from USGS earthquake data, October 2026.
+https://earthquake.usgs.gov/fdsnws/event/1/
+https://earthquake.usgs.gov/earthquakes/eventpage/us6000u44n
+https://earthquake.usgs.gov/earthquakes/eventpage/us6000u3lf
+https://earthquake.usgs.gov/earthquakes/eventpage/us6000u0ws

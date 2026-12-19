@@ -1,0 +1,621 @@
+{
+  "checkpoint": "google/gemma-4-E2B-it",
+  "revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+  "weights_sha256": "2db5482b20d746879bb3ef79b5203e9075a2e2b98f54ec7c2f281c1477ddc550",
+  "panels": {
+    "recent": {
+      "requests": 60,
+      "manifest_sha256": "46184f96e8ad11b590d89bb0268059171bfe58e739e6db9fba59e41ede36b3dc",
+      "sources": {
+        "inat-2026-10": {
+          "groups": 60,
+          "uniform_accuracy": 0.1666666666666666,
+          "fixed": 1,
+          "broken": 0,
+          "delta_ci95": [
+            0.0,
+            0.05
+          ],
+          "direct": {
+            "questions": 60,
+            "correct": 52,
+            "accuracy": 0.8666666666666667,
+            "brier": 0.24738940331562395,
+            "nll": 1.8474747862730545,
+            "ece": 0.12470308939615886,
+            "ci95": [
+              0.7666666666666667,
+              0.95
+            ],
+            "predicted": {
+              "bird": 9,
+              "fungus": 8,
+              "insect": 11,
+              "mammal": 7,
+              "plant": 17,
+              "reptile": 8
+            }
+          },
+          "balanced": {
+            "questions": 60,
+            "correct": 53,
+            "accuracy": 0.8833333333333333,
+            "brier": 0.236165202698235,
+            "nll": 1.5844591184942016,
+            "ece": 0.12347294714935639,
+            "ci95": [
+              0.8,
+              0.95
+            ],
+            "predicted": {
+              "bird": 9,
+              "fungus": 8,
+              "insect": 10,
+              "mammal": 7,
+              "plant": 17,
+              "reptile": 9
+            }
+          }
+        }
+      }
+    },
+    "sounds": {
+      "requests": 42,
+      "manifest_sha256": "97f946dfaf91fdf77c3c0bcde10d7c4c5d81b90235cb301acb99dae303b011e2",
+      "sources": {
+        "iNaturalist audio": {
+          "groups": 42,
+          "uniform_accuracy": 0.3333333333333333,
+          "fixed": 0,
+          "broken": 0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "direct": {
+            "questions": 42,
+            "correct": 14,
+            "accuracy": 0.3333333333333333,
+            "brier": 1.3331646275679012,
+            "nll": 6.824409351413979,
+            "ece": 0.6665806486493066,
+            "ci95": [
+              0.19047619047619047,
+              0.47619047619047616
+            ],
+            "predicted": {
+              "Amphibian": 0,
+              "Bird": 42,
+              "Insect": 0
+            }
+          },
+          "balanced": {
+            "questions": 42,
+            "correct": 14,
+            "accuracy": 0.3333333333333333,
+            "brier": 1.3326034523478367,
+            "nll": 6.0153236304592985,
+            "ece": 0.6663015077984523,
+            "ci95": [
+              0.19047619047619047,
+              0.47619047619047616
+            ],
+            "predicted": {
+              "Amphibian": 0,
+              "Bird": 42,
+              "Insect": 0
+            }
+          }
+        }
+      }
+    },
+    "clips": {
+      "requests": 20,
+      "manifest_sha256": "1d87194c8fe4210387a72f6d6c1c9f881c232dd5f8b61a4fe30092bf48c48921",
+      "sources": {
+        "Commons \u00b7 video": {
+          "groups": 20,
+          "uniform_accuracy": 0.5,
+          "fixed": 0,
+          "broken": 0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "direct": {
+            "questions": 20,
+            "correct": 19,
+            "accuracy": 0.95,
+            "brier": 0.09726710304071708,
+            "nll": 0.21430262426234586,
+            "ece": 0.049311989545822145,
+            "ci95": [
+              0.85,
+              1.0
+            ],
+            "predicted": {
+              "Birds": 9,
+              "Rail transport": 11
+            }
+          },
+          "balanced": {
+            "questions": 20,
+            "correct": 19,
+            "accuracy": 0.95,
+            "brier": 0.02697426771807839,
+            "nll": 0.036632651884011,
+            "ece": 0.02596840523183346,
+            "ci95": [
+              0.85,
+              1.0
+            ],
+            "predicted": {
+              "Birds": 9,
+              "Rail transport": 11
+            }
+          }
+        }
+      }
+    },
+    "documents": {
+      "requests": 80,
+      "manifest_sha256": "8c7421930f4ffb82d5addb30a9cc167b8822b0eefe612e8ef9844b9aed48b8b0",
+      "sources": {
+        "arXiv \u00b7 PDF": {
+          "groups": 40,
+          "uniform_accuracy": 0.25,
+          "fixed": 1,
+          "broken": 4,
+          "delta_ci95": [
+            -0.175,
+            0.025
+          ],
+          "direct": {
+            "questions": 40,
+            "correct": 30,
+            "accuracy": 0.75,
+            "brier": 0.47017926692558226,
+            "nll": 1.7181877424376164,
+            "ece": 0.23087860494852067,
+            "ci95": [
+              0.6,
+              0.875
+            ],
+            "predicted": {
+              "Computation and Language": 15,
+              "Computer Vision and Pattern Recognition": 10,
+              "Robotics": 8,
+              "Sound": 7
+            }
+          },
+          "balanced": {
+            "questions": 40,
+            "correct": 27,
+            "accuracy": 0.675,
+            "brier": 0.5360254252364043,
+            "nll": 1.7189485985173598,
+            "ece": 0.21936935212190747,
+            "ci95": [
+              0.525,
+              0.8
+            ],
+            "predicted": {
+              "Computation and Language": 21,
+              "Computer Vision and Pattern Recognition": 8,
+              "Robotics": 7,
+              "Sound": 4
+            }
+          }
+        },
+        "arXiv \u00b7 text": {
+          "groups": 40,
+          "uniform_accuracy": 0.25,
+          "fixed": 3,
+          "broken": 1,
+          "delta_ci95": [
+            -0.05,
+            0.15
+          ],
+          "direct": {
+            "questions": 40,
+            "correct": 33,
+            "accuracy": 0.825,
+            "brier": 0.3489993143722735,
+            "nll": 1.4871772770755947,
+            "ece": 0.18035879284143447,
+            "ci95": [
+              0.7,
+              0.925
+            ],
+            "predicted": {
+              "Computation and Language": 11,
+              "Computer Vision and Pattern Recognition": 11,
+              "Robotics": 10,
+              "Sound": 8
+            }
+          },
+          "balanced": {
+            "questions": 40,
+            "correct": 35,
+            "accuracy": 0.875,
+            "brier": 0.2961644117169714,
+            "nll": 1.2065275925763275,
+            "ece": 0.1790922327037542,
+            "ci95": [
+              0.775,
+              0.975
+            ],
+            "predicted": {
+              "Computation and Language": 15,
+              "Computer Vision and Pattern Recognition": 9,
+              "Robotics": 10,
+              "Sound": 6
+            }
+          }
+        }
+      },
+      "direct_by_format": [
+        {
+          "before": "arXiv \u00b7 PDF",
+          "after": "arXiv \u00b7 text",
+          "fixed": 8,
+          "broken": 5,
+          "delta_ci95": [
+            -0.1,
+            0.25
+          ]
+        }
+      ]
+    },
+    "events": {
+      "requests": 300,
+      "manifest_sha256": "43169f4b171fa4d910b72dc51792894d80293d06586c2b06dbd4634e3da83ed5",
+      "sources": {
+        "USGS \u00b7 CSV": {
+          "groups": 25,
+          "uniform_accuracy": 0.5,
+          "fixed": 15,
+          "broken": 44,
+          "delta_ci95": [
+            -0.35,
+            -0.23
+          ],
+          "direct": {
+            "questions": 100,
+            "correct": 79,
+            "accuracy": 0.79,
+            "brier": 0.3131201923804322,
+            "nll": 0.48351461582539934,
+            "ece": 0.12076766908168793,
+            "ci95": [
+              0.73,
+              0.85
+            ],
+            "predicted": {
+              "Different": 41,
+              "Same": 59
+            }
+          },
+          "balanced": {
+            "questions": 100,
+            "correct": 50,
+            "accuracy": 0.5,
+            "brier": 0.47810583574629445,
+            "nll": 0.6596085467189272,
+            "ece": 0.2952964602224529,
+            "ci95": [
+              0.5,
+              0.5
+            ],
+            "predicted": {
+              "Different": 100,
+              "Same": 0
+            }
+          }
+        },
+        "USGS \u00b7 JSON": {
+          "groups": 25,
+          "uniform_accuracy": 0.5,
+          "fixed": 3,
+          "broken": 38,
+          "delta_ci95": [
+            -0.4,
+            -0.3
+          ],
+          "direct": {
+            "questions": 100,
+            "correct": 85,
+            "accuracy": 0.85,
+            "brier": 0.278731376988864,
+            "nll": 0.44793801656430354,
+            "ece": 0.1548129588365555,
+            "ci95": [
+              0.79,
+              0.9
+            ],
+            "predicted": {
+              "Different": 59,
+              "Same": 41
+            }
+          },
+          "balanced": {
+            "questions": 100,
+            "correct": 50,
+            "accuracy": 0.5,
+            "brier": 0.49330787880253374,
+            "nll": 0.6786912728666991,
+            "ece": 0.2621542490273714,
+            "ci95": [
+              0.5,
+              0.5
+            ],
+            "predicted": {
+              "Different": 100,
+              "Same": 0
+            }
+          }
+        },
+        "USGS \u00b7 PNG + JSON": {
+          "groups": 25,
+          "uniform_accuracy": 0.5,
+          "fixed": 50,
+          "broken": 50,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "direct": {
+            "questions": 100,
+            "correct": 50,
+            "accuracy": 0.5,
+            "brier": 0.7141492811527452,
+            "nll": 0.982876395148657,
+            "ece": 0.3555702769756317,
+            "ci95": [
+              0.5,
+              0.5
+            ],
+            "predicted": {
+              "Different": 0,
+              "Same": 100
+            }
+          },
+          "balanced": {
+            "questions": 100,
+            "correct": 50,
+            "accuracy": 0.5,
+            "brier": 0.4876654927942209,
+            "nll": 0.6805401945759196,
+            "ece": 0.10404084281995893,
+            "ci95": [
+              0.5,
+              0.5
+            ],
+            "predicted": {
+              "Different": 100,
+              "Same": 0
+            }
+          }
+        }
+      },
+      "direct_by_format": [
+        {
+          "before": "USGS \u00b7 CSV",
+          "after": "USGS \u00b7 JSON",
+          "fixed": 14,
+          "broken": 8,
+          "delta_ci95": [
+            -0.02,
+            0.14
+          ]
+        },
+        {
+          "before": "USGS \u00b7 CSV",
+          "after": "USGS \u00b7 PNG + JSON",
+          "fixed": 6,
+          "broken": 35,
+          "delta_ci95": [
+            -0.35,
+            -0.23
+          ]
+        },
+        {
+          "before": "USGS \u00b7 JSON",
+          "after": "USGS \u00b7 PNG + JSON",
+          "fixed": 12,
+          "broken": 47,
+          "delta_ci95": [
+            -0.4,
+            -0.3
+          ]
+        }
+      ]
+    },
+    "vision": {
+      "requests": 100,
+      "manifest_sha256": "b5f7e14bd3f33fe44b68f514a0ed43c6b4dc79f987f9b1c864b6d545e224dada",
+      "sources": {
+        "cifar10": {
+          "groups": 100,
+          "uniform_accuracy": 0.09999999999999998,
+          "fixed": 1,
+          "broken": 3,
+          "delta_ci95": [
+            -0.06,
+            0.02
+          ],
+          "direct": {
+            "questions": 100,
+            "correct": 94,
+            "accuracy": 0.94,
+            "brier": 0.10414319386129645,
+            "nll": 0.5112467985214577,
+            "ece": 0.052891055047512056,
+            "ci95": [
+              0.89,
+              0.98
+            ],
+            "predicted": {
+              "airplane": 12,
+              "automobile": 10,
+              "bird": 8,
+              "cat": 11,
+              "deer": 11,
+              "dog": 10,
+              "frog": 8,
+              "horse": 11,
+              "ship": 9,
+              "truck": 10
+            }
+          },
+          "balanced": {
+            "questions": 100,
+            "correct": 92,
+            "accuracy": 0.92,
+            "brier": 0.10382444959654213,
+            "nll": 0.3100424941108082,
+            "ece": 0.034113749538862925,
+            "ci95": [
+              0.86,
+              0.97
+            ],
+            "predicted": {
+              "airplane": 9,
+              "automobile": 9,
+              "bird": 10,
+              "cat": 10,
+              "deer": 12,
+              "dog": 11,
+              "frog": 8,
+              "horse": 11,
+              "ship": 9,
+              "truck": 11
+            }
+          }
+        }
+      }
+    },
+    "motion": {
+      "requests": 160,
+      "manifest_sha256": "85d8578f282485225a3ba1d1933c1a17a0f1283dce3546afa10e335aca2251f7",
+      "sources": {
+        "FSDD": {
+          "groups": 6,
+          "uniform_accuracy": 0.10000000000000002,
+          "fixed": 28,
+          "broken": 10,
+          "delta_ci95": [
+            0.05,
+            0.25
+          ],
+          "direct": {
+            "questions": 120,
+            "correct": 26,
+            "accuracy": 0.21666666666666667,
+            "brier": 1.5180734127282554,
+            "nll": 5.484771115007358,
+            "ece": 0.7659322609504063,
+            "ci95": [
+              0.16666666666666666,
+              0.26666666666666666
+            ],
+            "predicted": {
+              "0": 2,
+              "1": 0,
+              "2": 0,
+              "3": 1,
+              "4": 0,
+              "5": 1,
+              "6": 4,
+              "7": 6,
+              "8": 106,
+              "9": 0
+            }
+          },
+          "balanced": {
+            "questions": 120,
+            "correct": 44,
+            "accuracy": 0.36666666666666664,
+            "brier": 0.7210771792690276,
+            "nll": 1.8286096418739177,
+            "ece": 0.11770333676816033,
+            "ci95": [
+              0.25,
+              0.475
+            ],
+            "predicted": {
+              "0": 9,
+              "1": 5,
+              "2": 0,
+              "3": 8,
+              "4": 0,
+              "5": 9,
+              "6": 76,
+              "7": 8,
+              "8": 2,
+              "9": 3
+            }
+          }
+        },
+        "UCF101": {
+          "groups": 29,
+          "uniform_accuracy": 0.1,
+          "fixed": 3,
+          "broken": 0,
+          "delta_ci95": [
+            0.0,
+            0.19047619047619047
+          ],
+          "direct": {
+            "questions": 40,
+            "correct": 32,
+            "accuracy": 0.8,
+            "brier": 0.40111481504746543,
+            "nll": 2.3159106600430035,
+            "ece": 0.2013688713312149,
+            "ci95": [
+              0.6190476190476191,
+              0.9487179487179487
+            ],
+            "predicted": {
+              "Applying eye makeup": 4,
+              "Applying lipstick": 4,
+              "Archery": 8,
+              "Baby crawling": 4,
+              "Balance beam gymnastics": 2,
+              "Bench press": 2,
+              "Dunking a basketball": 0,
+              "Marching band": 4,
+              "Pitching a baseball": 4,
+              "Playing basketball": 8
+            }
+          },
+          "balanced": {
+            "questions": 40,
+            "correct": 35,
+            "accuracy": 0.875,
+            "brier": 0.27433782424260805,
+            "nll": 0.6567155272467923,
+            "ece": 0.15609810729449766,
+            "ci95": [
+              0.7317073170731707,
+              1.0
+            ],
+            "predicted": {
+              "Applying eye makeup": 4,
+              "Applying lipstick": 4,
+              "Archery": 5,
+              "Baby crawling": 4,
+              "Balance beam gymnastics": 4,
+              "Bench press": 3,
+              "Dunking a basketball": 0,
+              "Marching band": 4,
+              "Pitching a baseball": 4,
+              "Playing basketball": 8
+            }
+          }
+        }
+      }
+    }
+  }
+}

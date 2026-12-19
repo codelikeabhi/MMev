@@ -1,0 +1,202 @@
+{
+  ".3gp": {
+    "preset": "video",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".3gpp": {
+    "preset": "video",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".aac": {
+    "preset": "audio",
+    "questions": 4,
+    "preview": "audio"
+  },
+  ".aif": {
+    "preset": "audio",
+    "questions": 4,
+    "preview": "audio"
+  },
+  ".aiff": {
+    "preset": "audio",
+    "questions": 4,
+    "preview": "audio"
+  },
+  ".alaw": {
+    "preset": "audio",
+    "questions": 4,
+    "preview": "audio"
+  },
+  ".avi": {
+    "preset": "video",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".bmp": {
+    "preset": "image",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".csv": {
+    "preset": "csv",
+    "questions": 4,
+    "preview": "pre"
+  },
+  ".flac": {
+    "preset": "audio",
+    "questions": 4,
+    "preview": "audio"
+  },
+  ".flv": {
+    "preset": "video",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".gif": {
+    "preset": "image",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".heic": {
+    "preset": "image",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".heif": {
+    "preset": "image",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".jpeg": {
+    "preset": "image",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".jpg": {
+    "preset": "image",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".json": {
+    "preset": "json",
+    "questions": 4,
+    "preview": "pre"
+  },
+  ".jsonl": {
+    "preset": "json",
+    "questions": 4,
+    "preview": "pre"
+  },
+  ".l16": {
+    "preset": "audio",
+    "questions": 4,
+    "preview": "audio"
+  },
+  ".m4a": {
+    "preset": "audio",
+    "questions": 4,
+    "preview": "audio"
+  },
+  ".md": {
+    "preset": "text",
+    "questions": 4,
+    "preview": "pre"
+  },
+  ".mov": {
+    "preset": "video",
+    "questions": 4,
+    "preview": "video"
+  },
+  ".mp3": {
+    "preset": "audio",
+    "questions": 4,
+    "preview": "audio"
+  },
+  ".mp4": {
+    "preset": "video",
+    "questions": 4,
+    "preview": "video"
+  },
+  ".mpeg": {
+    "preset": "video",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".mpg": {
+    "preset": "video",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".mulaw": {
+    "preset": "audio",
+    "questions": 4,
+    "preview": "audio"
+  },
+  ".ogg": {
+    "preset": "audio",
+    "questions": 4,
+    "preview": "audio"
+  },
+  ".opus": {
+    "preset": "audio",
+    "questions": 4,
+    "preview": "audio"
+  },
+  ".pdf": {
+    "preset": "document",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".png": {
+    "preset": "image",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".tif": {
+    "preset": "image",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".tiff": {
+    "preset": "image",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".txt": {
+    "preset": "text",
+    "questions": 4,
+    "preview": "pre"
+  },
+  ".ulaw": {
+    "preset": "audio",
+    "questions": 4,
+    "preview": "audio"
+  },
+  ".wav": {
+    "preset": "audio",
+    "questions": 4,
+    "preview": "audio"
+  },
+  ".weba": {
+    "preset": "audio",
+    "questions": 4,
+    "preview": "audio"
+  },
+  ".webm": {
+    "preset": "video",
+    "questions": 4,
+    "preview": "video"
+  },
+  ".webp": {
+    "preset": "image",
+    "questions": 4,
+    "preview": "img"
+  },
+  ".wmv": {
+    "preset": "video",
+    "questions": 4,
+    "preview": "img"
+  }
+}

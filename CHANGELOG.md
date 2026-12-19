@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Compare [862 external decisions](results/zero-shot/README.md) by source, format and option order. On a separate month of USGS events, reading one field per file improved hemisphere matching from 50/100 to 100/100.
+- Try nine examples in the full playground, change a question, omit a file or compare distributions with `POST /v1/compare`. [Check all 40 extensions](results/packed/README.md) and measure packed versus separate passes.
+
 - Run both playgrounds on localhost. Use `mmev serve` for custom questions and the API or `mmev playground` for the compact models. GitHub Pages deployment has been retired.
 - Add opt-in policy translation for the local Qwen MLX scorer. Compare rule decisions and fallbacks on [transfer-v4 and decision-v2](results/transfer-v4/README.md), including calibration, distinct inputs and paired uncertainty.
 - Test how explicit tool requirements affect the next action on Kev’s When2Call sample.

@@ -1,0 +1,82 @@
+{
+  "image": {
+    "label": "Image",
+    "files": ["portrait.png"],
+    "questions": {
+      "subject": {"type":"choice","instructions":"What is the main subject?","criteria":{"Cat":null,"Dog":null,"Person":null,"Other":null}},
+      "face": {"type":"noul","instructions":"Are both eyes visible?"},
+      "framing": {"type":"score","instructions":"How tightly is the subject framed?","criteria":["Wide shot","Medium shot","Close-up"]},
+      "use": {"type":"choice","instructions":"Which collection fits this photo best?","criteria":{"Architecture":null,"Pets":null,"Travel":null}}
+    }
+  },
+  "audio": {
+    "label": "Audio",
+    "files": ["recording.wav"],
+    "questions": {
+      "source": {"type":"choice","instructions":"What is the main sound?","criteria":{"Barking":null,"Music":null,"Rain":null,"Speech":null}},
+      "speech": {"type":"noul","instructions":"Is anyone speaking intelligible words?"},
+      "frequency": {"type":"score","instructions":"How often does the main sound occur?","criteria":["Once","A few times","Many times"]},
+      "pattern": {"type":"choice","instructions":"Which pattern best describes the sound?","criteria":{"Continuous":null,"Intermittent":null,"Silence":null}}
+    }
+  },
+  "video": {
+    "label": "Video",
+    "files": ["clip.mp4"],
+    "questions": {
+      "scene": {"type":"choice","instructions":"What is the focus of this clip?","criteria":{"Flowers":null,"People":null,"Vehicles":null,"Other":null}},
+      "outdoors": {"type":"noul","instructions":"Was this filmed outdoors?"},
+      "motion": {"type":"score","instructions":"How much visible movement is there?","criteria":["Still","Subtle","Rapid"]},
+      "continuity": {"type":"choice","instructions":"How does the scene change across frames?","criteria":{"Same scene":null,"Multiple scenes":null,"Unclear":null}}
+    }
+  },
+  "document": {
+    "label": "PDF",
+    "files": ["invoice.pdf"],
+    "questions": {
+      "document": {"type":"choice","instructions":"Which document is this?","criteria":{"Invoice":null,"Contract":null,"Receipt":null,"Other":null}},
+      "deadline": {"type":"noul","instructions":"Is a payment due date specified?"},
+      "amount": {"type":"score","instructions":"How much is due on the invoice?","criteria":["Under 100 USD","100–299 USD","At least 300 USD"]},
+      "route": {"type":"choice","instructions":"Which team should receive this document?","criteria":{"Accounts payable":null,"Hiring":null,"Customer support":null}}
+    }
+  },
+  "text": {
+    "label": "Text",
+    "files": ["message.txt"],
+    "questions": {
+      "topic": {"type":"choice","instructions":"What is the issue?","criteria":{"Billing":null,"Delivery delay":null,"Print quality":null,"Other":null}},
+      "refund": {"type":"noul","instructions":"Did the customer request a refund?"},
+      "urgency": {"type":"score","instructions":"How urgent is the request?","criteria":["Routine","Time sensitive","Immediate"]},
+      "action": {"type":"choice","instructions":"What should the team arrange?","criteria":{"Refund":null,"Replacement":null,"Tracking update":null}}
+    }
+  },
+  "json": {
+    "label": "JSON",
+    "files": ["payment.json"],
+    "questions": {
+      "method": {"type":"choice","instructions":"Which payment method was used?","criteria":{"Bank transfer":null,"Card":null,"Cash":null,"Unknown":null}},
+      "settled": {"type":"noul","instructions":"Has the transaction settled?"},
+      "amount": {"type":"score","instructions":"Which range contains the payment amount?","criteria":["Under 100","100 to 199","200 or more"]},
+      "currency": {"type":"choice","instructions":"Which currency is recorded?","criteria":{"EUR":null,"GBP":null,"USD":null,"Other":null}}
+    }
+  },
+  "csv": {
+    "label": "CSV",
+    "files": ["stock.csv"],
+    "questions": {
+      "item": {"type":"choice","instructions":"Which item has the lowest available stock?","criteria":{"Postcards":null,"Notebooks":null,"Envelopes":null}},
+      "out": {"type":"noul","instructions":"Is any product completely out of stock?"},
+      "restock": {"type":"score","instructions":"How many rows have available stock below the reorder level?","criteria":["None","One","Two or more"]},
+      "largest": {"type":"choice","instructions":"Which SKU has the most units available?","criteria":{"A1":null,"B4":null,"C9":null}}
+    }
+  },
+  "mixed": {
+    "label": "Mixed files",
+    "files": ["invoice.pdf","payment.json"],
+    "questions": {
+      "match": {"type":"choice","instructions":"Is the payment in the JSON enough to pay the total on the invoice?","criteria":{"Overpaid":null,"Paid in full":null,"Underpaid":null,"Unknown":null}},
+      "settled": {"type":"noul","instructions":"Has the payment in the JSON record settled?"},
+      "fraction": {"type":"score","instructions":"How much of the invoice is covered by the payment?","criteria":["Less than half","At least half but not all","All or more"]},
+      "balance": {"type":"choice","instructions":"What is the difference between the total due on the invoice and payment_amount?","criteria":{"$0":null,"$75":null,"$125":null,"Unknown":null}}
+    }
+  }
+}

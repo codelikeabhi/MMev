@@ -1,0 +1,7 @@
+{
+  "invoice": "1048",
+  "currency": "USD",
+  "payment_amount": 125,
+  "status": "settled",
+  "method": "bank transfer"
+}

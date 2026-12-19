@@ -62,6 +62,8 @@ def test_specialist_roundtrip_and_http(tmp_path, specialist):
         Specialist.load(other, path)
     client = TestClient(create_app(loaded))
     assert client.get("/v1/models").json()["data"] == [loaded.info()]
+    discovery = client.get("/v1/models?include_question=true").json()
+    assert discovery["data"][0]["question"] == loaded.question.model_dump()
     body = examples(17)[0].request.model_dump()
     assert client.post("/v1/decisions", json=body).json()["answers"]["sign"]["choice"] == "positive"
     body["questions"]["sign"]["instructions"] = "Different task"

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en" data-mode="browser">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>MMev · Decision playground</title>
+    <meta
+      name="description"
+      content="Run decisions on images, video, audio, PDFs, text and JSON directly on your device."
+    />
+    <link
+      rel="preload"
+      href="./fonts/space-grotesk.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./compact.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="./"
+          ><img src="./mark.svg" width="38" height="38" alt="" />MMev</a
+        >
+        <a class="navtitle" id="fullLink" href="./full/" data-icon="next"
+          >Ask multiple questions</a
+        >
+        <a class="push" href="https://github.com/codelikeabhi/MMev#benchmarks"
+          >Benchmarks</a
+        >
+        <a class="docs" href="https://github.com/codelikeabhi/MMev#run-locally"
+          >Docs</a
+        >
+        <a href="https://github.com/codelikeabhi/MMev">GitHub</a>
+      </nav>
+    </header>
+    <main>
+      <section id="publicModes" hidden aria-label="Multimodal playground">
+        <div class="toolbar">
+          <div id="modes" role="group" aria-label="Input format"></div>
+          <div class="chip" data-icon="shield">On-device inference</div>
+        </div>
+        <input type="file" multiple id="pick" hidden />
+        <div id="studio" class="columns">
+          <div class="card">
+            <div class="head">
+              <h2><b>01</b> Evidence</h2>
+              <div class="tools">
+                <button id="choose" class="link" data-icon="upload">
+                  Choose files
+                </button>
+                <button id="sample" class="link" data-icon="reset">
+                  Example
+                </button>
+              </div>
+            </div>
+            <div id="preview"></div>
+            <div id="filenames"></div>
+            <div class="dropzone" id="dropzone">
+              <button id="dropfiles" data-icon="plus">
+                Add files or drop them here
+              </button>
+              <p>Images, audio, video, PDF, text or JSON</p>
+            </div>
+            <div id="formatError" role="alert"></div>
+            <details>
+              <summary data-icon="chevron">Formats and limits</summary>
+              <p>
+                Up to 4 files and 32 MiB total. An upload replaces the example.
+              </p>
+              <p>
+                Images · JPEG, PNG, WebP, HEIC, HEIF, GIF, BMP, TIFF. Uses the
+                main frame. PDFs use up to eight rendered pages.
+              </p>
+              <p>
+                Video · MP4, MPEG, MOV, AVI, WebM, WMV, FLV, 3GP. Up to eight
+                visual frames from the first 30 seconds. Soundtracks are
+                excluded.
+              </p>
+              <p>
+                Audio · WAV, MP3, AIFF, AAC, OGG, FLAC, M4A, Opus, WebM, raw
+                L16, A-law and μ-law. Uses up to 30 seconds. Raw files must be
+                mono. L16 uses big-endian samples.
+              </p>
+              <p>
+                Text · UTF-8 TXT, JSON, JSONL, CSV, MD. Opens in the separate
+                text classifier.
+              </p>
+            </details>
+          </div>
+          <div class="card">
+            <div class="head">
+              <h2><b>02</b> Decision</h2>
+              <button id="mediaJson" class="link" data-icon="code" hidden>
+                View JSON
+              </button>
+            </div>
+            <h1 id="mediaTitle"></h1>
+            <p id="mediaHint"></p>
+            <div id="captionArea">
+              <label for="captions">Options <small>One per line</small></label>
+              <textarea
+                id="captions"
+                rows="4"
+                maxlength="1600"
+                spellcheck="false"
+              ></textarea>
+            </div>
+            <label id="sampleRate" hidden
+              >Raw sampling rate
+              <select id="hz">
+                <option value="8000">8 kHz</option>
+                <option value="16000">16 kHz</option>
+                <option value="24000">24 kHz</option>
+                <option value="44100">44.1 kHz</option>
+                <option value="48000">48 kHz</option>
+              </select></label
+            >
+            <button class="run" id="analyze">Run decision</button>
+            <div class="hint" id="mediaSize"></div>
+            <div id="progress" role="status"></div>
+            <div id="mediaAnswers" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="textLab">
+        <div class="toolbar">
+          <div id="tasks" role="group" aria-label="Examples"></div>
+          <div class="chip"><span id="model">Connecting…</span></div>
+        </div>
+        <div class="columns">
+          <section class="card">
+            <form id="form">
+              <div class="head">
+                <h2><b>01</b> Input</h2>
+                <div class="tools">
+                  <button
+                    id="swap"
+                    data-icon="next"
+                    type="button"
+                    class="link"
+                    hidden
+                  >
+                    Another example
+                  </button>
+                  <button
+                    type="button"
+                    id="reset"
+                    data-icon="reset"
+                    class="link"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+              <div class="body">
+                <h1>
+                  <label id="prompt" for="input"
+                    >What should happen next?</label
+                  >
+                </h1>
+                <textarea
+                  id="input"
+                  rows="4"
+                  maxlength="100000"
+                  placeholder="Write or paste text here…"
+                  spellcheck="false"
+                ></textarea>
+                <div class="under">
+                  <span id="limit">Text or attachments</span
+                  ><span id="count"></span>
+                </div>
+                <div id="depth" hidden>
+                  <div class="row">
+                    <h3>Encoder depth</h3>
+                    <span id="depthValue"></span>
+                  </div>
+                  <div class="blocks" aria-hidden="true"></div>
+                  <p id="depthNote" class="small"></p>
+                  <label class="compare"
+                    ><input type="checkbox" id="compare" /> Also run all 12
+                    layers for comparison</label
+                  >
+                </div>
+                <button type="submit" class="run" id="run" disabled>
+                  Run decision
+                </button>
+                <div id="notice" role="status"></div>
+                <div class="hint" id="privacy">
+                  Files and text go to this local server. History clears on
+                  reload.
+                </div>
+              </div>
+            </form>
+          </section>
+          <div class="stack">
+            <section class="card">
+              <div class="head">
+                <h2><b>02</b> <span id="outputTitle">Decision</span></h2>
+                <button
+                  type="button"
+                  class="link"
+                  id="json"
+                  data-icon="code"
+                  hidden
+                >
+                  View JSON
+                </button>
+              </div>
+              <div id="out" aria-live="polite">
+                <div class="blank">
+                  <h3>One input, several decisions.</h3>
+                  <p>
+                    Edit the request, attach evidence or add a question. Each
+                    answer gets its own probability distribution.
+                  </p>
+                  <dl>
+                    <dt>Yes / No</dt>
+                    <dd>Check a condition</dd>
+                    <dt>Choice</dt>
+                    <dd>Route to one option</dd>
+                    <dt>Score</dt>
+                    <dd>Rate on an ordered scale</dd>
+                  </dl>
+                </div>
+              </div>
+              <div id="thresholdBox" class="threshold" hidden>
+                <div class="row">
+                  <label for="threshold">Review below</label
+                  ><output id="percent">80%</output>
+                </div>
+                <input
+                  id="threshold"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="80"
+                />
+                <p class="small">
+                  Flag uncertain answers for review. Confidence can be wrong,
+                  especially on unfamiliar inputs.
+                </p>
+              </div>
+            </section>
+            <section class="card" id="history" hidden>
+              <div class="head">
+                <h2>Recent runs</h2>
+                <button type="button" class="link" id="clear">Clear</button>
+              </div>
+              <div id="runs"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <div id="engine"></div>
+        <a id="credits" hidden href="./media/credits.txt">Credits</a>
+        <a
+          id="more"
+          data-icon="external"
+          href="https://github.com/codelikeabhi/MMev#run-locally"
+          >Run with your own model</a
+        >
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <div class="head">
+        <h2>Decision record</h2>
+        <button class="link" id="close" data-icon="close">Close</button>
+      </div>
+      <pre id="record"></pre>
+      <button class="link" id="copy" data-icon="copy">Copy JSON</button>
+    </dialog>
+  </body>
+</html>

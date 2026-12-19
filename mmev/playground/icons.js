@@ -1,4 +1,9 @@
 const paths = {
+  mixed: "m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5",
+  table: "M3 4h18v16H3zM3 10h18M3 15h18M9 4v16",
+  history: "M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2",
+  compare: "M3 6h16m-4-4 4 4-4 4m6 8H5l4-4m0 8-4-4",
+  expand: "M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5",
   image:
     "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 17l5-5 4 4 3-3 6 6M16 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Z",
   video:

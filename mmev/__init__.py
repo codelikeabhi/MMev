@@ -1,6 +1,7 @@
 """Local multimodal decisions."""
 
 from .audio import GemmaAudioEncoder
+from .comparison import compare_files
 from .media import media
 from .model import MMev
 from .schema import Choice, DecisionRequest, Noul, Result, Score, Text
@@ -18,6 +19,7 @@ __all__ = [
     "Score",
     "Specialist",
     "Text",
+    "compare_files",
     "fit_text",
     "media",
 ]

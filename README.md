@@ -4,11 +4,23 @@
 [![Release](https://img.shields.io/github/v/release/codelikeabhi/MMev)](https://github.com/codelikeabhi/MMev/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-**Run multimodal decisions locally. See which answers break when you switch models.**
+**Ask several questions about the same files. Check what changes when you remove a file, reorder the options or switch models.**
 
 Ask yes/no, multiple-choice and scoring questions about text, images, PDFs, audio or video. Use Python, a CLI or a loopback HTTP server. Bring a compatible Transformers checkpoint or a custom scorer.
 
-**[Run locally](#run-locally)** · [Compact playground](#compact-playground) · [Bring your own model](#bring-your-own-model) · [Research credits](#research-credits) · [Release history](CHANGELOG.md)
+**[Run locally](#run-locally)** · [Multimodal results](results/zero-shot/README.md) · [Compact playground](#compact-playground) · [Bring your own model](#bring-your-own-model) · [Research credits](#research-credits) · [Release history](CHANGELOG.md)
+
+## What happens when the same information arrives in different files?
+
+On 100 pairs of September earthquakes, MMev correctly identified whether the two events were in the same hemisphere **85 times in JSON, 79 times in CSV and 50 times with a chart and a JSON record**. Changing the format exposed a specific failure. The joint model always said “Same” on the mixed files.
+
+We tried a different approach on **100 new October pairs**. Asking for the hemisphere of each event separately and comparing the answers scored **100/100**, up from **50/100** with one joint question. This took two model passes and a more specific prompt. The test covers one matching task in 25 groups, each with four related pairs.
+
+![MMev accuracy by source with 95% group bootstrap intervals, from wildlife recordings to two-file decisions](results/zero-shot/accuracy.svg)
+
+The recent inputs have dates after the Gemma 4 weights were released. We used no task training on these examples. Earlier copies and base-model exposure to older benchmarks remain possible. Both methods predicted “Bird” for every wildlife recording, getting only **14/42** right. We have no matched results from Kev, Jev or Google Decisions on these files.
+
+[Inspect the sources, paired errors and uncertainty](results/zero-shot/README.md) · [Download and score the same inputs](results/zero-shot/README.md#reproduce) · [Compare on Kev’s text benchmark](results/transfer-v4/README.md)
 
 ## Run locally
 
@@ -25,6 +37,10 @@ mmev serve
 
 Open [http://127.0.0.1:8009](http://127.0.0.1:8009/) once the model loads. Drop in files, edit the questions and run a decision. The browser sends inputs to your own Python process. The [API](#http) and playground share a single model bound to loopback. Press **Ctrl+C** in the terminal to stop it.
 
+- Select **File match → Compare a field → Run check**. Return to **Answers**, choose **Switch record** and rerun the check. The chart stays the same while the second event moves across the equator.
+- Choose **Mixed files** to compare a PDF invoice with a JSON payment. In **Checks**, remove each file in turn and see which answers change.
+- Try **Image**, **Audio**, **Video**, **PDF**, **Text**, **JSON** or **CSV**. Edit the questions, inspect probabilities and choose **Packed vs separate** to see how many tokens repeated reads cost. The [file tests](results/packed/README.md) cover 40 extensions.
+
 The default [Gemma 4 E2B IT](https://huggingface.co/google/gemma-4-E2B-it/tree/4adf15748de9e1a0097b6274cee9c15836c41c37) downloads about 10.3 GB on first use. Allow additional memory for vision and attention. MMev selects CUDA, Apple Metal (MPS) or CPU. With an existing checkpoint, use `mmev serve --model-path /path/to/checkpoint --offline`. Change the port with `--port 8011`.
 
 ### Compact playground
@@ -37,7 +53,7 @@ mmev playground
 
 Open [http://127.0.0.1:8010](http://127.0.0.1:8010/). Choose **Image**, **Video**, **Audio**, **PDF** or **Text & JSON**. The first launch downloads two model bundles (about 130 MiB total) from GitHub Releases and verifies their SHA-256 digests. Later launches reuse `~/.cache/mmev/playground`. Use `--cache PATH` for another folder or `mmev playground --offline` to require the cached files.
 
-The compact models run in the browser. The local process serves the interface, weights and examples only. No API key is needed.
+The compact models run in the browser. For the full playground on the same port, choose **Ask multiple questions → Load Gemma**. This loads a separate model in the local Python process only when requested. Use `mmev playground --offline --model-path /path/to/checkpoint` with cached bundles and local weights. No API key is needed.
 
 - Compare descriptions against photos, video frames or rendered PDF pages. A mixed upload produces one visual decision and a separate decision for each sound clip.
 - Classify ten environmental sounds. The browser classifier got **79/80** held-out ESC-10 recordings right. It always picks one of the ten, even for unfamiliar sounds.
@@ -220,7 +236,9 @@ curl -sS http://127.0.0.1:8009/v1/decisions \
   -H 'Content-Type: application/json' --data-binary @examples/ticket.json
 ```
 
-The server exposes the same request at `/v1beta/decisions` and `/v1/systemone`. It also accepts a text or JSON `state` in place of `input`. JSON state is serialized as text. Use `GET /v1/models` or Python's `model.info()` to inspect the loaded model and supported inputs. Omit `model`, set it to `"mmev"` or pass the loaded ID. Requests cannot load new weights. See [the example request](examples/ticket.json) and the running server's `/docs` page for the schema.
+The server exposes the same request at `/v1beta/decisions` and `/v1/systemone`. It also accepts a text or JSON `state` in place of `input`. JSON state is serialized as text. Use `GET /v1/models` or Python's `model.info()` to inspect the loaded model and supported inputs. Omit `model`, set it to `"mmev"` or pass the loaded ID. Decision requests cannot load new weights. See [the example request](examples/ticket.json) and the running server's `/docs` page for the schema.
+
+`POST /v1/compare` takes the same request with at least two input blocks. MMev scores each block independently and returns each result, the winning labels and the probability that independent draws would all match. For example, use this to check the currency on an invoice against a payment record. See the [two-file experiment](results/zero-shot/README.md) for how to interpret overlap. Use `POST /v1/decisions?rotate=key` to move the first option of one choice question to the end on an unbalanced letter-based model.
 
 Use a string, one block or an ordered list of blocks for `input`. A text block has fields `type` and `text`. A media block has `type`, `mime_type` and standard base64 `data`. The Python helper `media(path)` reads the file on the client and constructs the block. The server accepts inline data only. It never resolves request URLs or file paths. It binds to loopback, processes one request at a time and has no authentication. Use it with trusted local clients.
 
@@ -324,6 +342,8 @@ The JevBench public files match the dataset hashes in Kev's [0.8B](https://githu
 The [Kev-0.8B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/docs/model-cards/kev-0.8b.md) and [Kev-4B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/docs/model-cards/kev-4b.md) cards report test results for the two Kev suites. Their Jev figures use development splits. Dashes mark cases without a matching published Jev score. The reference systems had different training and inference conditions. These numbers describe the systems as evaluated and cannot isolate the effect of architecture.
 
 ## Research credits
+
+- [iNaturalist](https://registry.opendata.aws/inaturalist-open-data/), [Wikimedia Commons](https://commons.wikimedia.org/), [arXiv](https://arxiv.org/), and the [USGS earthquake catalog](https://earthquake.usgs.gov/fdsnws/event/1/) supply the recent observations, videos, papers and event readings. The [multimodal report](results/zero-shot/README.md#sources-and-selection) credits the older CIFAR-10, FSDD and UCF101 test sources and links each selection rule. See [sample credits](mmev/playground/samples/credits.txt) for the packaged examples.
 
 - [Gao et al., PAL](https://proceedings.mlr.press/v202/gao23f.html) inspired splitting language interpretation from computation. For policy decisions, Qwen proposes one conditional expression. [MMev](mmev/policy.py) checks the fields, operations and outcome names, then computes the answer with a restricted interpreter.
 - [Kev’s evaluation suites](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/evals) supply the transfer-v4, decision-v2 and devtools-v1 examples. We use its adaptation of [NVIDIA When2Call](https://huggingface.co/datasets/nvidia/When2Call) to test when an assistant should use a tool or request more information.

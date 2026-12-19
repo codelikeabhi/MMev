@@ -49,19 +49,22 @@ def verified_bundle(cache, release, digest, offline):
 
 
 @contextmanager
-def browser_app(cache, *, offline=False):
+def browser_app(cache, *, offline=False, model_path=None):
     # Never serve the working tree or the user's cache. Only unpack verified release files.
+    from .model import MMev
+    from .server import create_app
+
     with TemporaryDirectory(prefix="mmev-") as tmp:
         site = Path(tmp)
         shutil.copytree(Path(__file__).with_name("playground"), site, dirs_exist_ok=True)
-        index = site / "index.html"
-        html = index.read_text(encoding="utf-8")
-        index.write_text(
-            html.replace('data-mode="server"', 'data-mode="browser"'), encoding="utf-8"
-        )
+        shutil.copyfile(site / "compact.html", site / "index.html")
         for release, digest in BUNDLES:
             with ZipFile(verified_bundle(cache, release, digest, offline)) as bundle:
                 bundle.extractall(site)
         app = FastAPI(openapi_url=None)
+        app.mount(
+            "/full",
+            create_app(None, loader=lambda: MMev(model_path=model_path, offline=offline)),
+        )
         app.mount("/", StaticFiles(directory=site, html=True))
         yield app

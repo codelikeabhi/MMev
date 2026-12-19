@@ -62,6 +62,9 @@ def main():
     playground.add_argument("--port", type=int, default=8010)
     playground.add_argument("--cache", type=Path, default=Path.home() / ".cache/mmev/playground")
     playground.add_argument("--offline", action="store_true", help="Use cached bundles only")
+    playground.add_argument(
+        "--model-path", type=Path, help="Optional local Gemma checkpoint for the full playground"
+    )
     listen = commands.add_parser(
         "classify-audio", help="Apply a fixed choice classifier to a sound file"
     )
@@ -179,7 +182,9 @@ def main():
             if args.command == "playground":
                 from .local_playground import browser_app
 
-                with browser_app(args.cache, offline=args.offline) as app:
+                with browser_app(
+                    args.cache, offline=args.offline, model_path=args.model_path
+                ) as app:
                     uvicorn.run(app, host="127.0.0.1", port=args.port)
                 return
         settings = dict(

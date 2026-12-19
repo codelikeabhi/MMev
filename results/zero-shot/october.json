@@ -1,0 +1,54 @@
+{
+  "groups": 25,
+  "uniform_accuracy": 0.5,
+  "fixed": 50,
+  "broken": 0,
+  "delta_ci95": [
+    0.5,
+    0.5
+  ],
+  "direct": {
+    "questions": 100,
+    "correct": 50,
+    "accuracy": 0.5,
+    "brier": 0.7034055737244409,
+    "nll": 0.9659690003785844,
+    "ece": 0.35389222621917726,
+    "ci95": [
+      0.5,
+      0.5
+    ],
+    "predicted": {
+      "Different": 0,
+      "Same": 100
+    }
+  },
+  "per_file": {
+    "questions": 100,
+    "correct": 100,
+    "accuracy": 1.0,
+    "brier": 3.6591499281990024e-06,
+    "nll": 0.00042241406380839485,
+    "ece": 0.0004214951524408972,
+    "ci95": [
+      1.0,
+      1.0
+    ],
+    "predicted": {
+      "Different": 50,
+      "Same": 50
+    }
+  },
+  "checkpoint": "google/gemma-4-E2B-it",
+  "revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+  "weights_sha256": "2db5482b20d746879bb3ef79b5203e9075a2e2b98f54ec7c2f281c1477ddc550",
+  "manifest_sha256": "bcbd52bbc540725d9986e38857ee2cc8e63ed51dd833d2d3104b12333547de13",
+  "question": {
+    "instructions": "Which hemisphere is this event in? Use the sign of the latitude. Positive is north, negative is south.",
+    "type": "choice",
+    "criteria": {
+      "North": null,
+      "South": null
+    }
+  }
+}

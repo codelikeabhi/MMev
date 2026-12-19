@@ -15,6 +15,7 @@ from PIL import Image, ImageOps
 
 from .schema import MAX_BYTES, Block, Media, Text
 
+TEXT_FORMATS = {".txt", ".csv", ".json", ".jsonl", ".md"}
 FORMATS = {
     ".png": ("image", "image/png", "PNG"),
     ".jpg": ("image", "image/jpeg", "JPEG"),
@@ -68,7 +69,7 @@ _pdf_lock = threading.Lock()  # PDFium cannot be called concurrently, even on di
 def media(path: str | Path) -> Media | Text:
     """Read a local file explicitly on the client. Requests never resolve paths or URLs."""
     path = Path(path)
-    if path.suffix.lower() in {".txt", ".csv", ".json", ".jsonl", ".md"}:
+    if path.suffix.lower() in TEXT_FORMATS:
         with path.open("rb") as stream:
             text = stream.read(400001).decode("utf-8-sig")
         return Text(type="text", text=text)

@@ -979,3 +979,24 @@ details p {
     gap: 5px;
   }
 }
+
+#fullLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 640px) {
+  nav:has(#fullLink) a.push,
+  nav:has(#fullLink) a.docs {
+    display: none;
+  }
+  #fullLink {
+    margin-left: auto;
+    font-size: 0.81rem;
+  }
+}
+@media (max-width: 400px) {
+  nav:has(#fullLink) a:last-child {
+    display: none;
+  }
+}

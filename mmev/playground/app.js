@@ -1,750 +1,1220 @@
-import { icon, decorate } from "./icons.js";
+import { decorate, icon } from "./icons.js";
+
 decorate();
 const $ = (id) => document.getElementById(id);
-const browser = document.documentElement.dataset.mode === "browser";
-const node = (tag, text, cls) => {
-  const el = document.createElement(tag);
-  if (text !== undefined) el.textContent = text;
-  if (cls) el.className = cls;
-  return el;
+const el = (tag, text, cls) => {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (cls) element.className = cls;
+  return element;
 };
-const button = (label, action, cls, glyph) => {
-  const b = node("button", label, cls);
-  if (glyph) b.prepend(icon(glyph));
+function button(label, fn, glyph, cls = "action") {
+  const b = el("button", label, cls);
   b.type = "button";
-  b.onclick = action;
+  b.onclick = fn;
+  if (glyph) b.prepend(icon(glyph));
   return b;
-};
-document.addEventListener("keydown", (event) => {
-  if (
-    event.key === "Enter" &&
-    (event.metaKey || event.ctrlKey) &&
-    !$("run").disabled &&
-    !$("dialog").open
-  ) {
-    event.preventDefault();
-    if (browser && !$("studio").hidden) $("analyze").click();
-    else $("form").requestSubmit();
-  }
+}
+const types = { choice: "Choice", noul: "Yes / No", score: "Score" };
+const icons = { match: "compare", document: "pdf", json: "code", csv: "table" };
+const pc = (x) => (100 * x).toFixed(1) + "%";
+const points = (x) => (x > 0 ? "+" : "") + (x * 100).toFixed(2) + " pp";
+const size = (file) =>
+  file.size > 1048576
+    ? (file.size / 1048576).toFixed(1) + " MB"
+    : Math.ceil(file.size / 1024) + " KB";
+const ext = (file) => file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+const post = (data) => ({
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(data),
 });
-$("run").title = "Run with Ctrl or Command + Enter";
-const percent = (x) => (x * 100).toFixed(1) + "%";
-const examples = browser
-  ? [
-      [
-        "News topic",
-        "The central bank held interest rates steady after inflation eased. Shares rose as investors welcomed the policy decision.",
-        "ag_news",
-      ],
-      [
-        "Question type",
-        "In what city did the first modern Olympic Games take place?",
-        "trec",
-      ],
-      [
-        "Entity type",
-        "The peregrine falcon is a fast bird of prey found on every continent except Antarctica.",
-        "dbpedia_14",
-      ],
-    ]
-  : [
-      [
-        "Support ticket",
-        "I was charged twice for my annual plan and still cannot sign in. Please refund the duplicate charge today.",
-        [
-          [
-            "choice",
-            "Which team should handle this first?",
-            ["Billing", "Technical support", "Sales"],
-          ],
-          ["noul", "Is the customer asking for a refund?"],
-          [
-            "score",
-            "How urgent is the request?",
-            ["Routine", "Time sensitive", "Urgent"],
-          ],
-        ],
-      ],
-      [
-        "Document review",
-        "Review the attached document. If a detail is missing, mark it unknown.",
-        [
-          [
-            "choice",
-            "What kind of document is this?",
-            ["Invoice", "Receipt", "Contract", "Unknown"],
-          ],
-          [
-            "choice",
-            "Is a payment due date specified?",
-            ["Yes", "No", "Unknown"],
-          ],
-        ],
-      ],
-      [
-        "Media check",
-        "Describe the evidence in the attached media.",
-        [
-          [
-            "choice",
-            "What is the main setting?",
-            ["Indoors", "Outdoors", "Unclear"],
-          ],
-          ["noul", "Is there evidence of a person speaking?"],
-        ],
-      ],
-    ];
-const variants = [
-  [
-    "The defending champions scored twice in stoppage time to win the national cup final.",
-    "Astronomers used a new telescope to measure the atmosphere of a planet beyond our solar system.",
-  ],
-  [
-    "How many kilometers are in a marathon?",
-    "Who wrote the novel Middlemarch?",
-  ],
-  [
-    "The Great Gatsby is a novel by F. Scott Fitzgerald, first published in 1925.",
-    "Amsterdam is a city in the Netherlands, known for its network of canals.",
-  ],
-];
-let exampleIndex = 0;
-$("swap").onclick = () => {
-  exampleIndex = (exampleIndex + 1) % 3;
-  $("input").value = exampleIndex
-    ? variants[current][exampleIndex - 1]
-    : examples[current][1];
-  changed();
-};
-const formats = {
-  heic: ["image", "image/heic"],
-  heif: ["image", "image/heif"],
-  bmp: ["image", "image/bmp"],
-  gif: ["image", "image/gif"],
-  tif: ["image", "image/tiff"],
-  tiff: ["image", "image/tiff"],
-  aac: ["audio", "audio/aac"],
-  aiff: ["audio", "audio/aiff"],
-  aif: ["audio", "audio/aiff"],
-  opus: ["audio", "audio/opus"],
-  weba: ["audio", "audio/webm"],
-  l16: ["audio", "audio/l16"],
-  alaw: ["audio", "audio/alaw"],
-  mulaw: ["audio", "audio/mulaw"],
-  ulaw: ["audio", "audio/mulaw"],
-  avi: ["video", "video/avi"],
-  wmv: ["video", "video/wmv"],
-  flv: ["video", "video/x-flv"],
-  mpg: ["video", "video/mpeg"],
-  mpeg: ["video", "video/mpeg"],
-  "3gp": ["video", "video/3gpp"],
-  "3gpp": ["video", "video/3gpp"],
-  ...Object.fromEntries(
-    ["txt", "json", "jsonl", "csv", "md"].map((k) => [
-      k,
-      ["text", "text/plain"],
-    ]),
-  ),
-  png: ["image", "image/png"],
-  jpg: ["image", "image/jpeg"],
-  jpeg: ["image", "image/jpeg"],
-  webp: ["image", "image/webp"],
-  pdf: ["document", "application/pdf"],
-  wav: ["audio", "audio/wav"],
-  mp3: ["audio", "audio/mpeg"],
-  flac: ["audio", "audio/flac"],
-  ogg: ["audio", "audio/ogg"],
-  m4a: ["audio", "audio/mp4"],
-  mp4: ["video", "video/mp4"],
-  mov: ["video", "video/quicktime"],
-  webm: ["video", "video/webm"],
-};
-let current = 0,
+async function fetchOK(path, init) {
+  const r = await fetch(path, init);
+  if (!r.ok) {
+    const { detail } = await r.json().catch(() => ({}));
+    throw new Error(
+      typeof detail === "string"
+        ? detail
+        : "Check the file format, question types and options.",
+    );
+  }
+  return r;
+}
+async function json(path, init) {
+  return (await fetchOK(path, init)).json();
+}
+
+let model,
+  formats,
+  presets,
+  mode,
   files = [],
-  urls = [],
-  history = [],
   active,
-  engine,
-  busy = false;
-const blank = $("out").firstElementChild.cloneNode(true);
-function status(message = "", error = false) {
-  $("notice").textContent = message;
-  $("notice").className = error ? "error" : "";
+  busy = false,
+  dirty = false,
+  edited = false,
+  append = false;
+let tab = "answers",
+  pageURL,
+  previewVersion = 0;
+const runs = [];
+const packed = () => model?.packed && !model.balance_choices;
+function notice(message = "", error = false) {
+  $("status").textContent = message;
+  $("status").className = error ? "error" : "";
 }
-function changed() {
-  $("count").textContent = $("input").value.length.toLocaleString() + " chars";
-  if (active) status("Input changed. Run again to update the results.");
+function invalidate() {
+  dirty = true;
+  active = undefined;
+  notice();
+  render();
 }
-function question([type = "noul", prompt = "", options = []] = []) {
-  const div = node("div", undefined, "question");
-  const row = node("div", undefined, "row");
-  const select = node("select");
-  select.setAttribute("aria-label", "Question type");
-  for (const [value, label] of [
-    ["noul", "Yes / No"],
-    ["choice", "Choice"],
-    ["score", "Score"],
-  ])
-    select.add(new Option(label, value));
-  select.value = type;
-  const input = node("input");
-  input.value = prompt;
-  input.required = true;
-  input.placeholder = "Ask a question…";
-  input.setAttribute("aria-label", "Question");
-  input.maxLength = 4096;
-  const opts = node("textarea");
-  opts.value = options.join("\n");
-  opts.rows = 3;
-  opts.placeholder = "One option per line";
-  opts.setAttribute("aria-label", "Options, one per line");
-  select.onchange = () => {
-    opts.hidden = select.value === "noul";
-    opts.required = !opts.hidden;
-    opts.placeholder =
-      select.value === "score"
-        ? "Levels from low to high, one per line"
-        : "One option per line";
+function questionsChanged() {
+  edited = true;
+  invalidate();
+}
+function count() {
+  const n = $("questions").children.length;
+  $("count").textContent = n;
+  $("run").replaceChildren(
+    icon("run"),
+    "Run " + n + (n === 1 ? " question" : " questions"),
+  );
+  $("run").disabled = !model || busy || n < 1;
+  $("add").disabled = n >= 64;
+}
+async function working(fn) {
+  if (busy) return;
+  busy = true;
+  for (const id of ["composer", "examples", "tabs", "out", "loadPanel"])
+    $(id).inert = true;
+  $("workspace").setAttribute("aria-busy", "true");
+  $("run").disabled = true;
+  notice();
+  try {
+    await fn();
+  } catch (e) {
+    notice(e.message, true);
+  } finally {
+    busy = false;
+    for (const id of ["composer", "examples", "tabs", "out", "loadPanel"])
+      $(id).inert = false;
+    $("workspace").removeAttribute("aria-busy");
+    count();
+  }
+}
+function modal(title, ...children) {
+  $("dialogTitle").textContent = title;
+  $("dialogBody").replaceChildren(...children);
+  $("dialog").showModal();
+}
+$("close").onclick = () => $("dialog").close();
+$("limits").onclick = () => {
+  const labels = {
+    image: "Images",
+    audio: "Audio",
+    video: "Video",
+    document: "Documents",
+    text: "UTF-8 text",
   };
-  select.onchange();
+  const list = el("dl");
+  for (const [type, title] of Object.entries(labels)) {
+    const keys = Object.keys(formats).filter((k) => formats[k][0] === type);
+    if (keys.length && (!model || model.modalities.includes(type)))
+      list.append(
+        el("dt", title),
+        el("dd", keys.map((k) => k.slice(1).toUpperCase()).join(" · ")),
+      );
+  }
+  modal(
+    "File formats",
+    list,
+    el(
+      "p",
+      "Up to 16 MiB of files, 32 blocks including context, 12 images or pages and four audio tracks. PDFs can have up to eight pages. Audio and video can run up to 30 seconds each. Video uses up to eight frames plus its soundtrack.",
+    ),
+    el(
+      "p",
+      "Raw audio is mono. Use 16 kHz big-endian L16 or 8 kHz A-law or μ-law. The loaded model’s context limit still applies.",
+    ),
+  );
+};
+function kind(file) {
+  const extension = ext(file);
+  if (extension === ".json" || extension === ".jsonl") return "json";
+  if (extension === ".csv") return "csv";
+  if (extension === ".webm" && file.type.startsWith("audio/")) return "audio";
+  return formats[extension]?.[0];
+}
+async function block(file) {
+  const [type, mime_type] = formats[ext(file)];
+  if (type === "text") {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(
+      await file.arrayBuffer(),
+    );
+    if (!text.trim() || text.length > 100000)
+      throw new Error("Use 1–100,000 characters in each text file.");
+    return { type, text };
+  }
+  const data = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read " + file.name));
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.readAsDataURL(file);
+  });
+  if (kind(file) === "audio" && type === "video")
+    return { type: "audio", mime_type: "audio/webm", data };
+  return { type, mime_type, data };
+}
+function showFiles(selected = 0) {
+  $("fileList").replaceChildren();
+  files.forEach((file, i) => {
+    const line = el("div", undefined, "fileRow");
+    const open = button(
+      "",
+      () => showFiles(i),
+      icons[kind(file)] || kind(file),
+      "fileName",
+    );
+    open.append(el("span", file.name), el("small", size(file)));
+    open.setAttribute("aria-pressed", selected === i);
+    const remove = button(
+      "",
+      () => {
+        files.splice(i, 1);
+        showFiles();
+        invalidate();
+      },
+      "close",
+    );
+    remove.setAttribute("aria-label", "Remove " + file.name);
+    line.append(open, remove);
+    $("fileList").append(line);
+  });
+  preview(files[selected]);
+}
+async function preview(file, page = 1, decoded = false) {
+  const version = ++previewVersion;
+  URL.revokeObjectURL(pageURL);
+  const box = $("preview");
+  box.replaceChildren();
+  if (!file) {
+    box.append(
+      button(
+        "Drop files here or choose files",
+        () => $("attach").click(),
+        "upload",
+      ),
+    );
+    return;
+  }
+  const type = kind(file);
+  try {
+    if (formats[ext(file)][0] === "text") {
+      const text = (await block(file)).text;
+      if (version === previewVersion) box.append(el("pre", text));
+      return;
+    }
+    let blob = file,
+      tag = type === "image" ? "img" : type,
+      total = 0;
+    if (type === "document" || decoded) {
+      box.textContent = "Preparing preview…";
+      const response = await fetchOK(
+        "./v1/preview?page=" + page,
+        post(await block(file)),
+      );
+      blob = await response.blob();
+      total = Number(response.headers.get("X-Frames"));
+      tag = total ? "img" : "audio";
+    }
+    if (version !== previewVersion) return;
+    const view = el(tag);
+    pageURL = URL.createObjectURL(blob);
+    view.alt = file.name;
+    view.controls = true;
+    view.preload = "metadata";
+    view.src = pageURL;
+    view.onerror = () => {
+      if (version !== previewVersion) return;
+      if (!decoded && type !== "document") preview(file, 1, true);
+      else box.textContent = "Preview unavailable. Run to check this file.";
+    };
+    box.replaceChildren(view);
+    if (tag === "img") {
+      const expand = button(
+        "",
+        () => {
+          const large = el("img");
+          large.src = pageURL;
+          large.alt = file.name;
+          modal(file.name, large);
+        },
+        "expand",
+        "expand",
+      );
+      expand.setAttribute("aria-label", "Enlarge preview");
+      box.append(expand);
+    }
+    if (total > 1) {
+      const pager = el("div", undefined, "pager");
+      const prev = button("Previous", () => preview(file, page - 1, true)),
+        next = button("Next", () => preview(file, page + 1, true));
+      prev.disabled = page === 1;
+      next.disabled = page === total;
+      pager.append(
+        prev,
+        el(
+          "span",
+          (type === "document" ? "Page " : "Frame ") + page + " / " + total,
+        ),
+        next,
+      );
+      box.append(pager);
+    }
+  } catch (e) {
+    if (version === previewVersion) box.textContent = e.message;
+  }
+}
+function upload(incoming, extra) {
+  if (busy || !incoming.length) return;
+  const next = [...(extra ? files : []), ...incoming];
+  if (next.some((f) => !Object.hasOwn(formats, ext(f)) || !f.size))
+    return notice(
+      "Choose a supported, nonempty file. See Formats & limits.",
+      true,
+    );
+  if (
+    next.some(
+      (f) =>
+        !model.modalities.includes(
+          kind(f) === "audio" ? "audio" : formats[ext(f)][0],
+        ),
+    )
+  )
+    return notice("This model cannot read that file type.", true);
+  if (next.length > 32 || next.reduce((n, f) => n + f.size, 0) > 16777216)
+    return notice("Use up to 32 files totalling 16 MiB.", true);
+  const suggested = kind(incoming[0]);
+  if (
+    !extra &&
+    !edited &&
+    next.length === 1 &&
+    suggested !== mode &&
+    presets[suggested]
+  ) {
+    setMode(suggested);
+    setQuestions(presets[mode].questions);
+  }
+  files = next;
+  showFiles(extra ? files.length - incoming.length : 0);
+  invalidate();
+}
+$("attach").onclick = () => {
+  append = false;
+  $("files").click();
+};
+$("append").onclick = () => {
+  append = true;
+  $("files").click();
+};
+$("files").onchange = (e) => {
+  upload([...e.target.files], append);
+  e.target.value = "";
+};
+$("drop").ondragover = (e) => {
+  e.preventDefault();
+  $("drop").classList.add("over");
+};
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = (e) => {
+  e.preventDefault();
+  $("drop").classList.remove("over");
+  upload([...e.dataTransfer.files], dirty);
+};
+$("addNote").onclick = () => {
+  $("context").hidden = false;
+  $("note").focus();
+};
+$("note").oninput = invalidate;
+
+function validate(data) {
+  if (
+    !data ||
+    typeof data !== "object" ||
+    Array.isArray(data) ||
+    !Object.keys(data).length ||
+    Object.keys(data).length > 64
+  )
+    throw new Error("Use an object with 1–64 questions.");
+  for (const [key, q] of Object.entries(data)) {
+    if (
+      !/^[a-zA-Z0-9_-]{1,64}$/.test(key) ||
+      !Object.hasOwn(types, q?.type) ||
+      typeof q.instructions !== "string" ||
+      !q.instructions.trim() ||
+      q.instructions.length > 4096
+    )
+      throw new Error(
+        "Each question needs a short key, a type and instructions.",
+      );
+    if (
+      Object.keys(q).some(
+        (k) => !["type", "instructions", "criteria"].includes(k),
+      )
+    )
+      throw new Error(
+        "Use only type, instructions and criteria for " + key + ".",
+      );
+    if (q.type === "noul") {
+      if (
+        q.criteria != null &&
+        (!["true_description", "false_description"].every(
+          (k) => typeof q.criteria[k] === "string" && q.criteria[k].trim(),
+        ) ||
+          Object.keys(q.criteria).length !== 2)
+      )
+        throw new Error("Provide both yes and no descriptions or neither.");
+      continue;
+    }
+    const choice = q.type === "choice";
+    if (
+      !q.criteria ||
+      typeof q.criteria !== "object" ||
+      Array.isArray(q.criteria) === choice
+    )
+      throw new Error(
+        "Choice criteria are an object. Score criteria are an ordered array.",
+      );
+    const labels = choice ? Object.keys(q.criteria) : q.criteria;
+    if (
+      labels.length < 2 ||
+      labels.length > 26 ||
+      new Set(labels).size !== labels.length ||
+      labels.some(
+        (s) =>
+          typeof s !== "string" ||
+          !s.trim() ||
+          s.trim() !== s ||
+          (choice && s.length > 128),
+      ) ||
+      (choice &&
+        Object.values(q.criteria).some(
+          (x) => x !== null && typeof x !== "string",
+        ))
+    )
+      throw new Error("Provide 2–26 distinct labels for " + key + ".");
+  }
+  return data;
+}
+function question(key, original) {
+  const details = el("details", undefined, "question");
+  details.dataset.key = key;
+  const summary = el("summary");
+  const name = el("span", original.instructions || "New question", "qTitle"),
+    type = el("span", types[original.type], "qType");
+  summary.append(type, name, icon("chevron"));
+  const editor = el("div", undefined, "editor");
+  const prompt = el("textarea");
+  prompt.setAttribute("aria-label", "Question");
+  prompt.value = original.instructions;
+  prompt.rows = 2;
+  prompt.maxLength = 4096;
+  const select = el("select");
+  select.setAttribute("aria-label", "Question type");
+  for (const [value, label] of Object.entries(types))
+    select.add(new Option(label, value));
+  select.value = original.type;
+  const options = el("textarea");
+  options.rows = 3;
+  options.setAttribute("aria-label", "Options, one per line");
+  options.value = (
+    original.type === "choice"
+      ? Object.keys(original.criteria)
+      : original.type === "score"
+        ? original.criteria
+        : []
+  ).join("\n");
+  const hint = el("label");
+  function update() {
+    name.textContent = prompt.value.trim() || "New question";
+    type.textContent = types[select.value];
+    options.hidden = hint.hidden = select.value === "noul";
+    const title =
+      select.value === "score"
+        ? "Levels, lowest first · one per line"
+        : "Choices · one per line";
+    if (!hint.firstChild) hint.append(title, options);
+    else hint.firstChild.textContent = title;
+  }
+  update();
+  const row = el("div", undefined, "row");
   row.append(
     select,
+    el("code", key),
     button(
       "Remove",
       () => {
-        div.remove();
-        changed();
+        details.remove();
+        count();
+        questionsChanged();
       },
-      "link",
       "close",
     ),
   );
-  div.append(row, input, opts);
-  $("questions").append(div);
-}
-function readQuestions() {
-  return [...$("questions").children].map((div) => [
-    div.querySelector("select").value,
-    div.querySelector("input").value.trim(),
-    div
-      .querySelector("textarea")
-      .value.split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean),
-  ]);
-}
-function renderFiles() {
-  urls.forEach((u) => URL.revokeObjectURL(u));
-  urls = [];
-  $("attachments").replaceChildren();
-  files.forEach((file, i) => {
-    const el = node("div", undefined, "file");
-    const [kind] = formats[file.name.split(".").pop().toLowerCase()];
-    if (kind === "image" || kind === "audio") {
-      const preview = node(kind === "image" ? "img" : "audio");
-      preview.src = URL.createObjectURL(file);
-      urls.push(preview.src);
-      preview.controls = true;
-      preview.alt = file.name;
-      preview.onerror = () => preview.replaceWith(icon(kind));
-      el.append(preview);
-    } else el.append(icon(kind === "document" ? "pdf" : kind));
-    el.append(
-      node("span", file.name),
-      button(
-        "Remove",
-        () => {
-          files.splice(i, 1);
-          renderFiles();
-          changed();
-        },
-        "link",
-        "close",
-      ),
-    );
-    $("attachments").append(el);
-  });
-}
-function addFiles(list) {
-  if (busy) return;
-  const all = [...files, ...list];
-  if (
-    all.some(
-      (f) =>
-        !Object.hasOwn(formats, f.name.split(".").pop().toLowerCase()) ||
-        !f.size,
-    )
-  )
-    return status("Use supported, nonempty media files.", true);
-  if (all.length > 31 || all.reduce((s, f) => s + f.size, 0) > 16 * 1024 * 1024)
-    return status("Use up to 31 attachments totalling at most 16 MiB.", true);
-  files = all;
-  renderFiles();
-  status();
-  changed();
-}
-function updateSize() {
-  const mb = $("compare").checked ? 81 : [73, 70, 63][current];
-  $("privacy").textContent =
-    "Loads up to " + mb + " MB from localhost. Text stays on this device.";
-}
-$("compare").onchange = updateSize;
-function select(index, run) {
-  if (busy) return;
-  current = index;
-  exampleIndex = 0;
-  active = run;
-  const [, text, task] = examples[index];
-  $("input").value = run?.text ?? text;
-  [...$("tasks").children].forEach((b, i) =>
-    b.setAttribute("aria-pressed", i === index),
-  );
-  if (browser) {
-    const info = engine.tasks[task];
-    $("prompt").textContent = info.question;
-    $("depthValue").textContent = info.layers + " / 12 layers";
-    $("depthNote").textContent =
-      12 - info.layers + " blocks skipped for this task.";
-    document
-      .querySelector(".blocks")
-      .replaceChildren(
-        ...Array.from({ length: 12 }, (_, i) =>
-          node("i", undefined, i >= info.layers ? "skip" : ""),
-        ),
-      );
-    $("compare").checked = run?.compare ?? false;
-    updateSize();
-  } else {
-    $("questions").replaceChildren();
-    (run?.questions ?? task).forEach(question);
-    files = run ? [...run.files] : [];
-    renderFiles();
-  }
-  changed();
-  status();
-  render();
-}
-function attachment(file) {
-  const [type, mime_type] = formats[file.name.split(".").pop().toLowerCase()];
-  if (type === "text")
-    return file.text().then((text) => ({ type: "text", text }));
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Could not read attachment"));
-    reader.onload = () =>
-      resolve({ type, mime_type, data: reader.result.split(",")[1] });
-    reader.readAsDataURL(file);
-  });
-}
-async function local(run) {
-  if (!run.questions.length) throw new Error("Add at least one question.");
-  const questions = {};
-  run.questions.forEach(([type, instructions, labels], i) => {
-    if (!instructions) throw new Error("Write each question before running.");
-    const q = { type, instructions };
-    if (type !== "noul") {
-      if (
-        labels.length < 2 ||
-        labels.length > 26 ||
-        new Set(labels).size !== labels.length
-      )
-        throw new Error("Enter 2–26 distinct options, one per line.");
-      q.criteria =
-        type === "choice"
-          ? Object.fromEntries(labels.map((x) => [x, null]))
-          : labels;
-    }
-    questions["q" + i] = q;
-  });
-  const parts = await Promise.all(run.files.map(attachment));
-  if (run.text.trim()) parts.unshift({ type: "text", text: run.text });
-  const response = await fetch("./v1/decisions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ input: parts, questions }),
-  });
-  const result = await response.json();
-  if (!response.ok)
-    throw new Error(
-      typeof result.detail === "string"
-        ? result.detail
-        : "Invalid input. Check questions, options and attachment types.",
-    );
-  return result;
-}
-function options(answer) {
-  if (answer.type === "noul") return { Yes: answer.noul, No: 1 - answer.noul };
-  if (answer.type === "score")
-    return Object.fromEntries(
-      Object.entries(answer.probabilities).map(([key, p]) => [
-        answer.legend[key],
-        p,
-      ]),
-    );
-  return answer.probabilities;
-}
-function ranked(answer) {
-  return Object.entries(options(answer)).sort((a, b) => b[1] - a[1]);
-}
-const taskNames = { trec: "TREC", ag_news: "AG News", dbpedia_14: "DBpedia" };
-const accuracy = (p) => (p * 100).toFixed(2) + "%";
-function profile() {
-  const key = examples[current][2],
-    task = engine.testProfiles?.[key],
-    chosen = engine.tasks[key].layers;
-  if (!task || chosen !== task.selected || task.correct.length !== 12)
-    return node("p", "Test scores unavailable for this model.", "small");
-  const scores = task.correct.map((count) => count / task.n);
-  const selected = scores[chosen - 1],
-    full = scores[11];
-  const div = node("div", undefined, "profile");
-  const name = node(
-    "div",
-    taskNames[key] + " / " + task.n.toLocaleString("en-US") + " test examples",
-    "source",
-  );
-  const headline = node("h3");
-  headline.append(
-    node("strong", accuracy(selected)),
-    node("span", "test accuracy at layer " + chosen),
-  );
-  const delta = (selected - full) * 100;
-  div.append(
-    name,
-    headline,
-    node(
-      "p",
-      "All 12 layers scored " +
-        accuracy(full) +
-        " (" +
-        (delta > 0 ? "+" : "") +
-        delta.toFixed(2) +
-        " pp for the shorter model).",
-    ),
-  );
-  const caption = node("div", undefined, "row caption");
-  const value = node("span", undefined, "value");
-  caption.append(node("span", "Test accuracy"), value);
-  const graph = node("div", undefined, "graph");
-  const min = Math.floor((Math.min(...scores) - 0.005) * 100) / 100;
-  const max = Math.ceil((Math.max(...scores) + 0.005) * 100) / 100;
-  const axis = node("div", undefined, "axis");
-  axis.append(
-    node("span", Math.round(max * 100) + "%"),
-    node("span", Math.round(min * 100) + "%"),
-  );
-  graph.append(axis);
-  function highlight(n) {
-    value.textContent = "L" + n + " · " + accuracy(scores[n - 1]);
-    for (const b of graph.querySelectorAll("button"))
-      b.classList.toggle("highlight", b.dataset.index === String(n));
-  }
-  scores.forEach((v, i) => {
-    const n = i + 1;
-    const b = button("", () => highlight(n), n === chosen ? "chosen" : "");
-    b.dataset.index = n;
-    b.onmouseenter = b.onfocus = () => highlight(n);
-    b.setAttribute(
-      "aria-label",
-      "Layer " +
-        n +
-        ", test accuracy " +
-        accuracy(v) +
-        (n === chosen ? ", selected" : ""),
-    );
-    const bar = node("i");
-    bar.style.height = (100 * (v - min)) / (max - min) + "%";
-    b.append(bar, node("span", String(n)));
-    graph.append(b);
-  });
-  graph.onmouseleave = () => highlight(chosen);
-  highlight(chosen);
-  div.append(
-    caption,
-    graph,
-    node(
-      "p",
-      "Each bar shows the same test set. The orange layer was chosen on separate validation data before testing.",
-      "small",
-    ),
-  );
-  const link = node("a", "Inspect the experiment", "link");
-  link.href =
-    "https://github.com/codelikeabhi/MMev/tree/main/results/v0.4.0#test-accuracy-by-layer";
-  div.append(link);
-  return div;
-}
-
-function render() {
-  $("thresholdBox").hidden = !active;
-  $("outputTitle").textContent = active
-    ? "Decision"
-    : browser
-      ? "Test results"
-      : "Question types";
-  $("json").hidden = !active;
-  $("history").hidden = !history.length;
-  $("runs").replaceChildren();
-  for (const r of history) {
-    const b = button("", () => select(r.task, r), "recent");
-    const [label, p] = ranked(Object.values(r.result.answers)[0])[0];
-    b.append(
-      node("span", r.text || r.files[0]?.name),
-      node("b", label),
-      node("span", percent(p)),
-    );
-    $("runs").append(b);
-  }
-  $("percent").textContent = $("threshold").value + "%";
-  if (!active) {
-    $("out").replaceChildren(browser ? profile() : blank.cloneNode(true));
-    return;
-  }
-  const { result, task, questions } = active;
-  const prev = history[history.indexOf(active) + 1];
-  const meta = node("div", undefined, "summary");
-  meta.append(
-    node(
-      "span",
-      browser
-        ? result.tokens + " tokens · " + result.layers + " layers"
-        : (result.usage?.total_input_tokens ?? "—") + " input tokens",
-    ),
-    node("span", Math.round(active.ms) + " ms", "latency"),
-  );
-  $("out").replaceChildren(meta);
-  for (const [id, a] of Object.entries(result.answers)) {
-    const section = node("div", undefined, "decision");
-    const rankedOptions = ranked(a),
-      [winner, top] = rankedOptions[0];
-    const review = top * 100 < Number($("threshold").value);
-    const row = node("div", undefined, "row");
-    row.append(
-      node("h3", winner),
-      node(
-        "span",
-        review ? "REVIEW" : "ACCEPT",
-        review ? "badge review" : "badge",
-      ),
-    );
-    if (!browser)
-      section.append(node("p", questions[Number(id.slice(1))][1], "small"));
-    section.append(row);
-    if (a.type === "score")
-      section.append(
-        node(
-          "p",
-          "Expected level " +
-            a.score.toFixed(2) +
-            " on a 0–" +
-            (rankedOptions.length - 1) +
-            " scale",
-          "small",
-        ),
-      );
-    for (const [label, p] of rankedOptions) {
-      const line = node("div", undefined, "option"),
-        title = node("div", undefined, "row");
-      title.append(node("span", label), node("span", percent(p), "value"));
-      const bar = node("div", undefined, "bar"),
-        fill = node("i", undefined, label === winner ? "best" : "");
-      fill.style.width = p * 100 + "%";
-      bar.append(fill);
-      line.append(title, bar);
-      section.append(line);
-    }
-    if (result.full) {
-      const [choice, conf] = ranked(result.full)[0];
-      const pair = node("div", undefined, "pair");
-      for (const [title, label, p] of [
-        [result.layers + " layers", winner, top],
-        ["12 layers", choice, conf],
-      ]) {
-        const panel = node("div");
-        panel.append(
-          node("small", title),
-          node("strong", label),
-          node("span", percent(p)),
-        );
-        pair.append(panel);
-      }
-      section.append(
-        pair,
-        node(
-          "div",
-          choice === winner
-            ? "Same decision at both depths."
-            : "Decision changed at full depth.",
-          "comparison",
-        ),
-      );
-    }
-    if (
-      prev?.task === task &&
-      JSON.stringify(questions) === JSON.stringify(prev.questions)
-    ) {
-      const prior = prev.result.answers[id];
-      const change = (top - options(prior)[winner]) * 100;
-      section.append(
-        node(
-          "div",
-          "Previous · " +
-            ranked(prior)[0][0] +
-            " to " +
-            winner +
-            "  (" +
-            (change > 0 ? "+" : "") +
-            change.toFixed(1) +
-            " pp for " +
-            winner +
-            ")",
-          "delta",
-        ),
-      );
-    }
-    $("out").append(section);
-  }
-}
-$("form").onsubmit = async (event) => {
-  event.preventDefault();
-  if (busy) return;
-  const run = {
-    task: current,
-    text: $("input").value,
-    questions: browser ? [] : readQuestions(),
-    files: [...files],
-    compare: $("compare").checked,
+  editor.append(row, prompt, hint);
+  details.append(summary, editor);
+  details.oninput = () => {
+    update();
+    questionsChanged();
   };
-  if (!run.text.trim() && !run.files.length)
-    return status("Add text or attach a file.", true);
-  busy = true;
-  for (const el of document.querySelectorAll(
-    "form button,form input,form select,form textarea,#tasks button,#clear",
-  ))
-    el.disabled = true;
-  $("run").textContent = "Running…";
-  $("form").setAttribute("aria-busy", "true");
-  status("Preparing the decision…");
+  details.read = () => {
+    const q = { type: select.value, instructions: prompt.value.trim() };
+    if (q.type === "noul") {
+      if (original.type === "noul" && original.criteria)
+        q.criteria = original.criteria;
+    } else {
+      const entries = options.value
+        .split("\n")
+        .map((x) => x.trim())
+        .filter(Boolean);
+      if (new Set(entries).size !== entries.length)
+        throw new Error("Each option must be distinct.");
+      q.criteria =
+        q.type === "choice"
+          ? Object.fromEntries(
+              entries.map((k) => [
+                k,
+                original.type === "choice" &&
+                Object.hasOwn(original.criteria, k)
+                  ? original.criteria[k]
+                  : null,
+              ]),
+            )
+          : entries;
+    }
+    return [key, q];
+  };
+  $("questions").append(details);
+  count();
+  return details;
+}
+function read() {
+  return Object.fromEntries([...$("questions").children].map((d) => d.read()));
+}
+function setQuestions(data) {
+  $("questions").replaceChildren();
+  Object.entries(data).forEach(([k, q]) => question(k, q));
+}
+$("add").onclick = () => {
+  let i = 1;
+  const keys = [...$("questions").children].map((d) => d.dataset.key);
+  while (keys.includes("q" + i)) i++;
+  const entry = question("q" + i, { type: "noul", instructions: "" });
+  entry.open = true;
+  entry.querySelector("textarea").focus();
+  questionsChanged();
+};
+$("editJson").onclick = () => {
   try {
-    const t = performance.now();
-    run.result = browser
-      ? await engine.predict(
-          examples[current][2],
-          run.text,
-          run.compare,
-          status,
-        )
-      : await local(run);
-    run.ms = performance.now() - t;
-    history.unshift(run);
-    history.length = Math.min(history.length, 5);
+    const area = el("textarea");
+    area.spellcheck = false;
+    area.rows = 18;
+    area.setAttribute("aria-label", "Questions JSON");
+    area.value = JSON.stringify(read(), null, 2);
+    const error = el("p", "", "error");
+    modal(
+      "Questions JSON",
+      area,
+      error,
+      button(
+        "Apply questions",
+        () => {
+          try {
+            setQuestions(validate(JSON.parse(area.value)));
+            $("dialog").close();
+            questionsChanged();
+          } catch (e) {
+            error.textContent = e.message;
+          }
+        },
+        "check",
+        "solid",
+      ),
+    );
+  } catch (e) {
+    notice(e.message, true);
+  }
+};
+function setMode(next) {
+  mode = next;
+  for (const b of $("examples").children)
+    b.setAttribute("aria-pressed", b.dataset.mode === mode);
+}
+function choose(name, run, filenames) {
+  working(async () => {
+    const task = presets[name];
+    const next =
+      run?.files ??
+      (await Promise.all(
+        (filenames ?? task.files).map(async (f) => {
+          const blob = await (await fetchOK("./samples/" + f)).blob();
+          return new File([blob], f, { type: blob.type });
+        }),
+      ));
+    setMode(name);
+    dirty = run?.dirty ?? false;
+    edited = run?.edited ?? false;
+    files = next;
+    $("note").value = run?.note || "";
+    $("context").hidden = !$("note").value;
+    setQuestions(run?.questions ?? task.questions);
+    showFiles();
     active = run;
     render();
-    status(
-      run.result.truncated
-        ? "Used the first 254 wordpieces. The rest was truncated."
-        : "",
+    if (!run && packed()) await predict();
+  });
+}
+$("reset").onclick = () => choose(mode);
+
+function entries(answer) {
+  if (answer.type === "noul")
+    return [
+      ["No", 1 - answer.noul],
+      ["Yes", answer.noul],
+    ];
+  return Object.entries(answer.probabilities).map(([key, p]) => [
+    answer.legend?.[key] ?? key,
+    p,
+  ]);
+}
+function ranked(answer) {
+  return entries(answer).sort(
+    ([k, a], [j, b]) =>
+      b - a || Number(j === answer.choice) - Number(k === answer.choice),
+  );
+}
+function answerCard(key, answer) {
+  const card = el("article", undefined, "answer"),
+    info = el("div"),
+    bars = el("div", undefined, "bars");
+  const items = ranked(answer),
+    [winner, confidence] = items[0];
+  const small = el("div", key + " · " + types[answer.type], "eyebrow");
+  info.append(
+    small,
+    el("p", active.questions[key].instructions),
+    el("h3", winner),
+  );
+  if (answer.type === "score")
+    info.append(
+      el(
+        "small",
+        "Expected " + answer.score.toFixed(2) + " / " + (items.length - 1),
+      ),
     );
-    if (matchMedia("(max-width:810px)").matches)
-      $("out").scrollIntoView({ block: "nearest" });
-  } catch (err) {
-    status(err.message, true);
-  } finally {
-    busy = false;
-    for (const el of document.querySelectorAll(
-      "form button,form input,form select,form textarea,#tasks button,#clear",
-    ))
-      el.disabled = false;
-    $("run").textContent = "Run decision";
-    $("run").append(icon("run"));
-    $("form").removeAttribute("aria-busy");
+  if (confidence * 100 < Number($("threshold").value))
+    info.append(el("span", "Review", "flag"));
+  for (const [label, p] of items) {
+    const line = el("div", undefined, "prob");
+    const track = el("span", undefined, "track");
+    const fill = el("i");
+    fill.style.width = p * 100 + "%";
+    track.append(fill);
+    line.append(el("span", label), track, el("span", pc(p)));
+    bars.append(line);
   }
+  card.append(info, bars);
+  return card;
+}
+function render(next = "answers") {
+  tab = next;
+  for (const name of ["answers", "checks", "json"]) {
+    $(name + "Tab").setAttribute("aria-pressed", name === tab);
+    $(name + "Tab").disabled = !active && name !== "answers";
+  }
+  $("history").hidden = !runs.length;
+  $("review").hidden = !active || tab !== "answers";
+  $("pct").textContent = $("threshold").value + "%";
+  const out = $("out"),
+    meta = $("meta");
+  out.replaceChildren();
+  meta.replaceChildren();
+  if (!active) {
+    const blank = el("div", undefined, "empty");
+    blank.append(
+      el("h3", "Ready for your questions"),
+      el(
+        "p",
+        "Run to see each answer and its probability distribution. Open Checks to test whether other questions, the order of choices or individual files make a difference.",
+      ),
+    );
+    out.append(blank);
+    return;
+  }
+  const { result, ms, questions } = active;
+  const n = Object.keys(questions).length;
+  const tokens = result.usage?.total_input_tokens;
+  meta.append(
+    el(
+      "span",
+      n +
+        (n === 1 ? " question" : " questions") +
+        (packed() ? " · 1 pass" : "") +
+        (tokens ? " · " + tokens.toLocaleString() + " tokens" : ""),
+    ),
+    el("span", Math.round(ms) + " ms"),
+  );
+  if (tab === "checks") return checks();
+  if (tab === "json") {
+    const record = {
+      questions,
+      files: active.files.map((f) => f.name),
+      result,
+      checks: active.checks,
+    };
+    const raw = JSON.stringify(record, null, 2);
+    const copy = button(
+      "Copy JSON",
+      async () => {
+        try {
+          await navigator.clipboard.writeText(raw);
+          copy.replaceChildren(icon("check"), "Copied");
+        } catch {
+          copy.textContent = "Select the text to copy";
+        }
+      },
+      "copy",
+    );
+    out.append(copy, el("pre", raw));
+    return;
+  }
+  for (const [key, answer] of Object.entries(result.answers))
+    out.append(answerCard(key, answer));
+  if (active.files.length > 1) {
+    const tools = el("div", undefined, "fileTools");
+    tools.append(
+      button(
+        "Compare a field",
+        () => {
+          render("checks");
+          const select = document.querySelector(".experiments select");
+          select.selectedIndex = 0;
+          select.onchange();
+        },
+        "compare",
+        "solid",
+      ),
+    );
+    if (mode === "match" && !dirty) {
+      tools.append(
+        button(
+          "Switch record",
+          () =>
+            choose("match", undefined, [
+              "latitude.png",
+              active.files[1].name === "reading-1.json"
+                ? "reading-2.json"
+                : "reading-1.json",
+            ]),
+          "next",
+        ),
+      );
+    }
+    out.append(tools);
+  }
+}
+$("threshold").oninput = () => render();
+for (const tabName of ["answers", "checks", "json"])
+  $(tabName + "Tab").onclick = () => render(tabName);
+$("history").onclick = () => {
+  const items = runs.map((run) =>
+    button(
+      (run.files.map((f) => f.name).join(" + ") || "Text") +
+        " · " +
+        Object.keys(run.questions).length +
+        " questions",
+      () => {
+        $("dialog").close();
+        choose(run.mode, run);
+      },
+      "history",
+      "recent",
+    ),
+  );
+  modal(
+    "Recent runs",
+    ...items,
+    button(
+      "Clear history",
+      () => {
+        runs.length = 0;
+        $("dialog").close();
+        $("history").hidden = true;
+      },
+      "close",
+    ),
+  );
 };
-$("files").onchange = (e) => {
-  addFiles(e.target.files);
-  e.target.value = "";
-};
-$("drop").ondragover = (e) => e.preventDefault();
-$("drop").ondrop = (e) => {
+async function submit(input, questions, rotate) {
+  return json(
+    "./v1/decisions" + (rotate ? "?rotate=" + encodeURIComponent(rotate) : ""),
+    post({ input, questions }),
+  );
+}
+async function inputs(run) {
+  const blocks = await Promise.all(run.files.map(block));
+  if (run.note.trim()) blocks.unshift({ type: "text", text: run.note });
+  if (!blocks.length || blocks.length > 32)
+    throw new Error("Provide 1–32 files or text blocks.");
+  return blocks;
+}
+async function predict() {
+  const questions = validate(read());
+  const run = {
+    mode,
+    files: [...files],
+    note: $("note").value,
+    questions,
+    dirty,
+    edited,
+    checks: [],
+  };
+  notice("Running locally…");
+  const start = performance.now();
+  run.result = await submit(await inputs(run), questions);
+  run.ms = performance.now() - start;
+  runs.unshift(run);
+  runs.length = Math.min(runs.length, 5);
+  active = run;
+  render();
+  notice();
+}
+$("composer").onsubmit = (e) => {
   e.preventDefault();
-  addFiles(e.dataTransfer.files);
+  if (!model || busy) return;
+  working(async () => {
+    await predict();
+    if (matchMedia("(max-width: 830px)").matches) $("results").scrollIntoView();
+  });
 };
-$("form").oninput = changed;
-$("threshold").oninput = render;
-$("add").onclick = () => {
-  question();
-  changed();
-};
-$("reset").onclick = () => select(current);
-$("clear").onclick = () => {
-  history = [];
-  select(current);
-};
-$("json").onclick = () => {
-  $("record").textContent = JSON.stringify(active.result, null, 2);
-  $("copy").replaceChildren(icon("copy"), "Copy JSON");
-  $("dialog").showModal();
-};
-$("close").onclick = () => $("dialog").close();
-$("copy").onclick = async () => {
+document.addEventListener("keydown", (e) => {
+  if (
+    e.key === "Enter" &&
+    (e.ctrlKey || e.metaKey) &&
+    !$("dialog").open &&
+    !$("run").disabled
+  ) {
+    e.preventDefault();
+    $("composer").requestSubmit();
+  }
+});
+
+function checks() {
+  const out = $("out");
+  const group = el("div", undefined, "experiments");
+  const controls = el("select");
+  controls.setAttribute("aria-label", "Comparison");
+  const tests = [];
+  const names = [
+    ...(active.note.trim() ? ["Text context"] : []),
+    ...active.files.map((f) => f.name),
+  ];
+  function add(label, description, method, value) {
+    controls.add(new Option(label, String(tests.length)));
+    tests.push({ label, description, method, value });
+  }
+  if (active.files.length > 1) {
+    add(
+      "Compare a field",
+      "Read one field in each file separately. The score estimates how often independent draws would pick the same answer.",
+      "field",
+    );
+  }
+  if (names.length > 1) {
+    names.forEach((name, index) =>
+      add(
+        "Without " + name,
+        "Run the same questions again, leaving this input out. A change shows sensitivity to that input, not proof of causality.",
+        "omit",
+        index,
+      ),
+    );
+  }
+  if (active.files.length > 1)
+    add(
+      "Compare each file",
+      "Ask each question about one file at a time, excluding any shared text. Use questions that each file can answer independently.",
+      "files",
+    );
+  if (packed() && Object.keys(active.questions).length > 1)
+    add(
+      "Packed vs separate",
+      "Run each question alone with identical evidence. Compare probabilities and the cost of reading the files repeatedly.",
+      "separate",
+    );
+  if (
+    !model.balance_choices &&
+    ["gemma", "transformers"].includes(model.backend)
+  ) {
+    for (const [key, q] of Object.entries(active.questions)) {
+      if (q.type === "choice")
+        add(
+          "Rotate options · " + key,
+          "Move the first choice to the end after sorting the keys. Compare the same labels and check whether any other answers change.",
+          "rotate",
+          key,
+        );
+    }
+  }
+  if (!tests.length) {
+    out.append(
+      el(
+        "p",
+        "Add another file or text context to test what changes without one input. Packed and order checks require a compatible model.",
+      ),
+    );
+    return;
+  }
+  const explanation = el("p");
+  const report = el("div", undefined, "report");
+  const field = el("div", undefined, "fieldConfig");
+  const spec =
+    active.checks.find((c) => c.method === "field")?.questions.field ??
+    presets[mode].field ??
+    (mode === "mixed"
+      ? {
+          instructions: "Which currency is shown?",
+          criteria: { USD: null, EUR: null, GBP: null, Other: null },
+        }
+      : { instructions: "", criteria: {} });
+  const instructions = el("textarea"),
+    labels = el("textarea");
+  instructions.rows = 2;
+  labels.rows = 3;
+  instructions.placeholder = "Which value does this file show?";
+  instructions.value = spec.instructions;
+  labels.value = Object.keys(spec.criteria).join("\n");
+  for (const [title, input] of [
+    ["Question for each file", instructions],
+    ["Options · one per line", labels],
+  ]) {
+    const label = el("label", title);
+    label.append(input);
+    field.append(label);
+  }
+  field.oninput = () => report.replaceChildren();
+
+  const start = button(
+    "Run check",
+    () =>
+      working(async () => {
+        const test = tests[controls.selectedIndex];
+        report.replaceChildren(el("p", "Running comparison…"));
+        try {
+          let questions = active.questions;
+          if (test.method === "field") {
+            const list = labels.value
+              .split("\n")
+              .map((s) => s.trim())
+              .filter(Boolean);
+            if (new Set(list).size !== list.length)
+              throw new Error("Use distinct choices");
+            questions = validate({
+              field: {
+                type: "choice",
+                instructions: instructions.value.trim(),
+                criteria: Object.fromEntries(list.map((k) => [k, null])),
+              },
+            });
+          }
+          const result = await experiment(test, questions);
+          active.checks = active.checks.filter(
+            (r) => r.method !== test.method || r.value !== test.value,
+          );
+          active.checks.unshift(result);
+          show(result);
+        } catch (e) {
+          report.replaceChildren(el("p", e.message, "error"));
+        }
+      }),
+    "compare",
+    "solid",
+  );
+  function show(check) {
+    report.replaceChildren();
+    if (!check) return;
+    if (check.method === "files" || check.method === "field") {
+      report.append(
+        el(
+          "h3",
+          check.method === "files"
+            ? "Answers by file"
+            : pc(check.agreement.field.overlap) + " overlap",
+        ),
+        el(
+          "p",
+          "Overlap is the chance that independent draws from all the distributions pick the same option. It does not measure correctness.",
+        ),
+      );
+      for (const [key, agreement] of Object.entries(check.agreement)) {
+        const item = el("div", undefined, "shift");
+        item.append(
+          el(
+            "div",
+            key + " · " + pc(agreement.overlap) + " overlap",
+            "eyebrow",
+          ),
+          el("p", check.questions[key].instructions),
+        );
+        check.results.forEach((result, i) => {
+          const line = el("div", undefined, "byFile");
+          const [winner, confidence] = ranked(result.answers[key])[0];
+          line.append(
+            el("span", active.files[i].name),
+            el("strong", winner),
+            el("span", pc(confidence)),
+          );
+          item.append(line);
+        });
+        report.append(item);
+      }
+      return;
+    }
+    const tokenCount = active.result.usage?.total_input_tokens;
+    const changes = Object.values(check.rows).filter(
+      (x) => x.before !== x.after,
+    ).length;
+    report.append(
+      el(
+        "h3",
+        changes
+          ? changes + (changes === 1 ? " answer changed" : " answers changed")
+          : "Same top answers",
+      ),
+    );
+    if (tokenCount && check.tokens) {
+      const metrics = el("div", undefined, "metrics");
+      for (const [label, n, t] of [
+        ["Original", tokenCount, active.ms],
+        ["Comparison", check.tokens, check.ms],
+      ]) {
+        const side = el("div");
+        side.append(
+          el("small", label),
+          el("strong", n.toLocaleString() + " tokens"),
+          el("small", Math.round(t) + " ms"),
+        );
+        metrics.append(side);
+      }
+      report.append(metrics);
+      if (check.method === "separate")
+        report.append(
+          el(
+            "p",
+            "Packing saved " +
+              (check.tokens - tokenCount).toLocaleString() +
+              " input tokens (" +
+              pc(1 - tokenCount / check.tokens) +
+              "). Timing includes local requests.",
+          ),
+        );
+    }
+    for (const [key, row] of Object.entries(check.rows)) {
+      const item = el("div", undefined, "shift");
+      const title = el("div", key, "eyebrow");
+      if (row.before !== row.after) title.append(el("span", "Changed", "flag"));
+      item.append(
+        title,
+        el("p", active.questions[key].instructions),
+        el("strong", row.before + " → " + row.after),
+        el(
+          "small",
+          "Largest shift · " +
+            row.label +
+            " " +
+            pc(row.p) +
+            " → " +
+            pc(row.q) +
+            " (" +
+            points(row.q - row.p) +
+            ")",
+        ),
+      );
+      report.append(item);
+    }
+    report.append(
+      el(
+        "small",
+        "pp = percentage points. Small changes can come from numerical rounding.",
+      ),
+    );
+  }
+  controls.onchange = () => {
+    const test = tests[controls.selectedIndex];
+    field.hidden = test.method !== "field";
+    explanation.textContent = test.description;
+    show(
+      active.checks.find(
+        (c) => c.method === test.method && c.value === test.value,
+      ),
+    );
+  };
+  group.append(controls, start, explanation, field);
+  out.append(group, report);
+  if (active.checks.length)
+    controls.selectedIndex = tests.findIndex(
+      (t) =>
+        t.method === active.checks[0].method &&
+        t.value === active.checks[0].value,
+    );
+  controls.onchange();
+}
+async function experiment(test, questions) {
+  const { result } = active;
+  const begin = performance.now();
+  const blocks = await inputs(active);
+  const { method, value } = test;
+  if (method === "files" || method === "field") {
+    const comparison = await json(
+      "./v1/compare",
+      post({ input: blocks.slice(-active.files.length), questions }),
+    );
+    return {
+      method,
+      value,
+      questions,
+      ms: performance.now() - begin,
+      ...comparison,
+    };
+  }
+  let answers = Object.create(null),
+    tokens = 0;
+  if (method === "separate") {
+    for (const [key, q] of Object.entries(questions)) {
+      const single = await submit(blocks, { [key]: q });
+      answers[key] = single.answers[key];
+      tokens += single.usage.total_input_tokens;
+    }
+  } else {
+    if (method === "omit") blocks.splice(value, 1);
+    const alternate = await submit(
+      blocks,
+      questions,
+      method === "rotate" ? value : null,
+    );
+    answers = alternate.answers;
+    tokens = alternate.usage?.total_input_tokens;
+  }
+  const rows = Object.fromEntries(
+    Object.entries(result.answers).map(([key, a]) => {
+      const other = answers[key],
+        probs = new Map(entries(other));
+      const shifts = entries(a).map(([label, p]) => ({
+        label,
+        p,
+        q: probs.get(label),
+      }));
+      shifts.sort((a, b) => Math.abs(b.q - b.p) - Math.abs(a.q - a.p));
+      return [
+        key,
+        { before: ranked(a)[0][0], after: ranked(other)[0][0], ...shifts[0] },
+      ];
+    }),
+  );
+  return {
+    method,
+    value,
+    ms: performance.now() - begin,
+    tokens,
+    rows,
+    answers,
+  };
+}
+async function ready(info) {
+  model = info.data[0];
+  $("loadPanel").hidden = !!model;
+  $("model").textContent = model
+    ? [model.id, model.device?.toUpperCase()].filter(Boolean).join(" · ")
+    : "Model offline";
+  if (!model) {
+    $("workspace").hidden = true;
+    $("examples").hidden = true;
+    return;
+  }
+  $("workspace").hidden = false;
+  $("examples").hidden = false;
+  $("lead").textContent = packed()
+    ? "Read the files once. Answer each question independently in one model pass."
+    : "Ask questions about the same files. This model scores each question separately.";
+  $("engine").textContent =
+    (packed() ? "Packed inference" : "Model backend · " + model.backend) +
+    " · Local only";
+  const allowed = model.modalities;
+  $("files").accept = Object.keys(formats)
+    .filter((k) => allowed.includes(formats[k][0]))
+    .join(",");
+  $("addNote").hidden = !allowed.includes("text");
+  const available = Object.keys(presets).filter((key) =>
+    presets[key].files.every((f) =>
+      allowed.includes(formats[ext({ name: f })][0]),
+    ),
+  );
+  if (model.question) {
+    for (const key of available)
+      presets[key].questions = { classification: model.question };
+    $("editJson").hidden =
+      $("add").hidden =
+      $("append").hidden =
+      $("addNote").hidden =
+        true;
+    $("questions").inert = true;
+  }
+  for (const key of available) {
+    const b = button(
+      presets[key].label,
+      () => choose(key),
+      icons[key] || key,
+      "example",
+    );
+    b.dataset.mode = key;
+    $("examples").append(b);
+  }
+  if (!available.length)
+    throw new Error("This model has no supported input type.");
+  choose(available[0]);
+}
+$("load").onclick = async () => {
+  $("load").disabled = true;
+  $("load").textContent = "Loading model…";
+  $("fatal").textContent = "";
   try {
-    await navigator.clipboard.writeText($("record").textContent);
-    $("copy").replaceChildren(icon("check"), "Copied");
-  } catch {
-    $("copy").textContent = "Select and copy the text above";
+    await ready(
+      await json("./v1/load", {
+        method: "POST",
+        headers: { "X-MMev-Load": "local" },
+      }),
+    );
+  } catch (e) {
+    $("fatal").textContent = e.message;
+  } finally {
+    $("load").disabled = false;
+    $("load").textContent = "Load Gemma";
   }
 };
 async function init() {
-  if (browser) {
-    $("swap").hidden = false;
-    $("credits").hidden = false;
-
-    $("model").textContent = "BGE Small / On device";
-    $("engine").textContent =
-      "English text · WebAssembly · Timing includes local model loading.";
-    $("more").replaceChildren(icon("external"), "Use your own model");
-    $("more").href = "https://github.com/codelikeabhi/MMev#bring-your-own-model";
-    $("limit").textContent = "Up to 254 wordpieces";
-    engine = await import("./browser.js");
-    $("depth").hidden = false;
-  } else {
-    const response = await fetch("./v1/models");
-    if (!response.ok) throw new Error("Model discovery failed");
-    const {
-      data: [model],
-    } = await response.json();
-    $("model").textContent = model.id + " / Local";
-    $("engine").textContent = [
-      model.backend,
-      model.device,
-      ...(model.modalities || []),
-    ]
-      .filter(Boolean)
-      .join(" · ");
-    $("custom").hidden = false;
-    $("media").hidden = !(model.modalities || []).some((t) => t !== "text");
-  }
-  examples.forEach(([label], i) =>
-    $("tasks").append(button(label, () => select(i))),
-  );
-  select(0);
-  $("run").disabled = false;
-  $("run").append(icon("run"));
-  if (browser) {
-    const studio = await import("./studio.js");
-    studio.setup((value) => {
-      select(0);
-      if (value !== undefined) {
-        $("input").value = value;
-        changed();
-      }
-    });
-  } else
-    $("files").accept = Object.keys(formats)
-      .map((x) => "." + x)
-      .join(",");
+  $("compact").hidden = !location.pathname.endsWith("/full/");
+  const [info, types, examples, match] = await Promise.all([
+    json("./v1/models?include_question=true"),
+    json("./v1/formats"),
+    json("./samples/examples.json"),
+    json("./samples/match.json"),
+  ]);
+  formats = types;
+  presets = { ...examples, match };
+  await ready(info);
 }
-init().catch((err) => {
-  status("Could not start. " + err.message, true);
-  $("model").textContent = "Unavailable";
+init().catch((e) => {
+  $("fatal").textContent = e.message;
 });
