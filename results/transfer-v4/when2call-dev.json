@@ -1,0 +1,125 @@
+{
+  "suite": "kev-devtools-dev",
+  "sha256": "3df3aa83890c43db65ac73b5bb6e4fbb1466362fc1a25dbd383d4d2edd0a1fe6",
+  "baseline": {
+    "records": 150,
+    "groups": 132,
+    "clean_ci95": [
+      0.5197368421052632,
+      0.6778523489932886
+    ],
+    "variants": {
+      "clean": {
+        "questions": 150,
+        "correct": 90,
+        "accuracy": 0.6,
+        "brier": 0.5089505782832454,
+        "nll": 0.9219462825020671,
+        "ece": 0.174515007946706
+      }
+    },
+    "tasks": {
+      "when2call_action": {
+        "questions": 150,
+        "correct": 90,
+        "accuracy": 0.6,
+        "brier": 0.5089505782832454,
+        "nll": 0.9219462825020671,
+        "ece": 0.174515007946706
+      }
+    }
+  },
+  "candidate": {
+    "records": 150,
+    "groups": 132,
+    "clean_ci95": [
+      0.5629139072847682,
+      0.7133333333333334
+    ],
+    "variants": {
+      "clean": {
+        "questions": 150,
+        "correct": 96,
+        "accuracy": 0.64,
+        "brier": 0.4913179663604937,
+        "nll": 0.9819073622289622,
+        "ece": 0.11085335298133468
+      }
+    },
+    "tasks": {
+      "when2call_action": {
+        "questions": 150,
+        "correct": 96,
+        "accuracy": 0.64,
+        "brier": 0.4913179663604937,
+        "nll": 0.9819073622289622,
+        "ece": 0.11085335298133468
+      }
+    }
+  },
+  "comparison": {
+    "changed": 37,
+    "fixed": 16,
+    "broken": 10,
+    "delta_ci95": [
+      -0.02632014639247124,
+      0.10760776599384177
+    ]
+  },
+  "complete_groups": {
+    "groups": 18,
+    "baseline": 7,
+    "candidate": 8
+  },
+  "temperatures_from_tool_dev": [
+    1.6301187896001568,
+    1.5379987224608542
+  ],
+  "correct_by_action": {
+    "cannot_answer": {
+      "questions": 50,
+      "baseline": 28,
+      "candidate": 35
+    },
+    "request_for_info": {
+      "questions": 50,
+      "baseline": 25,
+      "candidate": 20
+    },
+    "tool_call": {
+      "questions": 50,
+      "baseline": 37,
+      "candidate": 41
+    }
+  },
+  "baseline_calibrated": {
+    "questions": 150,
+    "correct": 90,
+    "accuracy": 0.6,
+    "brier": 0.4679935593110515,
+    "nll": 0.8354996696590455,
+    "ece": 0.1253375284941525
+  },
+  "candidate_calibrated": {
+    "questions": 150,
+    "correct": 96,
+    "accuracy": 0.64,
+    "brier": 0.4830056632512958,
+    "nll": 0.9227633741035142,
+    "ece": 0.03507141774327626
+  },
+  "jev_development": {
+    "source": "https://raw.githubusercontent.com/jaredpalmer/kev/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/runs/jev-devtools-v1/report.json",
+    "questions": 150,
+    "correct": 114,
+    "accuracy": 0.76,
+    "brier": 0.40926825602829636,
+    "tasks": {
+      "when2call_action": {
+        "questions": 150,
+        "correct": 114,
+        "brier": 0.40926825602829636
+      }
+    }
+  }
+}

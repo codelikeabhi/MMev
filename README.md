@@ -51,7 +51,9 @@ We exercised [31 file fixtures](results/v0.5.0/README.md) across the browser and
 
 **MMev scored 555/656 (84.60%) on transfer-v4 test**, up from 508/656 (77.44%) with the same frozen Qwen3.5 9B model and calendar helper. An optional [policy interpreter](mmev/policy.py) fixed 51 decisions and broke four. On rules with exceptions, accuracy went from 13/32 to 32/32. Scores on the six general language tasks stayed the same.
 
-Kev reported **550** correct for 4B, **559** for 9B and **583** for 27B. MMev used extra inference for policy translation and we had already seen the baseline test results. These counts alone cannot establish a reliable lead over Kev 4B. Jev has a separate [development comparison](results/transfer-v4/README.md#development-comparison). We have no matched Jev or Google Decisions test score.
+Kev reported **550** correct for 4B, **559** for 9B and **583** for 27B. MMev used extra inference for policy translation and we had already seen the baseline test results. These counts alone cannot establish a reliable lead over Kev 4B.
+
+On [matched development examples](results/transfer-v4/README.md#development-comparison), MMev scored **155/160** on four decision-v2 policy families versus Jev’s **141/160**. The lead came from return-window calculations and was already present in the calendar baseline. Jev scored higher on transfer-v4 and When2Call. We have no matched Jev or Google Decisions test score.
 
 [Try a policy in Python](results/transfer-v4/README.md#try-a-policy) · [Inspect the paired test results, calibration and second benchmark](results/transfer-v4/README.md#policy-results)
 

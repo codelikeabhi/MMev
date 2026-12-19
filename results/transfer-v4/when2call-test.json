@@ -1,0 +1,111 @@
+{
+  "suite": "kev-devtools",
+  "sha256": "2fb7c2a239fef923bcb62c0eee9d6884a608ce30e5e74a4e6b9082787679767f",
+  "baseline": {
+    "records": 150,
+    "groups": 135,
+    "clean_ci95": [
+      0.5174825174825175,
+      0.6644736842105263
+    ],
+    "variants": {
+      "clean": {
+        "questions": 150,
+        "correct": 89,
+        "accuracy": 0.5933333333333334,
+        "brier": 0.5872644693174132,
+        "nll": 1.0194009023361321,
+        "ece": 0.21813415030067224
+      }
+    },
+    "tasks": {
+      "when2call_action": {
+        "questions": 150,
+        "correct": 89,
+        "accuracy": 0.5933333333333334,
+        "brier": 0.5872644693174132,
+        "nll": 1.0194009023361321,
+        "ece": 0.21813415030067224
+      }
+    }
+  },
+  "candidate": {
+    "records": 150,
+    "groups": 135,
+    "clean_ci95": [
+      0.5454545454545454,
+      0.691287809138549
+    ],
+    "variants": {
+      "clean": {
+        "questions": 150,
+        "correct": 93,
+        "accuracy": 0.62,
+        "brier": 0.5061882748566388,
+        "nll": 0.893802073886856,
+        "ece": 0.11268739304643774
+      }
+    },
+    "tasks": {
+      "when2call_action": {
+        "questions": 150,
+        "correct": 93,
+        "accuracy": 0.62,
+        "brier": 0.5061882748566388,
+        "nll": 0.893802073886856,
+        "ece": 0.11268739304643774
+      }
+    }
+  },
+  "comparison": {
+    "changed": 29,
+    "fixed": 13,
+    "broken": 9,
+    "delta_ci95": [
+      -0.03333333333333333,
+      0.0896551724137931
+    ]
+  },
+  "complete_groups": {
+    "groups": 15,
+    "baseline": 5,
+    "candidate": 5
+  },
+  "temperatures_from_tool_dev": [
+    1.6301187896001568,
+    1.5379987224608542
+  ],
+  "correct_by_action": {
+    "cannot_answer": {
+      "questions": 50,
+      "baseline": 27,
+      "candidate": 32
+    },
+    "request_for_info": {
+      "questions": 50,
+      "baseline": 20,
+      "candidate": 16
+    },
+    "tool_call": {
+      "questions": 50,
+      "baseline": 42,
+      "candidate": 45
+    }
+  },
+  "baseline_calibrated": {
+    "questions": 150,
+    "correct": 89,
+    "accuracy": 0.5933333333333334,
+    "brier": 0.5219512232410792,
+    "nll": 0.8930907969462489,
+    "ece": 0.1560960904628868
+  },
+  "candidate_calibrated": {
+    "questions": 150,
+    "correct": 93,
+    "accuracy": 0.62,
+    "brier": 0.4857767569017753,
+    "nll": 0.8781835224858487,
+    "ece": 0.07713542461586514
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "suite": "kev-decision-v2-dev",
+  "sha256": "10e5a72102b844a167ade94c60cf4556cc63950b2ded17fb87bf96028cb557f1",
+  "baseline": {
+    "records": 196,
+    "groups": 80,
+    "clean_ci95": [
+      0.9375,
+      0.99375
+    ],
+    "variants": {
+      "clean": {
+        "questions": 160,
+        "correct": 155,
+        "accuracy": 0.96875,
+        "brier": 0.05689800695089905,
+        "nll": 0.11789668611589188,
+        "ece": 0.06491144747581808
+      },
+      "none_absent": {
+        "questions": 12,
+        "correct": 7,
+        "accuracy": 0.5833333333333334,
+        "brier": 0.40361631918225443,
+        "nll": 0.7201471712524966,
+        "ece": 0.3344278526558379
+      },
+      "none_present": {
+        "questions": 12,
+        "correct": 12,
+        "accuracy": 1.0,
+        "brier": 0.009705103575504541,
+        "nll": 0.06839632614754161,
+        "ece": 0.06484808409330133
+      },
+      "permuted": {
+        "questions": 12,
+        "correct": 12,
+        "accuracy": 1.0,
+        "brier": 0.0010235544329161542,
+        "nll": 0.01826625811274066,
+        "ece": 0.01795764810323312
+      }
+    },
+    "tasks": {
+      "contrastive_age_eligibility": {
+        "questions": 40,
+        "correct": 40,
+        "accuracy": 1.0,
+        "brier": 0.008925115205901574,
+        "nll": 0.025028568044808224,
+        "ece": 0.021973130483897145
+      },
+      "contrastive_quantity_limit": {
+        "questions": 40,
+        "correct": 35,
+        "accuracy": 0.875,
+        "brier": 0.20513929864568498,
+        "nll": 0.3679087309717155,
+        "ece": 0.1628973334971839
+      },
+      "contrastive_return_window": {
+        "questions": 40,
+        "correct": 40,
+        "accuracy": 1.0,
+        "brier": 0.01156005465180262,
+        "nll": 0.05437976379547038,
+        "ece": 0.051111983402563566
+      },
+      "contrastive_spend_threshold": {
+        "questions": 40,
+        "correct": 40,
+        "accuracy": 1.0,
+        "brier": 0.0019675593002070188,
+        "nll": 0.024269681651573394,
+        "ece": 0.023663342519627595
+      }
+    }
+  },
+  "candidate": {
+    "records": 196,
+    "groups": 80,
+    "clean_ci95": [
+      0.9375,
+      0.99375
+    ],
+    "variants": {
+      "clean": {
+        "questions": 160,
+        "correct": 155,
+        "accuracy": 0.96875,
+        "brier": 0.05308946390886325,
+        "nll": 0.11649688162354772,
+        "ece": 0.06475611103318846
+      },
+      "none_absent": {
+        "questions": 12,
+        "correct": 7,
+        "accuracy": 0.5833333333333334,
+        "brier": 0.40361631918225443,
+        "nll": 0.7201471712524966,
+        "ece": 0.3344278526558379
+      },
+      "none_present": {
+        "questions": 12,
+        "correct": 12,
+        "accuracy": 1.0,
+        "brier": 0.009705103575504541,
+        "nll": 0.06839632614754161,
+        "ece": 0.06484808409330133
+      },
+      "permuted": {
+        "questions": 12,
+        "correct": 12,
+        "accuracy": 1.0,
+        "brier": 0.0010235544329161542,
+        "nll": 0.01826625811274066,
+        "ece": 0.01795764810323312
+      }
+    },
+    "tasks": {
+      "contrastive_age_eligibility": {
+        "questions": 40,
+        "correct": 40,
+        "accuracy": 1.0,
+        "brier": 0.0026254988447805155,
+        "nll": 0.03690455693545098,
+        "ece": 0.0362318840579711
+      },
+      "contrastive_quantity_limit": {
+        "questions": 40,
+        "correct": 35,
+        "accuracy": 0.875,
+        "brier": 0.20513929864568498,
+        "nll": 0.3679087309717155,
+        "ece": 0.1628973334971839
+      },
+      "contrastive_return_window": {
+        "questions": 40,
+        "correct": 40,
+        "accuracy": 1.0,
+        "brier": 0.0026254988447805155,
+        "nll": 0.03690455693545098,
+        "ece": 0.0362318840579711
+      },
+      "contrastive_spend_threshold": {
+        "questions": 40,
+        "correct": 40,
+        "accuracy": 1.0,
+        "brier": 0.0019675593002070188,
+        "nll": 0.024269681651573394,
+        "ece": 0.023663342519627595
+      }
+    }
+  },
+  "comparison": {
+    "changed": 0,
+    "fixed": 0,
+    "broken": 0,
+    "delta_ci95": [
+      0.0,
+      0.0
+    ]
+  },
+  "complete_groups": {
+    "groups": 80,
+    "baseline": 75,
+    "candidate": 75
+  },
+  "confidence_from_transfer_dev": 0.9637681159420289,
+  "clean_rules": 80,
+  "correct_rules": 80,
+  "temperature_from_transfer_dev": 1.7916781535177264,
+  "baseline_calibrated": {
+    "questions": 160,
+    "correct": 155,
+    "accuracy": 0.96875,
+    "brier": 0.09907823132844346,
+    "nll": 0.225546012834684,
+    "ece": 0.14912399518741432
+  },
+  "candidate_calibrated": {
+    "questions": 160,
+    "correct": 155,
+    "accuracy": 0.96875,
+    "brier": 0.08172766745170815,
+    "nll": 0.184904509249921,
+    "ece": 0.11376727687459823
+  },
+  "jev_development": {
+    "source": "https://raw.githubusercontent.com/jaredpalmer/kev/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/runs/jev-decision-v2/report.json",
+    "questions": 160,
+    "correct": 141,
+    "accuracy": 0.88125,
+    "brier": 0.14748250000000002,
+    "tasks": {
+      "contrastive_age_eligibility": {
+        "questions": 40,
+        "correct": 40,
+        "brier": 0.001330000000000002
+      },
+      "contrastive_quantity_limit": {
+        "questions": 40,
+        "correct": 38,
+        "brier": 0.05293
+      },
+      "contrastive_return_window": {
+        "questions": 40,
+        "correct": 23,
+        "brier": 0.53567
+      },
+      "contrastive_spend_threshold": {
+        "questions": 40,
+        "correct": 40,
+        "brier": 0.0
+      }
+    }
+  }
+}

@@ -127,3 +127,44 @@ def test_extra_benchmark_data_is_pinned(tmp_path):
     (tmp_path / "demo.jsonl").write_text("modified")
     with pytest.raises(ValueError, match="Unexpected data"):
         pinned_data("demo", tmp_path, "https://example.org/demo.jsonl", "wrong")
+
+
+def test_published_checks_are_matched_and_use_development_calibration(monkeypatch):
+    import json
+
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "benchmarks"))
+    import decision_checks as checks
+
+    directory = Path(__file__).parents[1] / "results" / "transfer-v4"
+
+    def load(name):
+        return json.loads((directory / f"{name}.json").read_text())
+
+    policy = load("policy-dev")
+    tools = load("when2call-dev")
+    for track, expected in (("policy", 656), ("contrastive", 160), ("when2call", 150)):
+        for split in ("dev", "test"):
+            item = load(f"{track}-{split}")
+            assert item["sha256"] == (checks.EXTRA | checks.SUITES)[item["suite"]][1]
+            base = item["baseline"]["variants"]["clean"]
+            changed = item["candidate"]["variants"]["clean"]
+            delta = item["comparison"]
+            assert base["questions"] == changed["questions"] == expected
+            assert changed["correct"] - base["correct"] == delta["fixed"] - delta["broken"]
+            assert changed["correct"] == item["candidate_calibrated"]["correct"]
+            if track == "when2call":
+                assert item["temperatures_from_tool_dev"] == tools["temperatures_from_tool_dev"]
+                assert (
+                    sum(v["candidate"] for v in item["correct_by_action"].values())
+                    == changed["correct"]
+                )
+            else:
+                for key in ("confidence_from_transfer_dev", "temperature_from_transfer_dev"):
+                    assert item[key] == policy[key]
+            if split == "dev" and track != "policy":
+                ref = item["jev_development"]
+                assert ref["questions"] == expected
+                assert ref["correct"] == sum(v["correct"] for v in ref["tasks"].values())
+                assert ref["tasks"].keys() == item["candidate"]["tasks"].keys()
+            else:
+                assert "jev_development" not in item

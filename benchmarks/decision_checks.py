@@ -260,6 +260,7 @@ def main():
     parser.add_argument("--cache", type=Path, default=Path(".cache/transfer"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--model-path", type=Path)
+    parser.add_argument("--track", choices=("policy", "tools", "all"), default="all")
     args = parser.parse_args()
     mx.set_cache_limit(128 * 1024**2)
 
@@ -271,8 +272,10 @@ def main():
 
         run(args.cache, args.out, evaluate, tools=tools)
 
-    measure(False)
-    measure(True)
+    if args.track in ("policy", "all"):
+        measure(False)
+    if args.track in ("tools", "all"):
+        measure(True)
 
 
 if __name__ == "__main__":
