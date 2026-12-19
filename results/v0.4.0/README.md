@@ -22,6 +22,27 @@ A fix means the selected depth got an example right where the full classifier fa
 
 A single timed pass on Apple M5 Pro, MPS, float32, four CPU threads, sorted by input length in batches of 48. Times include tokenization and readout. They exclude model loading and scoring the metrics. The prefix ran first. TREC shows why counting skipped layers alone cannot establish a speedup. Brier is the sum of squared class errors per example. Calibration uses ten equal-width confidence bins.
 
+## Test accuracy by layer
+
+The [interactive chart](https://codelikeabhi.github.io/MMev/) under **Text & JSON** uses the official test splits at every depth. Bold entries mark the exits chosen on validation before looking at these curves. The published exits stay fixed even where another layer scores higher. The other layers are exploratory comparisons.
+
+| Layer | TREC · 500 | AG News · 7,600 | DBpedia · 70,000 |
+| ---: | ---: | ---: | ---: |
+| 1 | 83.60% | 87.37% | 93.17% |
+| 2 | 86.60% | 87.75% | 94.32% |
+| 3 | 87.80% | 87.76% | 94.73% |
+| 4 | 91.40% | 88.20% | 95.23% |
+| 5 | 92.20% | 88.04% | 95.72% |
+| 6 | 94.20% | 88.13% | 96.15% |
+| 7 | 94.00% | 88.50% | **96.48%** |
+| 8 | 94.60% | 88.72% | 96.57% |
+| 9 | **95.20%** | 88.66% | 96.47% |
+| 10 | 94.80% | **89.28%** | 96.62% |
+| 11 | 92.20% | 89.51% | 95.61% |
+| 12 | 91.60% | 89.33% | 95.24% |
+
+[Exact test counts](../../mmev/playground/test-profiles.json) come from a [second pass](../../benchmarks/text_profile.py) over 78,100 examples. We rebuilt each readout using the original 3,600 training examples per dataset. A single encoder pass collects all layer representations for each batch. Positive temperature scaling preserves the winning class. At the selected and final layers we require the same correct counts as the original independent runs. Changing the deployment depth based on this table would require fresh evaluation data.
+
 ## Protocol and limits
 
 1. Use [TREC coarse labels](https://cogcomp.seas.upenn.edu/Data/QA/QC/), [AG News](https://huggingface.co/datasets/fancyzhx/ag_news/tree/eb185aade064a813bc0b7f42de02595523103ca4) and [DBpedia 14](https://huggingface.co/datasets/fancyzhx/dbpedia_14/tree/9abd46cf7fc8b4c64290f26993c540b92aa145ac). Concatenate title and content for DBpedia. Use the official test splits in full. The script verifies each file by SHA-256.
@@ -51,6 +72,7 @@ For a custom fixed choice, pass three disjoint lists of `(text, option_key)` pai
 ```sh
 python -m pip install -e . pyarrow
 python benchmarks/text_depth.py --out runs/text
+python benchmarks/text_profile.py --out runs/test-profiles.json
 python -m pip install onnx onnxruntime playwright
 python benchmarks/export_browser.py runs/text runs/web/assets
 python benchmarks/browser_parity.py runs/text

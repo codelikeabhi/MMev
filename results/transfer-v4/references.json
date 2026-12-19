@@ -101,7 +101,54 @@
       "brier": 0.3966319164671037,
       "ece": 0.04484130514437439,
       "confident_error_rate": 0.0,
-      "coverage_at_5pct_error": 0.27439024390243905
+      "coverage_at_5pct_error": 0.27439024390243905,
+      "source": "runs/locked/kev-08b-r15-ungated/summary.json",
+      "tasks": {
+        "composition_final_combination": {
+          "n": 32,
+          "acc": 0.5
+        },
+        "composition_final_exception": {
+          "n": 32,
+          "acc": 0.65625
+        },
+        "composition_final_negation": {
+          "n": 32,
+          "acc": 0.875
+        },
+        "contrastive_authorization": {
+          "n": 40,
+          "acc": 0.95
+        },
+        "contrastive_deadline": {
+          "n": 40,
+          "acc": 0.4
+        },
+        "emotion": {
+          "n": 80,
+          "acc": 0.5625
+        },
+        "mmlu": {
+          "n": 80,
+          "acc": 0.4875
+        },
+        "paws": {
+          "n": 80,
+          "acc": 0.675
+        },
+        "qnli": {
+          "n": 80,
+          "acc": 0.8
+        },
+        "sciq": {
+          "n": 80,
+          "acc": 0.95
+        },
+        "tweet_offensive": {
+          "n": 80,
+          "acc": 0.75
+        }
+      }
     },
     "kev-4b": {
       "path": "runs/release/kev-4b-r10.json",
@@ -110,7 +157,54 @@
       "brier": 0.224210080709207,
       "ece": 0.016767486424776816,
       "confident_error_rate": 0.01524390243902439,
-      "coverage_at_5pct_error": 0.7012195121951219
+      "coverage_at_5pct_error": 0.7012195121951219,
+      "source": "runs/locked/kev-4b-r10-ungated/summary.json",
+      "tasks": {
+        "composition_final_combination": {
+          "n": 32,
+          "acc": 0.8125
+        },
+        "composition_final_exception": {
+          "n": 32,
+          "acc": 0.875
+        },
+        "composition_final_negation": {
+          "n": 32,
+          "acc": 0.90625
+        },
+        "contrastive_authorization": {
+          "n": 40,
+          "acc": 1.0
+        },
+        "contrastive_deadline": {
+          "n": 40,
+          "acc": 0.8
+        },
+        "emotion": {
+          "n": 80,
+          "acc": 0.6625
+        },
+        "mmlu": {
+          "n": 80,
+          "acc": 0.7
+        },
+        "paws": {
+          "n": 80,
+          "acc": 0.825
+        },
+        "qnli": {
+          "n": 80,
+          "acc": 0.9
+        },
+        "sciq": {
+          "n": 80,
+          "acc": 1.0
+        },
+        "tweet_offensive": {
+          "n": 80,
+          "acc": 0.85
+        }
+      }
     },
     "kev-9b": {
       "path": "runs/release/kev-9b-r27.json",
@@ -119,7 +213,54 @@
       "brier": 0.19903633675761395,
       "ece": 0.034421005600262386,
       "confident_error_rate": 0.013719512195121951,
-      "coverage_at_5pct_error": 0.7423780487804879
+      "coverage_at_5pct_error": 0.7423780487804879,
+      "source": "runs/locked/kev-9b-r27-ungated/summary.json",
+      "tasks": {
+        "composition_final_combination": {
+          "n": 32,
+          "acc": 0.8125
+        },
+        "composition_final_exception": {
+          "n": 32,
+          "acc": 0.875
+        },
+        "composition_final_negation": {
+          "n": 32,
+          "acc": 1.0
+        },
+        "contrastive_authorization": {
+          "n": 40,
+          "acc": 1.0
+        },
+        "contrastive_deadline": {
+          "n": 40,
+          "acc": 0.85
+        },
+        "emotion": {
+          "n": 80,
+          "acc": 0.6375
+        },
+        "mmlu": {
+          "n": 80,
+          "acc": 0.7375
+        },
+        "paws": {
+          "n": 80,
+          "acc": 0.85
+        },
+        "qnli": {
+          "n": 80,
+          "acc": 0.95
+        },
+        "sciq": {
+          "n": 80,
+          "acc": 1.0
+        },
+        "tweet_offensive": {
+          "n": 80,
+          "acc": 0.8125
+        }
+      }
     },
     "kev-27b": {
       "path": "runs/release/kev-27b-r23.json",
@@ -128,7 +269,54 @@
       "brier": 0.1536962237288575,
       "ece": 0.018741057524241746,
       "confident_error_rate": 0.007621951219512195,
-      "coverage_at_5pct_error": 0.875
+      "coverage_at_5pct_error": 0.875,
+      "source": "runs/locked/kev-27b-r23-ungated/summary.json",
+      "tasks": {
+        "composition_final_combination": {
+          "n": 32,
+          "acc": 0.90625
+        },
+        "composition_final_exception": {
+          "n": 32,
+          "acc": 1.0
+        },
+        "composition_final_negation": {
+          "n": 32,
+          "acc": 1.0
+        },
+        "contrastive_authorization": {
+          "n": 40,
+          "acc": 1.0
+        },
+        "contrastive_deadline": {
+          "n": 40,
+          "acc": 0.975
+        },
+        "emotion": {
+          "n": 80,
+          "acc": 0.6375
+        },
+        "mmlu": {
+          "n": 80,
+          "acc": 0.825
+        },
+        "paws": {
+          "n": 80,
+          "acc": 0.8875
+        },
+        "qnli": {
+          "n": 80,
+          "acc": 0.975
+        },
+        "sciq": {
+          "n": 80,
+          "acc": 1.0
+        },
+        "tweet_offensive": {
+          "n": 80,
+          "acc": 0.8125
+        }
+      }
     }
   }
 }

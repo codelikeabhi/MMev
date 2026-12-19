@@ -386,62 +386,37 @@ function options(answer) {
 function ranked(answer) {
   return Object.entries(options(answer)).sort((a, b) => b[1] - a[1]);
 }
-const validation = {
-  trec: {
-    name: "TREC",
-    scores: [
-      0.785, 0.797, 0.835, 0.85, 0.867, 0.863, 0.861, 0.87, 0.886, 0.877, 0.854,
-      0.851,
-    ],
-    test: 0.952,
-    full: 0.916,
-    n: 500,
-  },
-  ag_news: {
-    name: "AG News",
-    scores: [
-      0.881, 0.868, 0.871, 0.886, 0.879, 0.88, 0.878, 0.884, 0.883, 0.895,
-      0.889, 0.889,
-    ],
-    test: 0.8927631578947368,
-    full: 0.8932894736842105,
-    n: 7600,
-  },
-  dbpedia_14: {
-    name: "DBpedia",
-    scores: [
-      0.922, 0.931, 0.941, 0.948, 0.952, 0.953, 0.963, 0.964, 0.968, 0.966,
-      0.954, 0.945,
-    ],
-    test: 0.9648,
-    full: 0.9523571428571429,
-    n: 70000,
-  },
-};
+const taskNames = { trec: "TREC", ag_news: "AG News", dbpedia_14: "DBpedia" };
+const accuracy = (p) => (p * 100).toFixed(2) + "%";
 function profile() {
   const key = examples[current][2],
-    task = validation[key],
+    task = engine.testProfiles?.[key],
     chosen = engine.tasks[key].layers;
+  if (!task || chosen !== task.selected || task.correct.length !== 12)
+    return node("p", "Test scores unavailable for this model.", "small");
+  const scores = task.correct.map((count) => count / task.n);
+  const selected = scores[chosen - 1],
+    full = scores[11];
   const div = node("div", undefined, "profile");
   const name = node(
     "div",
-    task.name + " / " + task.n.toLocaleString("en-US") + " test examples",
+    taskNames[key] + " / " + task.n.toLocaleString("en-US") + " test examples",
     "source",
   );
   const headline = node("h3");
   headline.append(
-    node("strong", (task.test * 100).toFixed(2) + "%"),
+    node("strong", accuracy(selected)),
     node("span", "test accuracy at layer " + chosen),
   );
-  const delta = (task.test - task.full) * 100;
+  const delta = (selected - full) * 100;
   div.append(
     name,
     headline,
     node(
       "p",
       "All 12 layers scored " +
-        (task.full * 100).toFixed(2) +
-        "% (" +
+        accuracy(full) +
+        " (" +
         (delta > 0 ? "+" : "") +
         delta.toFixed(2) +
         " pp for the shorter model).",
@@ -449,10 +424,10 @@ function profile() {
   );
   const caption = node("div", undefined, "row caption");
   const value = node("span", undefined, "value");
-  caption.append(node("span", "Validation accuracy"), value);
+  caption.append(node("span", "Test accuracy"), value);
   const graph = node("div", undefined, "graph");
-  const min = Math.floor((Math.min(...task.scores) - 0.005) * 100) / 100;
-  const max = Math.ceil((Math.max(...task.scores) + 0.005) * 100) / 100;
+  const min = Math.floor((Math.min(...scores) - 0.005) * 100) / 100;
+  const max = Math.ceil((Math.max(...scores) + 0.005) * 100) / 100;
   const axis = node("div", undefined, "axis");
   axis.append(
     node("span", Math.round(max * 100) + "%"),
@@ -460,11 +435,11 @@ function profile() {
   );
   graph.append(axis);
   function highlight(n) {
-    value.textContent = "L" + n + " · " + percent(task.scores[n - 1]);
+    value.textContent = "L" + n + " · " + accuracy(scores[n - 1]);
     for (const b of graph.querySelectorAll("button"))
       b.classList.toggle("highlight", b.dataset.index === String(n));
   }
-  task.scores.forEach((v, i) => {
+  scores.forEach((v, i) => {
     const n = i + 1;
     const b = button("", () => highlight(n), n === chosen ? "chosen" : "");
     b.dataset.index = n;
@@ -473,8 +448,8 @@ function profile() {
       "aria-label",
       "Layer " +
         n +
-        ", validation accuracy " +
-        percent(v) +
+        ", test accuracy " +
+        accuracy(v) +
         (n === chosen ? ", selected" : ""),
     );
     const bar = node("i");
@@ -489,12 +464,13 @@ function profile() {
     graph,
     node(
       "p",
-      "We choose the earliest layer within 0.5 percentage points of the best validation score. The test set stays separate.",
+      "Each bar shows the same test set. The orange layer was chosen on separate validation data before testing.",
       "small",
     ),
   );
   const link = node("a", "Inspect the experiment", "link");
-  link.href = "https://github.com/codelikeabhi/MMev/tree/main/results/v0.4.0";
+  link.href =
+    "https://github.com/codelikeabhi/MMev/tree/main/results/v0.4.0#test-accuracy-by-layer";
   div.append(link);
   return div;
 }
@@ -504,7 +480,7 @@ function render() {
   $("outputTitle").textContent = active
     ? "Decision"
     : browser
-      ? "Layer selection"
+      ? "Test results"
       : "Question types";
   $("json").hidden = !active;
   $("history").hidden = !history.length;

@@ -2,7 +2,13 @@
 import * as ort from "./assets/ort.wasm.min.mjs";
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.wasmPaths = new URL("./assets/", import.meta.url).href;
-const response = await fetch("./assets/model.json");
+const [response, profiles] = await Promise.all([
+  fetch("./assets/model.json"),
+  fetch("./test-profiles.json")
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null),
+]);
+export const testProfiles = profiles;
 if (!response.ok) throw new Error("Readouts unavailable. Reload to try again.");
 const model = await response.json();
 export const tasks = model.tasks;

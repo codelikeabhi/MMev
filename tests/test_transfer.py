@@ -58,3 +58,27 @@ def test_fit_on_clean_development_only():
     assert t == transfer.calibrate(rows[:1], scores[:1])
     p = transfer.rescale([0.2, 0.8], t)
     assert p[1] > 0.8 and sum(p) == pytest.approx(1)
+
+
+def test_transfer_charts_keep_splits_separate():
+    import json
+
+    root = Path(__file__).parents[1]
+    spec = importlib.util.spec_from_file_location(
+        "chart", root / "benchmarks" / "transfer_chart.py"
+    )
+    chart = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(chart)
+    directory = root / "results" / "transfer-v4"
+
+    def load(key):
+        return json.loads((directory / (key + ".json")).read_text())
+
+    refs = load("references")
+    for split, suffix in [("development", "dev"), ("test", "test")]:
+        reports = [load(engine + "-" + suffix) for engine in ("gemma", "qwen")]
+        svg = chart.draw(refs, *reports, split)
+        assert svg == (directory / (split + ".svg")).read_text()
+        assert (">Jev</text>" in svg) == (split == "development")
+    with pytest.raises(ValueError, match="split"):
+        chart.draw(refs, load("gemma-dev"), load("qwen-test"), "test")

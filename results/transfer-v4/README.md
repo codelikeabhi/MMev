@@ -1,8 +1,8 @@
 # Transfer-v4 on the same examples as Kev
 
-![Per-source development accuracy for MMev, Kev and Jev](development.svg)
+![Per-source test accuracy for MMev and Kev](test.svg)
 
-[Kev's figure source](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/scripts/plot_family.py) reads its `clean` section. Both development and test contain **764 records**. Each split's accuracy uses 656 clean decisions, with 36 permutations and 72 none-of-the-above variants reported separately. The chart uses all 11 development sources. Each source's best observed score is underlined, including ties. The [reference file](references.json) gives the exact source paths and numbers. We verified all five development reports against the same [suite manifest](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/evals/v4/transfer-v4/manifest.json).
+[Kev's figure source](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/scripts/plot_family.py) reads its `clean` section. Both development and test contain **764 records**. Each split's accuracy uses 656 clean decisions, with 36 permutations and 72 none-of-the-above variants reported separately. The chart uses all 11 test sources. Each source's best observed score is underlined, including ties. The [reference file](references.json) gives the exact source paths and numbers. We verified all four [locked test reports](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/runs/locked) against the same [suite manifest](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/evals/v4/transfer-v4/manifest.json) and checked that their task counts reproduce the released overall accuracies.
 
 ## Independent test
 
@@ -17,7 +17,13 @@
 | Kev 9B | 85.21% | .199 |
 | Kev 27B | 88.87% | .154 |
 
-Kev test results come from its [release candidate reports](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/runs/release). The chart uses the published development runs, which can differ from the released checkpoints. Jev's score is available on development. There is no matched Jev test or Google Decisions result in these reports. MMev did not make hosted calls. Differences across systems include model size, training and inference. The experiments do not establish superiority over the larger systems.
+Kev test accuracy and Brier scores in this table come from its [release candidate reports](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/runs/release). There is no matched Jev test or Google Decisions result in these reports. MMev did not make hosted calls. Differences across systems include model size, training and inference. The experiments do not establish superiority over the larger systems.
+
+## Development comparison
+
+![Per-source development accuracy for MMev, Kev and Jev](development.svg)
+
+Jev's score is available on development. This chart uses the published development runs, which can differ from the released checkpoints. The rules and examples also differ between splits.
 
 ## What changed
 
@@ -38,4 +44,4 @@ python -m pip install mlx-lm==0.32.2
 python benchmarks/transfer.py --engine qwen --out runs/transfer
 ```
 
-The default engines use pinned [Gemma](https://huggingface.co/google/gemma-4-E2B-it/tree/4adf15748de9e1a0097b6274cee9c15836c41c37) and [Qwen](https://huggingface.co/mlx-community/Qwen3.5-9B-4bit/tree/8b2b98c00a6b4d291155e4890773ca8f769aee53) checkpoints. The chart generator `python benchmarks/transfer_chart.py` reads the published development JSON in this directory and refreshes external references at pinned revisions. The CLI's `kev-transfer-dev` and `kev-transfer-test` suites cover all 764 rows. Use the script for the clean-only comparison.
+The default engines use pinned [Gemma](https://huggingface.co/google/gemma-4-E2B-it/tree/4adf15748de9e1a0097b6274cee9c15836c41c37) and [Qwen](https://huggingface.co/mlx-community/Qwen3.5-9B-4bit/tree/8b2b98c00a6b4d291155e4890773ca8f769aee53) checkpoints. The chart generator `python benchmarks/transfer_chart.py` reads the published test and development JSON in this directory and refreshes external references at pinned revisions. The CLI's `kev-transfer-dev` and `kev-transfer-test` suites cover all 764 rows. Use the script for the clean-only comparison.

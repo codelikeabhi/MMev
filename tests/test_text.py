@@ -119,3 +119,22 @@ def test_playground_assets():
         assert client.get(f"/fonts/{name}.woff2").content.startswith(b"wOF2")
         assert "SIL OPEN FONT LICENSE" in client.get(f"/fonts/{name}-LICENSE.txt").text.upper()
     assert client.get("/server.py").status_code == 404
+
+
+def test_playground_uses_official_test_counts():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).parents[1]
+    profiles = json.loads((root / "mmev/playground/test-profiles.json").read_text())
+    assert set(profiles) == {"ag_news", "dbpedia_14", "trec"}
+    for task, profile in profiles.items():
+        report = json.loads((root / "results/v0.4.0" / (task + ".json")).read_text())
+        assert len(profile["correct"]) == report["depth"]
+        assert (
+            profile["selected"] == report["layers"] == select_depth(report["validation_accuracy"])
+        )
+        assert 0 <= min(profile["correct"]) <= max(profile["correct"]) <= profile["n"]
+        for arm, layer in (("selected", profile["selected"]), ("full", report["depth"])):
+            assert profile["n"] == report[arm]["questions"]
+            assert profile["correct"][layer - 1] == report[arm]["correct"]

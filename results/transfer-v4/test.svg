@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1130 706" width="1130" height="706" role="img" aria-labelledby="title desc">
+<title id="title">MMev and published references on transfer-v4 test</title>
+<desc id="desc">Accuracy in percent by source on 656 clean cases. The 108 variants are reported separately.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<text x="31" y="44" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="650" font-size="33">How well do the decisions transfer?</text>
+<text x="32" y="76" fill="#505050" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="17">Transfer-v4   /   Test   /   Accuracy (%) on the same 656 clean decisions</text>
+<text x="32" y="126" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="600" font-size="15">Source</text>
+<text x="223" y="126" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="end" font-weight="400" font-size="14">n</text>
+<text x="254" y="107" fill="#b73b10" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="600" font-size="13">MMev · measured here</text>
+<text x="619" y="107" fill="#414141" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="600" font-size="13">Published by Kev</text>
+<text x="307" y="135" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="600" font-size="14">Gemma</text>
+<text x="422" y="135" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="600" font-size="14">Qwen</text>
+<text x="537" y="135" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="600" font-size="14">Qwen + days</text>
+<text x="652" y="135" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="600" font-size="14">Kev 0.8B</text>
+<text x="767" y="135" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="600" font-size="14">Kev 4B</text>
+<text x="882" y="135" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="600" font-size="14">Kev 9B</text>
+<text x="997" y="135" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="600" font-size="14">Kev 27B</text>
+<path d="M30 149H1100" stroke="#151515"/>
+<text x="32" y="175" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="16">SciQ</text>
+<text x="223" y="175" fill="#555555" font-family="Helvetica,Arial,sans-serif" text-anchor="end" font-weight="400" font-size="14">80</text>
+<rect x="251" y="151" width="112" height="35" fill="#fff1eb"/>
+<text x="307" y="175" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">98.8</text>
+<rect x="366" y="151" width="112" height="35" fill="#fff1eb"/>
+<text x="422" y="175" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">100.0</text>
+<path d="M403 180H441" stroke="#161616"/>
+<rect x="481" y="151" width="112" height="35" fill="#fff1eb"/>
+<text x="537" y="175" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">100.0</text>
+<path d="M518 180H556" stroke="#161616"/>
+<text x="652" y="175" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">95.0</text>
+<text x="767" y="175" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">100.0</text>
+<path d="M748 180H786" stroke="#161616"/>
+<text x="882" y="175" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">100.0</text>
+<path d="M863 180H901" stroke="#161616"/>
+<text x="997" y="175" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">100.0</text>
+<path d="M978 180H1016" stroke="#161616"/>
+<path d="M30 188H1100" stroke="#e3e3e3"/>
+<text x="32" y="214" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="16">QNLI</text>
+<text x="223" y="214" fill="#555555" font-family="Helvetica,Arial,sans-serif" text-anchor="end" font-weight="400" font-size="14">80</text>
+<rect x="251" y="190" width="112" height="35" fill="#fff1eb"/>
+<text x="307" y="214" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">67.5</text>
+<rect x="366" y="190" width="112" height="35" fill="#fff1eb"/>
+<text x="422" y="214" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">88.8</text>
+<rect x="481" y="190" width="112" height="35" fill="#fff1eb"/>
+<text x="537" y="214" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">88.8</text>
+<text x="652" y="214" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">80.0</text>
+<text x="767" y="214" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">90.0</text>
+<text x="882" y="214" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">95.0</text>
+<text x="997" y="214" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">97.5</text>
+<path d="M978 219H1016" stroke="#161616"/>
+<path d="M30 227H1100" stroke="#e3e3e3"/>
+<text x="32" y="253" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="16">Authorization</text>
+<text x="223" y="253" fill="#555555" font-family="Helvetica,Arial,sans-serif" text-anchor="end" font-weight="400" font-size="14">40</text>
+<rect x="251" y="229" width="112" height="35" fill="#fff1eb"/>
+<text x="307" y="253" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">100.0</text>
+<path d="M288 258H326" stroke="#161616"/>
+<rect x="366" y="229" width="112" height="35" fill="#fff1eb"/>
+<text x="422" y="253" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">100.0</text>
+<path d="M403 258H441" stroke="#161616"/>
+<rect x="481" y="229" width="112" height="35" fill="#fff1eb"/>
+<text x="537" y="253" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">100.0</text>
+<path d="M518 258H556" stroke="#161616"/>
+<text x="652" y="253" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">95.0</text>
+<text x="767" y="253" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">100.0</text>
+<path d="M748 258H786" stroke="#161616"/>
+<text x="882" y="253" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">100.0</text>
+<path d="M863 258H901" stroke="#161616"/>
+<text x="997" y="253" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">100.0</text>
+<path d="M978 258H1016" stroke="#161616"/>
+<path d="M30 266H1100" stroke="#e3e3e3"/>
+<text x="32" y="292" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="16">Combined rule</text>
+<text x="223" y="292" fill="#555555" font-family="Helvetica,Arial,sans-serif" text-anchor="end" font-weight="400" font-size="14">32</text>
+<rect x="251" y="268" width="112" height="35" fill="#fff1eb"/>
+<text x="307" y="292" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">59.4</text>
+<rect x="366" y="268" width="112" height="35" fill="#fff1eb"/>
+<text x="422" y="292" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">68.8</text>
+<rect x="481" y="268" width="112" height="35" fill="#fff1eb"/>
+<text x="537" y="292" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">68.8</text>
+<text x="652" y="292" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">50.0</text>
+<text x="767" y="292" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">81.2</text>
+<text x="882" y="292" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">81.2</text>
+<text x="997" y="292" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">90.6</text>
+<path d="M978 297H1016" stroke="#161616"/>
+<path d="M30 305H1100" stroke="#e3e3e3"/>
+<text x="32" y="331" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="16">Rule with exception</text>
+<text x="223" y="331" fill="#555555" font-family="Helvetica,Arial,sans-serif" text-anchor="end" font-weight="400" font-size="14">32</text>
+<rect x="251" y="307" width="112" height="35" fill="#fff1eb"/>
+<text x="307" y="331" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">46.9</text>
+<rect x="366" y="307" width="112" height="35" fill="#fff1eb"/>
+<text x="422" y="331" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">40.6</text>
+<rect x="481" y="307" width="112" height="35" fill="#fff1eb"/>
+<text x="537" y="331" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">40.6</text>
+<text x="652" y="331" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">65.6</text>
+<text x="767" y="331" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">87.5</text>
+<text x="882" y="331" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">87.5</text>
+<text x="997" y="331" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">100.0</text>
+<path d="M978 336H1016" stroke="#161616"/>
+<path d="M30 344H1100" stroke="#e3e3e3"/>
+<text x="32" y="370" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="16">TweetEval offensive</text>
+<text x="223" y="370" fill="#555555" font-family="Helvetica,Arial,sans-serif" text-anchor="end" font-weight="400" font-size="14">80</text>
+<rect x="251" y="346" width="112" height="35" fill="#fff1eb"/>
+<text x="307" y="370" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">85.0</text>
+<path d="M288 375H326" stroke="#161616"/>
+<rect x="366" y="346" width="112" height="35" fill="#fff1eb"/>
+<text x="422" y="370" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">77.5</text>
+<rect x="481" y="346" width="112" height="35" fill="#fff1eb"/>
+<text x="537" y="370" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">77.5</text>
+<text x="652" y="370" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">75.0</text>
+<text x="767" y="370" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">85.0</text>
+<path d="M748 375H786" stroke="#161616"/>
+<text x="882" y="370" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">81.2</text>
+<text x="997" y="370" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">81.2</text>
+<path d="M30 383H1100" stroke="#e3e3e3"/>
+<text x="32" y="409" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="16">PAWS</text>
+<text x="223" y="409" fill="#555555" font-family="Helvetica,Arial,sans-serif" text-anchor="end" font-weight="400" font-size="14">80</text>
+<rect x="251" y="385" width="112" height="35" fill="#fff1eb"/>
+<text x="307" y="409" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">78.8</text>
+<rect x="366" y="385" width="112" height="35" fill="#fff1eb"/>
+<text x="422" y="409" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">87.5</text>
+<rect x="481" y="385" width="112" height="35" fill="#fff1eb"/>
+<text x="537" y="409" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">87.5</text>
+<text x="652" y="409" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">67.5</text>
+<text x="767" y="409" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">82.5</text>
+<text x="882" y="409" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">85.0</text>
+<text x="997" y="409" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">88.8</text>
+<path d="M978 414H1016" stroke="#161616"/>
+<path d="M30 422H1100" stroke="#e3e3e3"/>
+<text x="32" y="448" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="16">Negated rule</text>
+<text x="223" y="448" fill="#555555" font-family="Helvetica,Arial,sans-serif" text-anchor="end" font-weight="400" font-size="14">32</text>
+<rect x="251" y="424" width="112" height="35" fill="#fff1eb"/>
+<text x="307" y="448" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">59.4</text>
+<rect x="366" y="424" width="112" height="35" fill="#fff1eb"/>
+<text x="422" y="448" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">56.2</text>
+<rect x="481" y="424" width="112" height="35" fill="#fff1eb"/>
+<text x="537" y="448" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">56.2</text>
+<text x="652" y="448" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">87.5</text>
+<text x="767" y="448" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">90.6</text>
+<text x="882" y="448" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">100.0</text>
+<path d="M863 453H901" stroke="#161616"/>
+<text x="997" y="448" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">100.0</text>
+<path d="M978 453H1016" stroke="#161616"/>
+<path d="M30 461H1100" stroke="#e3e3e3"/>
+<text x="32" y="487" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="16">MMLU · 4-way</text>
+<text x="223" y="487" fill="#555555" font-family="Helvetica,Arial,sans-serif" text-anchor="end" font-weight="400" font-size="14">80</text>
+<rect x="251" y="463" width="112" height="35" fill="#fff1eb"/>
+<text x="307" y="487" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">62.5</text>
+<rect x="366" y="463" width="112" height="35" fill="#fff1eb"/>
+<text x="422" y="487" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">75.0</text>
+<rect x="481" y="463" width="112" height="35" fill="#fff1eb"/>
+<text x="537" y="487" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">75.0</text>
+<text x="652" y="487" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">48.8</text>
+<text x="767" y="487" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">70.0</text>
+<text x="882" y="487" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">73.8</text>
+<text x="997" y="487" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">82.5</text>
+<path d="M978 492H1016" stroke="#161616"/>
+<path d="M30 500H1100" stroke="#e3e3e3"/>
+<text x="32" y="526" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="16">Deadline · 3 levels</text>
+<text x="223" y="526" fill="#555555" font-family="Helvetica,Arial,sans-serif" text-anchor="end" font-weight="400" font-size="14">40</text>
+<rect x="251" y="502" width="112" height="35" fill="#fff1eb"/>
+<text x="307" y="526" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">40.0</text>
+<rect x="366" y="502" width="112" height="35" fill="#fff1eb"/>
+<text x="422" y="526" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">57.5</text>
+<rect x="481" y="502" width="112" height="35" fill="#fff1eb"/>
+<text x="537" y="526" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">67.5</text>
+<text x="652" y="526" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">40.0</text>
+<text x="767" y="526" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">80.0</text>
+<text x="882" y="526" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">85.0</text>
+<text x="997" y="526" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">97.5</text>
+<path d="M978 531H1016" stroke="#161616"/>
+<path d="M30 539H1100" stroke="#e3e3e3"/>
+<text x="32" y="565" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="16">Emotion · 6-way</text>
+<text x="223" y="565" fill="#555555" font-family="Helvetica,Arial,sans-serif" text-anchor="end" font-weight="400" font-size="14">80</text>
+<rect x="251" y="541" width="112" height="35" fill="#fff1eb"/>
+<text x="307" y="565" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">57.5</text>
+<rect x="366" y="541" width="112" height="35" fill="#fff1eb"/>
+<text x="422" y="565" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">56.2</text>
+<rect x="481" y="541" width="112" height="35" fill="#fff1eb"/>
+<text x="537" y="565" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">56.2</text>
+<text x="652" y="565" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">56.2</text>
+<text x="767" y="565" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">66.2</text>
+<path d="M748 570H786" stroke="#161616"/>
+<text x="882" y="565" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">63.7</text>
+<text x="997" y="565" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="400" font-size="16">63.7</text>
+<path d="M30 578H1100" stroke="#151515"/>
+<text x="32" y="604" fill="#191919" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="650" font-size="16">Overall</text>
+<text x="223" y="604" fill="#555555" font-family="Helvetica,Arial,sans-serif" text-anchor="end" font-weight="400" font-size="14">656</text>
+<rect x="251" y="580" width="112" height="35" fill="#fff1eb"/>
+<text x="307" y="604" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">71.5</text>
+<rect x="366" y="580" width="112" height="35" fill="#fff1eb"/>
+<text x="422" y="604" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">76.8</text>
+<rect x="481" y="580" width="112" height="35" fill="#fff1eb"/>
+<text x="537" y="604" fill="#ac340e" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">77.4</text>
+<text x="652" y="604" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">69.7</text>
+<text x="767" y="604" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">83.8</text>
+<text x="882" y="604" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">85.2</text>
+<text x="997" y="604" fill="#151515" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" font-weight="700" font-size="16">88.9</text>
+<path d="M978 609H1016" stroke="#161616"/>
+<path d="M30 617H1100" stroke="#151515"/>
+<text x="32" y="639" fill="#474747" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="14">Underlines mark the best observed accuracy, including ties. They do not establish statistical significance.</text>
+<text x="32" y="661" fill="#474747" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="14">Gemma 4 E2B IT  /  Qwen3.5 9B 4-bit  /  Qwen + days adds the calendar difference for inputs with two explicit dates.</text>
+<text x="32" y="683" fill="#474747" font-family="Helvetica,Arial,sans-serif" text-anchor="start" font-weight="400" font-size="14">Kev scores come from its locked test reports. No matched Jev or Google Decisions test results were available.</text>
+</svg>

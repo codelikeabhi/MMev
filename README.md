@@ -20,9 +20,9 @@ We exercised [31 file fixtures](results/v0.5.0/README.md) across the browser and
 
 ### How does MMev compare on Kev’s transfer benchmark?
 
-![Accuracy by source across 656 clean transfer-v4 development decisions](results/transfer-v4/development.svg)
+![Accuracy by source across 656 clean transfer-v4 test decisions](results/transfer-v4/test.svg)
 
-On the separate **test** split, MMev with Qwen3.5 9B and a calendar calculation scored **508/656 (77.44%)**. Kev reported 69.66% for 0.8B and 83.84–88.87% for its larger models. We have no matched Jev or Google Decisions test score. [See the per-source results, baselines and uncertainty](results/transfer-v4/README.md).
+On the **test** split, MMev with Qwen3.5 9B and a calendar calculation scored **508/656 (77.44%)**. Kev reported 69.66% for 0.8B and 83.84–88.87% for its larger models. Jev appears in the separate [development comparison](results/transfer-v4/README.md#development-comparison). We have no matched Jev or Google Decisions test score. [See the test protocol, baselines and uncertainty](results/transfer-v4/README.md).
 
 ### How much of a model does a decision need?
 
@@ -34,7 +34,7 @@ MMev learns one stopping layer per classification task. Try your own English tex
 | AG News · 7,600 | 10 / 12 | 89.28% | 89.33% | 167 / 171 |
 | DBpedia · 70,000 | 7 / 12 | **96.48%** | 95.24% | 2,182 / 1,311 |
 
-Both arms use the same frozen BGE Small checkpoint and the same labeled training examples. Accuracy rose on TREC and DBpedia. The AG News difference was inconclusive. These are supervised tasks with fixed options. [See the independent test protocol, uncertainty and browser parity checks](results/v0.4.0/README.md).
+Both arms use the same frozen BGE Small checkpoint and the same labeled training examples. Accuracy rose on TREC and DBpedia. The AG News difference was inconclusive. These are supervised tasks with fixed options. [Inspect test accuracy at all 12 layers](results/v0.4.0/README.md#test-accuracy-by-layer) or [see the independent test protocol and uncertainty](results/v0.4.0/README.md).
 
 ### Audio and vision results
 

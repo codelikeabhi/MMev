@@ -6,7 +6,7 @@ from html import escape
 from pathlib import Path
 from urllib.request import urlopen
 
-from mmev.benchmarks import KEV_REV
+from mmev.benchmarks import KEV_REV, SUITES
 
 BASE = f"https://raw.githubusercontent.com/jaredpalmer/kev/{KEV_REV}"
 PANEL = "docs/kev-family-summary.json"
@@ -19,6 +19,19 @@ SOURCES = {
     "tweet_offensive": "TweetEval offensive",
     "paws": "PAWS",
     "composition_held_conditional": "If A then not B else C",
+    "mmlu": "MMLU · 4-way",
+    "contrastive_deadline": "Deadline · 3 levels",
+    "emotion": "Emotion · 6-way",
+}
+TEST_SOURCES = {
+    "sciq": "SciQ",
+    "qnli": "QNLI",
+    "contrastive_authorization": "Authorization",
+    "composition_final_combination": "Combined rule",
+    "composition_final_exception": "Rule with exception",
+    "tweet_offensive": "TweetEval offensive",
+    "paws": "PAWS",
+    "composition_final_negation": "Negated rule",
     "mmlu": "MMLU · 4-way",
     "contrastive_deadline": "Deadline · 3 levels",
     "emotion": "Emotion · 6-way",
@@ -56,19 +69,48 @@ def references(download):
     for key, release in RELEASES.items():
         path = f"runs/release/{release}.json"
         metrics = json.loads(download(path))["candidate"]["locked_transfer"]
-        if metrics["n"] != 656:
-            raise ValueError("Unexpected test coverage")
-        test[key] = dict(path=path, **metrics)
+        source = f"runs/locked/{release}-ungated/summary.json"
+        locked = json.loads(download(source))["suites"]["transfer"]
+        tasks = locked["tasks"]
+        if (
+            metrics["n"] != 656
+            or locked["suite_sha256"] != suite
+            or locked["clean"]["n"] != metrics["n"]
+            or locked["clean"]["acc"] != metrics["acc"]
+            or tasks.keys() != TEST_SOURCES.keys()
+            or sum(t["n"] for t in tasks.values()) != metrics["n"]
+            or sum(round(t["n"] * t["acc"]) for t in tasks.values()) != round(656 * metrics["acc"])
+        ):
+            raise ValueError(f"Unexpected test coverage or model revision for {key}")
+        test[key] = dict(
+            path=path,
+            **metrics,
+            source=source,
+            tasks={k: dict(n=v["n"], acc=v["acc"]) for k, v in tasks.items()},
+        )
     return dict(revision=KEV_REV, suite=suite, development=dev, test=test)
 
 
-def draw(ref, gemma, qwen):
-    labels = ["Gemma", "Qwen", "Qwen + days", "Kev 0.8B", "Kev 4B", "Kev 9B", "Kev 27B", "Jev"]
+def draw(ref, gemma, qwen, split):
+    test = split == "test"
+    suite = "kev-transfer-test" if test else "kev-transfer-dev"
+    if split not in ("development", "test") or any(
+        r["suite"] != suite or r["sha256"] != SUITES[suite][1] for r in (gemma, qwen)
+    ):
+        raise ValueError("Mismatched transfer split")
+    sources = TEST_SOURCES if test else SOURCES
+    labels = ["Gemma", "Qwen", "Qwen + days", "Kev 0.8B", "Kev 4B", "Kev 9B", "Kev 27B"]
+    if not test:
+        labels.append("Jev")
     local = [gemma["baseline"], qwen["baseline"], qwen["calendar"]]
-    models = [ref["development"][k] for k in [*RELEASES, "jev"]]
+    models = [ref[split][k] for k in RELEASES]
+    if not test:
+        models.append(ref[split]["jev"])
+    width = 808 // len(labels)
+    start = 250 + width // 2
     out = [
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1130 706" width="1130" height="706" role="img" aria-labelledby="title desc">',
-        '<title id="title">MMev and published references on transfer-v4 development</title>',
+        f'<title id="title">MMev and published references on transfer-v4 {split}</title>',
         '<desc id="desc">Accuracy in percent by source on 656 clean cases. The 108 variants are reported separately.</desc>',
         '<rect width="100%" height="100%" fill="white"/>',
     ]
@@ -85,7 +127,7 @@ def draw(ref, gemma, qwen):
     text(
         32,
         76,
-        "Transfer-v4   /   Development   /   Accuracy (%) on the same 656 clean decisions",
+        f"Transfer-v4   /   {split.title()}   /   Accuracy (%) on the same 656 clean decisions",
         17,
         "#505050",
     )
@@ -93,30 +135,36 @@ def draw(ref, gemma, qwen):
     text(223, 126, "n", 14, align="end")
     for x, title, c in [
         (254, "MMev · measured here", "#b73b10"),
-        (577, "Published by Kev", "#414141"),
+        (274 + 3 * width, "Published by Kev", "#414141"),
     ]:
         text(x, 107, title, 13, c, 600)
     for j, title in enumerate(labels):
-        text(300 + 101 * j, 135, title, 14, weight=600, align="middle")
+        text(start + width * j, 135, title, 14, weight=600, align="middle")
     line(149, stroke="#151515")
-    for i, key in enumerate([*SOURCES, "clean"]):
+    for i, key in enumerate([*sources, "clean"]):
         y = 175 + i * 39
         total = key == "clean"
         items = [m["variants"]["clean"] if total else m["tasks"][key] for m in local]
         n = items[0]["questions"]
         if any(x["questions"] != n for x in items):
             raise ValueError("Nonmatching sources")
-        scores = [m["accuracy"] for m in items] + [
-            r["transfer_acc"] if total else r["tasks"][key] for r in models
-        ]
-        text(32, y, SOURCES.get(key, "Overall"), 16, weight=650 if total else 400)
+        scores = [m["accuracy"] for m in items]
+        for model in models:
+            if test:
+                row = model if total else model["tasks"][key]
+                if row["n"] != n:
+                    raise ValueError("Mismatched test denominator")
+                scores.append(row["acc"])
+            else:
+                scores.append(model["transfer_acc"] if total else model["tasks"][key])
+        text(32, y, sources.get(key, "Overall"), 16, weight=650 if total else 400)
         text(223, y, n, 14, "#555555", align="end")
         for j, val in enumerate(scores):
-            x = 300 + 101 * j
+            x = start + width * j
             best = round(n * val) == round(n * max(scores))
             if j < 3:
                 out.append(
-                    f'<rect x="{x - 49}" y="{y - 24}" width="98" height="35" fill="#fff1eb"/>'
+                    f'<rect x="{x - (width - 3) // 2}" y="{y - 24}" width="{width - 3}" height="35" fill="#fff1eb"/>'
                 )
             text(
                 x,
@@ -147,7 +195,9 @@ def draw(ref, gemma, qwen):
     text(
         32,
         683,
-        "Jev and Kev are published runs. No matched Google result was available. See the report for test scores and all 108 variants.",
+        "Kev scores come from its locked test reports. No matched Jev or Google Decisions test results were available."
+        if test
+        else "Jev and Kev are published runs. No matched Google result was available. See the report for test scores and all 108 variants.",
         14,
         "#474747",
     )
@@ -161,11 +211,13 @@ def main():
 
     ref = references(fetch)
 
-    def load(engine):
-        return json.loads((OUTPUT / f"{engine}-dev.json").read_text())
-
     (OUTPUT / "references.json").write_text(json.dumps(ref, indent=2) + "\n")
-    (OUTPUT / "development.svg").write_text(draw(ref, load("gemma"), load("qwen")))
+    for split, suffix in [("development", "dev"), ("test", "test")]:
+        reports = [
+            json.loads((OUTPUT / f"{engine}-{suffix}.json").read_text())
+            for engine in ("gemma", "qwen")
+        ]
+        (OUTPUT / f"{split}.svg").write_text(draw(ref, *reports, split))
 
 
 if __name__ == "__main__":
