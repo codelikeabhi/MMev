@@ -20,18 +20,42 @@ FORMATS = {
     ".jpg": ("image", "image/jpeg", "JPEG"),
     ".jpeg": ("image", "image/jpeg", "JPEG"),
     ".webp": ("image", "image/webp", "WEBP"),
+    ".gif": ("image", "image/gif", "GIF"),
+    ".bmp": ("image", "image/bmp", "BMP"),
+    ".tif": ("image", "image/tiff", "TIFF"),
+    ".tiff": ("image", "image/tiff", "TIFF"),
+    ".heic": ("image", "image/heic", "HEIF"),
+    ".heif": ("image", "image/heif", "HEIF"),
     ".pdf": ("document", "application/pdf", "pdf"),
     ".wav": ("audio", "audio/wav", "wav"),
     ".mp3": ("audio", "audio/mpeg", "mp3"),
     ".flac": ("audio", "audio/flac", "flac"),
     ".ogg": ("audio", "audio/ogg", "ogg"),
     ".m4a": ("audio", "audio/mp4", "mov"),
+    ".aif": ("audio", "audio/aiff", "aiff"),
+    ".aiff": ("audio", "audio/aiff", "aiff"),
+    ".aac": ("audio", "audio/aac", "aac"),
+    ".opus": ("audio", "audio/opus", "ogg"),
+    ".weba": ("audio", "audio/webm", "matroska"),
+    ".alaw": ("audio", "audio/alaw", "alaw"),
+    ".mulaw": ("audio", "audio/mulaw", "mulaw"),
+    ".ulaw": ("audio", "audio/mulaw", "mulaw"),
+    ".l16": ("audio", "audio/l16", "s16be"),
     ".mp4": ("video", "video/mp4", "mov"),
     ".mov": ("video", "video/quicktime", "mov"),
+    ".mpeg": ("video", "video/mpeg", "mpeg"),
+    ".mpg": ("video", "video/mpeg", "mpeg"),
+    ".avi": ("video", "video/avi", "avi"),
+    ".wmv": ("video", "video/wmv", "asf"),
+    ".flv": ("video", "video/x-flv", "flv"),
+    ".3gp": ("video", "video/3gpp", "mov"),
+    ".3gpp": ("video", "video/3gpp", "mov"),
     ".webm": ("video", "video/webm", "matroska"),
 }
 DECODERS = {(kind, mime): fmt for kind, mime, fmt in FORMATS.values()}
 DECODERS["audio", "audio/mp3"] = "mp3"
+DECODERS[("audio", "audio/m4a")] = "mov"
+DECODERS[("video", "video/mov")] = "mov"
 MAX_SECONDS = 30
 SAMPLE_RATE = 16_000
 MAX_FRAMES = 8
@@ -41,9 +65,13 @@ Part = str | Image.Image | np.ndarray
 _pdf_lock = threading.Lock()  # PDFium cannot be called concurrently, even on different documents.
 
 
-def media(path: str | Path) -> Media:
+def media(path: str | Path) -> Media | Text:
     """Read a local file explicitly on the client. Requests never resolve paths or URLs."""
     path = Path(path)
+    if path.suffix.lower() in {".txt", ".csv", ".json", ".jsonl", ".md"}:
+        with path.open("rb") as stream:
+            text = stream.read(400001).decode("utf-8-sig")
+        return Text(type="text", text=text)
     if path.suffix.lower() not in FORMATS:
         raise ValueError("Unsupported file extension")
     kind, mime, _ = FORMATS[path.suffix.lower()]
@@ -51,12 +79,24 @@ def media(path: str | Path) -> Media:
         data = f.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise ValueError("File exceeds 16 MiB")
+    if path.suffix.lower() == ".webm":
+        with av.open(
+            io.BytesIO(data), format="matroska", options={"protocol_whitelist": "pipe"}
+        ) as container:
+            if container.streams.audio and not container.streams.video:
+                kind, mime = "audio", "audio/webm"
     return Media(type=kind, mime_type=mime, data=base64.b64encode(data).decode("ascii"))
 
 
 def _image(data: bytes, fmt: str) -> Image.Image:
+    if fmt == "HEIF":
+        from pillow_heif import register_heif_opener
+
+        register_heif_opener()
     with Image.open(io.BytesIO(data), formats=[fmt]) as image:
-        if image.width * image.height > MAX_PIXELS or getattr(image, "is_animated", False):
+        if image.width * image.height > MAX_PIXELS or (
+            fmt not in ("GIF", "TIFF", "HEIF") and getattr(image, "is_animated", False)
+        ):
             raise ValueError("Expected a still image of at most 16 megapixels")
         image.thumbnail((1536, 1536))
         return ImageOps.exif_transpose(image).convert("RGB")
@@ -150,12 +190,15 @@ def _decode(block: Media, data: bytes) -> list[Part]:
 
     # Select a concrete demuxer. Never allow playlist probing or external I/O.
     def container():
-        return av.open(io.BytesIO(data), format=fmt, options={"protocol_whitelist": "pipe"})
+        opts = {"protocol_whitelist": "pipe"}
+        if fmt in ("alaw", "mulaw", "s16be"):
+            opts.update(sample_rate="16000" if fmt == "s16be" else "8000", ch_layout="mono")
+        return av.open(io.BytesIO(data), format=fmt, options=opts)
 
     with container() as source:
         if source.duration and source.duration > MAX_SECONDS * av.time_base:
             raise ValueError("Media exceeds 30 seconds")
-        if block.type == "audio":
+        if block.type == "audio" or (fmt == "matroska" and not source.streams.video):
             return [_audio(source)]
         parts = _video(source)
         if source.streams.audio:

@@ -79,3 +79,42 @@ def test_invalid_media(kind, mime):
 def test_reject_corrupt_base64():
     with pytest.raises(ValueError, match="base64"):
         decode([Media(type="audio", mime_type="audio/wav", data="!!!")])
+
+
+@pytest.mark.parametrize("fmt", ["bmp", "gif", "tiff", "heic", "heif"])
+def test_additional_image_types(tmp_path, fmt):
+    import pillow_heif
+
+    pillow_heif.register_heif_opener()
+    path = tmp_path / ("still." + fmt)
+    Image.new("RGB", (44, 32), "blue").save(
+        path, format="HEIF" if fmt.startswith("h") else fmt.upper()
+    )
+    (image,) = decode([media(path)])
+    assert image.size == (44, 32)
+
+
+@pytest.mark.parametrize(("ext", "rate"), [("l16", 16000), ("mulaw", 8000), ("alaw", 8000)])
+def test_raw_audio(tmp_path, ext, rate):
+    path = tmp_path / ("voice." + ext)
+    path.write_bytes(bytes(rate * (2 if ext == "l16" else 1)))
+    (audio,) = decode([media(path)])
+    assert audio.shape == (16000,)
+
+
+def test_document_text_file(tmp_path):
+    path = tmp_path / "note.json"
+    path.write_text('{"ticket": 12}')
+    assert decode([media(path)]) == ['{"ticket": 12}']
+
+
+def test_documented_media_types():
+    from mmev.media import DECODERS
+
+    for kind, subtypes in [
+        ("image", "png jpeg webp heic heif gif bmp tiff"),
+        ("audio", "wav mp3 mpeg aiff aac ogg flac m4a opus webm l16 alaw mulaw"),
+        ("video", "mp4 mpeg mov avi webm wmv x-flv 3gpp"),
+    ]:
+        for fmt in subtypes.split():
+            assert (kind, f"{kind}/{fmt}") in DECODERS

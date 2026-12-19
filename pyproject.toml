@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mmev"
-version = "0.4.0"
+version = "0.5.0"
 description = "Run multimodal decisions locally and test model changes on matched examples"
 readme = "README.md"
 license = "Apache-2.0"
@@ -13,6 +13,7 @@ dependencies = [
     "av>=16,<20",
     "numpy>=2",
     "pillow>=11",
+    "pillow-heif>=1",
     "pydantic>=2.10,<3",
     "pypdfium2>=5,<6",
     "safetensors>=0.5",

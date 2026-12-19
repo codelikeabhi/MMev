@@ -1,0 +1,194 @@
+{
+  "esc10_fold5_browser": {
+    "n": 80,
+    "correct": 79,
+    "brier": 0.030119830760755036,
+    "log_loss": 0.08010435797504813
+  },
+  "fixtures": {
+    "cat.pdf": {
+      "type": "pdf",
+      "winner": "A cat",
+      "score": 0.9925939571381509,
+      "views": 1
+    },
+    "cat.png": {
+      "type": "image",
+      "winner": "A cat",
+      "score": 0.9924390137070254,
+      "views": 1
+    },
+    "dog.wav": {
+      "type": "audio",
+      "winner": "dog",
+      "score": 0.999999979351587,
+      "seconds": 5
+    },
+    "cat.3gp": {
+      "type": "video",
+      "winner": "A cat",
+      "score": 0.9921920448868764,
+      "views": 1
+    },
+    "cat.avi": {
+      "type": "video",
+      "winner": "A cat",
+      "score": 0.9921920448868764,
+      "views": 1
+    },
+    "cat.bmp": {
+      "type": "image",
+      "winner": "A cat",
+      "score": 0.9924390137070254,
+      "views": 1
+    },
+    "cat.flv": {
+      "type": "video",
+      "winner": "A cat",
+      "score": 0.9921920448868764,
+      "views": 1
+    },
+    "cat.gif": {
+      "type": "image",
+      "winner": "A cat",
+      "score": 0.9917649436997927,
+      "views": 1
+    },
+    "cat.heic": {
+      "type": "image",
+      "winner": "A cat",
+      "score": 0.9927864332818253,
+      "views": 1
+    },
+    "cat.heif": {
+      "type": "image",
+      "winner": "A cat",
+      "score": 0.9927864332818253,
+      "views": 1
+    },
+    "cat.jpg": {
+      "type": "image",
+      "winner": "A cat",
+      "score": 0.9924742024299158,
+      "views": 1
+    },
+    "cat.mov": {
+      "type": "video",
+      "winner": "A cat",
+      "score": 0.9924622838727895,
+      "views": 2
+    },
+    "cat.mp4": {
+      "type": "video",
+      "winner": "A cat",
+      "score": 0.9924622838727895,
+      "views": 2
+    },
+    "cat.mpeg": {
+      "type": "video",
+      "winner": "A cat",
+      "score": 0.992256009058867,
+      "views": 1
+    },
+    "cat.tiff": {
+      "type": "image",
+      "winner": "A cat",
+      "score": 0.9924574556567073,
+      "views": 1
+    },
+    "cat.webm": {
+      "type": "video",
+      "winner": "A cat",
+      "score": 0.9922800730780471,
+      "views": 2
+    },
+    "cat.webp": {
+      "type": "image",
+      "winner": "A cat",
+      "score": 0.9931840607300216,
+      "views": 1
+    },
+    "cat.wmv": {
+      "type": "video",
+      "winner": "A cat",
+      "score": 0.9922314834766639,
+      "views": 1
+    },
+    "dog.aac": {
+      "type": "audio",
+      "winner": "dog",
+      "score": 0.999999974484032,
+      "seconds": 5.0386875
+    },
+    "dog.aiff": {
+      "type": "audio",
+      "winner": "dog",
+      "score": 0.9999999625998487,
+      "seconds": 5
+    },
+    "dog.alaw": {
+      "type": "audio",
+      "winner": "dog",
+      "score": 0.9999999590377427,
+      "seconds": 5
+    },
+    "dog.flac": {
+      "type": "audio",
+      "winner": "dog",
+      "score": 0.999999979351587,
+      "seconds": 5
+    },
+    "dog.l16": {
+      "type": "audio",
+      "winner": "dog",
+      "score": 0.999999961354146,
+      "seconds": 5
+    },
+    "dog.m4a": {
+      "type": "audio",
+      "winner": "dog",
+      "score": 0.9999999833649997,
+      "seconds": 5
+    },
+    "dog.mp3": {
+      "type": "audio",
+      "winner": "dog",
+      "score": 0.999999978052776,
+      "seconds": 5
+    },
+    "dog.mulaw": {
+      "type": "audio",
+      "winner": "dog",
+      "score": 0.9999999682557473,
+      "seconds": 5
+    },
+    "dog.ogg": {
+      "type": "audio",
+      "winner": "dog",
+      "score": 0.9999999791205512,
+      "seconds": 5
+    },
+    "dog.opus": {
+      "type": "audio",
+      "winner": "dog",
+      "score": 0.9999999813407799,
+      "seconds": 5
+    },
+    "dog.webm": {
+      "type": "audio",
+      "winner": "dog",
+      "score": 0.9999999836284927,
+      "seconds": 4.9995
+    }
+  },
+  "text_files": [
+    "topic.txt",
+    "topic.json"
+  ],
+  "visual_options": [
+    "A cat",
+    "A dog",
+    "A bird",
+    "A horse"
+  ]
+}

@@ -113,6 +113,7 @@ def test_playground_assets():
     assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
     assert "/v1/decisions" in client.get("/app.js").text
     assert client.get("/style.css").headers["content-type"].startswith("text/css")
+    assert client.get("/icons.js").status_code == 200
     assert client.get("/mark.svg").headers["content-type"].startswith("image/svg+xml")
     for name in ("space-grotesk", "plex-mono"):
         assert client.get(f"/fonts/{name}.woff2").content.startswith(b"wOF2")

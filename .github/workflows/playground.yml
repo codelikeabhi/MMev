@@ -27,8 +27,11 @@ jobs:
           curl --fail --location --retry 3 -o model.zip https://github.com/codelikeabhi/MMev/releases/download/v0.4.0/browser-assets-v1.zip
           echo '7c9588055caa74d94a3da528b08dd88dcec8eec27550bb2f8e1e86feafabcff7  model.zip' | sha256sum -c -
           unzip -q model.zip -d site
-          node --check --input-type=module < site/app.js
-          node --check --input-type=module < site/browser.js
+          curl --fail --location --retry 3 -o media.zip https://github.com/codelikeabhi/MMev/releases/download/v0.5.0/media-v1.zip
+          echo 'f414f201fe586d2a4198b37a44bbc9da2bee5f597f19bda809d04d790aa40118  media.zip' | sha256sum -c -
+          unzip -q media.zip -d site
+          for module in site/*.js; do node --check --input-type=module < "$module"; done
+          test -s site/media/yamnet.onnx && test -s site/media/vision.onnx
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
         with:
           path: site

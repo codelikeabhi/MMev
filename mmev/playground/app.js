@@ -1,3 +1,5 @@
+import { icon, decorate } from "./icons.js";
+decorate();
 const $ = (id) => document.getElementById(id);
 const browser = document.documentElement.dataset.mode === "browser";
 const node = (tag, text, cls) => {
@@ -6,8 +8,9 @@ const node = (tag, text, cls) => {
   if (cls) el.className = cls;
   return el;
 };
-const button = (label, action, cls) => {
+const button = (label, action, cls, glyph) => {
   const b = node("button", label, cls);
+  if (glyph) b.prepend(icon(glyph));
   b.type = "button";
   b.onclick = action;
   return b;
@@ -20,7 +23,8 @@ document.addEventListener("keydown", (event) => {
     !$("dialog").open
   ) {
     event.preventDefault();
-    $("form").requestSubmit();
+    if (browser && !$("studio").hidden) $("analyze").click();
+    else $("form").requestSubmit();
   }
 });
 $("run").title = "Run with Ctrl or Command + Enter";
@@ -113,6 +117,34 @@ $("swap").onclick = () => {
   changed();
 };
 const formats = {
+  heic: ["image", "image/heic"],
+  heif: ["image", "image/heif"],
+  bmp: ["image", "image/bmp"],
+  gif: ["image", "image/gif"],
+  tif: ["image", "image/tiff"],
+  tiff: ["image", "image/tiff"],
+  aac: ["audio", "audio/aac"],
+  aiff: ["audio", "audio/aiff"],
+  aif: ["audio", "audio/aiff"],
+  opus: ["audio", "audio/opus"],
+  weba: ["audio", "audio/webm"],
+  l16: ["audio", "audio/l16"],
+  alaw: ["audio", "audio/alaw"],
+  mulaw: ["audio", "audio/mulaw"],
+  ulaw: ["audio", "audio/mulaw"],
+  avi: ["video", "video/avi"],
+  wmv: ["video", "video/wmv"],
+  flv: ["video", "video/x-flv"],
+  mpg: ["video", "video/mpeg"],
+  mpeg: ["video", "video/mpeg"],
+  "3gp": ["video", "video/3gpp"],
+  "3gpp": ["video", "video/3gpp"],
+  ...Object.fromEntries(
+    ["txt", "json", "jsonl", "csv", "md"].map((k) => [
+      k,
+      ["text", "text/plain"],
+    ]),
+  ),
   png: ["image", "image/png"],
   jpg: ["image", "image/jpeg"],
   jpeg: ["image", "image/jpeg"],
@@ -184,6 +216,7 @@ function question([type = "noul", prompt = "", options = []] = []) {
         changed();
       },
       "link",
+      "close",
     ),
   );
   div.append(row, input, opts);
@@ -213,8 +246,9 @@ function renderFiles() {
       urls.push(preview.src);
       preview.controls = true;
       preview.alt = file.name;
+      preview.onerror = () => preview.replaceWith(icon(kind));
       el.append(preview);
-    }
+    } else el.append(icon(kind === "document" ? "pdf" : kind));
     el.append(
       node("span", file.name),
       button(
@@ -225,6 +259,7 @@ function renderFiles() {
           changed();
         },
         "link",
+        "close",
       ),
     );
     $("attachments").append(el);
@@ -291,6 +326,8 @@ function select(index, run) {
 }
 function attachment(file) {
   const [type, mime_type] = formats[file.name.split(".").pop().toLowerCase()];
+  if (type === "text")
+    return file.text().then((text) => ({ type: "text", text }));
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error("Could not read attachment"));
@@ -456,7 +493,7 @@ function profile() {
       "small",
     ),
   );
-  const link = node("a", "Inspect the experiment ↗", "link");
+  const link = node("a", "Inspect the experiment", "link");
   link.href = "https://github.com/codelikeabhi/MMev/tree/main/results/v0.4.0";
   div.append(link);
   return div;
@@ -577,7 +614,7 @@ function render() {
           "div",
           "Previous · " +
             ranked(prior)[0][0] +
-            " → " +
+            " to " +
             winner +
             "  (" +
             (change > 0 ? "+" : "") +
@@ -643,6 +680,7 @@ $("form").onsubmit = async (event) => {
     ))
       el.disabled = false;
     $("run").textContent = "Run decision";
+    $("run").append(icon("run"));
     $("form").removeAttribute("aria-busy");
   }
 };
@@ -668,14 +706,14 @@ $("clear").onclick = () => {
 };
 $("json").onclick = () => {
   $("record").textContent = JSON.stringify(active.result, null, 2);
-  $("copy").textContent = "Copy JSON";
+  $("copy").replaceChildren(icon("copy"), "Copy JSON");
   $("dialog").showModal();
 };
 $("close").onclick = () => $("dialog").close();
 $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText($("record").textContent);
-    $("copy").textContent = "Copied";
+    $("copy").replaceChildren(icon("check"), "Copied");
   } catch {
     $("copy").textContent = "Select and copy the text above";
   }
@@ -688,8 +726,7 @@ async function init() {
     $("model").textContent = "BGE Small / On device";
     $("engine").textContent =
       "English text · WebAssembly · Timing includes downloads and startup.";
-    $("more").textContent =
-      "Use custom questions, images, PDFs, audio or video locally ↗";
+    $("more").replaceChildren(icon("external"), "Run your own model locally");
     $("limit").textContent = "Up to 254 wordpieces";
     engine = await import("./browser.js");
     $("depth").hidden = false;
@@ -715,6 +752,20 @@ async function init() {
   );
   select(0);
   $("run").disabled = false;
+  $("run").append(icon("run"));
+  if (browser) {
+    const studio = await import("./studio.js");
+    studio.setup((value) => {
+      select(0);
+      if (value !== undefined) {
+        $("input").value = value;
+        changed();
+      }
+    });
+  } else
+    $("files").accept = Object.keys(formats)
+      .map((x) => "." + x)
+      .join(",");
 }
 init().catch((err) => {
   status("Could not start. " + err.message, true);

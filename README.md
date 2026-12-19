@@ -8,9 +8,21 @@
 
 Ask yes/no, multiple-choice and scoring questions about text, images, PDFs, audio or video. Use Python, a CLI or a loopback HTTP server. Bring a compatible Transformers checkpoint or a custom scorer.
 
-[Quick start](#run-locally) · [Bring your own model](#bring-your-own-model) · [Results and model card](results/v0.4.0/README.md) · [Research credits](#research-credits) · [Release history](CHANGELOG.md)
+**[Open the multimodal playground](https://codelikeabhi.github.io/MMev/)** · [Run locally](#run-locally) · [Bring your own model](#bring-your-own-model) · [Research credits](#research-credits) · [Release history](CHANGELOG.md)
 
-**[Try the browser playground](https://codelikeabhi.github.io/MMev/)** · [Run the multimodal playground](#run-locally) · [Inspect the measurements](results/v0.4.0/README.md)
+Choose **Image**, **Video**, **Audio**, **PDF** or **Text & JSON**. Run an example or drop in your files. Model weights download on demand and inference runs in your browser. No account or API key is needed.
+
+- Compare your own descriptions against photos, video frames or rendered PDF pages. A mixed upload produces one visual decision and a separate decision for each sound clip.
+- Identify ten environmental sounds. The browser classifier got **79/80** held-out ESC-10 recordings right. It always picks one of the ten, even for unfamiliar sounds.
+- Classify English text or JSON by topic, question type or entity. Compare the selected stopping layer with the full encoder.
+
+We exercised [31 file fixtures](results/v0.5.0/README.md) across the browser and Python decoders. The browser accepts up to four media files totalling 32 MiB. Text opens separately. Use [the local server](#run-locally) for joint questions across text, media, PDF text and video soundtracks.
+
+### How does MMev compare on Kev’s transfer benchmark?
+
+![Accuracy by source across 656 clean transfer-v4 development decisions](results/transfer-v4/development.svg)
+
+On the separate **test** split, MMev with Qwen3.5 9B and a calendar calculation scored **508/656 (77.44%)**. Kev reported 69.66% for 0.8B and 83.84–88.87% for its larger models. We have no matched Jev or Google Decisions test score. [See the per-source results, baselines and uncertainty](results/transfer-v4/README.md).
 
 ### How much of a model does a decision need?
 
@@ -55,7 +67,7 @@ Launch the **multimodal playground** and open [localhost on port 8009](http://12
 mmev serve
 ```
 
-Use `mmev serve --model-path /path/to/checkpoint --port 8010` for a local checkpoint. Media support depends on the model. The browser-only demo offers the three trained text tasks above. Custom questions and media run through your local server.
+Use `mmev serve --model-path /path/to/checkpoint --port 8010` for a local checkpoint. Media support depends on the model. The local playground lets you define questions, criteria and ordered scoring rubrics.
 
 Choose a model for inference. The default is [Gemma 4 E2B IT](https://huggingface.co/google/gemma-4-E2B-it/tree/4adf15748de9e1a0097b6274cee9c15836c41c37), about 10.3 GB on first download. Allow additional memory for vision and attention.
 
@@ -202,10 +214,10 @@ Use a string, one block or an ordered list of blocks for `input`. A text block h
 
 | Block | Formats | Representation |
 | --- | --- | --- |
-| `image` | PNG, JPEG, WebP | RGB image, up to 140 vision tokens on packed Gemma |
+| `image` | PNG, JPEG, WebP, HEIC, HEIF, BMP, GIF, TIFF | RGB image, up to 140 vision tokens on packed Gemma |
 | `document` | PDF | Rendered pages plus embedded text, up to 8 pages |
-| `audio` | WAV, MP3, FLAC, Ogg, M4A | Mono 16 kHz waveform through the audio encoder |
-| `video` | MP4, MOV, WebM | Up to 8 timestamped frames plus the first audio track if present |
+| `audio` | WAV, MP3, AIFF, AAC, Ogg, FLAC, M4A, Opus, WebM, raw L16, A-law, μ-law | Mono 16 kHz waveform through the audio encoder |
+| `video` | MP4, MPEG, MOV, AVI, WebM, WMV, FLV, 3GP | Up to 8 timestamped frames plus the first audio track if present |
 
 A request supports up to 64 questions and 2–26 alternatives per choice or score. Packed Gemma allows 6,144 tokens across the input and all question branches. The portable backend applies the smaller of 6,144 and the model context limit to each question with its input. Dense attention masks consume memory quadratically. On Apple Silicon, packed Gemma keeps the per-layer embedding table on the CPU and processes long attention queries in chunks to limit GPU memory use.
 
@@ -301,6 +313,9 @@ The [Kev-0.8B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d
 
 ## Research credits
 
+- [Wu et al., TinyCLIP](https://arxiv.org/abs/2309.12314) supplies the compact vision and text encoders. We [export the two towers](benchmarks/export_media.py) and compare descriptions with pooled visual features from photos, rendered pages and video frames.
+- [Google’s YAMNet](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet) supplies the audio embeddings through [mydubber-org’s ONNX conversion](https://huggingface.co/mydubber-org/yamnet-onnx/tree/fc1697c7001385c7aead5a7411cf0474a4812a5d). We fit the browser readout on ESC-10 folds 1–4.
+- The [Google Decisions media table](https://aistudio.google.com/docs/decisions-api#media) informed the file format tests. [Browser credits](https://codelikeabhi.github.io/MMev/media/credits.txt) cover the weights, sample files, PDF.js, HEIC decoder, FFmpeg and runtime licenses.
 - [Xin et al., DeeBERT](https://aclanthology.org/2020.acl-main.204/) inspired intermediate exits. [Our implementation](mmev/text.py) selects one exit per task using validation accuracy and loads just that prefix. DeeBERT uses input-dependent exits.
 - [Xiao et al., C-Pack](https://arxiv.org/abs/2309.07597) describes the BGE family. We use [BGE Small English v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a), average the non-padding token states and fit supervised ridge classifiers. [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) runs the exported stages in the public playground.
 - [Li and Roth, Learning Question Classifiers](https://aclanthology.org/C02-1150/) supplies the TREC task. [Zhang, Zhao and LeCun](https://arxiv.org/abs/1509.01626) introduced the AG News and DBpedia benchmark splits used in our [text evaluation](benchmarks/text_depth.py).

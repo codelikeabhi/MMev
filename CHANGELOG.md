@@ -1,5 +1,11 @@
 # Release history
 
+## [0.5.0](https://github.com/codelikeabhi/MMev/releases/tag/v0.5.0) · 2026-12-19
+
+- Run image, video, audio, PDF and text decisions [in the browser](https://codelikeabhi.github.io/MMev/). Try sample files, edit visual descriptions, inspect results as JSON or upload several media files together.
+- Use consistent SVG icons and labeled controls in both playgrounds. Extend Python media support to HEIF, raw audio, WebM audio and additional video containers.
+- Check [31 file fixtures and 80 held-out recordings](results/v0.5.0/README.md) and [compare MMev with Kev and Jev](results/transfer-v4/README.md) on the transfer-v4 development suite. The separate test report includes a Qwen MLX scorer and a calendar calculation experiment.
+
 ## [0.4.0](https://github.com/codelikeabhi/MMev/releases/tag/v0.4.0) · 2026-12-19
 
 - Learn a stopping layer for a repeated text decision, fit a calibrated readout and load the shortened encoder.

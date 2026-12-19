@@ -36,6 +36,10 @@ def create_app(model) -> FastAPI:
     def style():
         return FileResponse(assets / "style.css", media_type="text/css")
 
+    @app.get("/icons.js", include_in_schema=False)
+    def icons():
+        return FileResponse(assets / "icons.js", media_type="text/javascript")
+
     @app.get("/app.js", include_in_schema=False)
     def javascript():
         return FileResponse(assets / "app.js", media_type="text/javascript")
