@@ -1,0 +1,120 @@
+import pytest
+import torch
+from tokenizers import Tokenizer, models, pre_tokenizers
+from transformers import (
+    Gemma4AudioConfig,
+    Gemma4AudioFeatureExtractor,
+    Gemma4Config,
+    Gemma4ForConditionalGeneration,
+    Gemma4ImageProcessor,
+    Gemma4Processor,
+    Gemma4TextConfig,
+    Gemma4VideoProcessor,
+    Gemma4VisionConfig,
+    PreTrainedTokenizerFast,
+)
+
+from mmev import MMev
+from mmev.packing import LETTERS
+
+
+@pytest.fixture(scope="session")
+def checkpoint(tmp_path_factory):
+    """Tiny real Gemma towers, random weights and a local tokenizer. No network required."""
+    folder = tmp_path_factory.mktemp("gemma")
+    torch.manual_seed(0)
+    vocab = [
+        "<pad>",
+        "<unk>",
+        "<bos>",
+        "<eos>",
+        "<|image|>",
+        "<|audio|>",
+        "<|video|>",
+        "<|image>",
+        "<image|>",
+        "<|audio>",
+        "<audio|>",
+        "Yes",
+        "No",
+        *LETTERS,
+        "red",
+        "blue",
+        "good",
+        "bad",
+    ]
+    tok = Tokenizer(models.WordLevel({k: i for i, k in enumerate(vocab)}, unk_token="<unk>"))
+    tok.pre_tokenizer = pre_tokenizers.Whitespace()
+    tokenizer = PreTrainedTokenizerFast(
+        tokenizer_object=tok,
+        pad_token="<pad>",
+        unk_token="<unk>",
+        bos_token="<bos>",
+        eos_token="<eos>",
+        extra_special_tokens={
+            "image_token": vocab[4],
+            "audio_token": vocab[5],
+            "boi_token": vocab[7],
+            "eoi_token": vocab[8],
+            "boa_token": vocab[9],
+            "eoa_token": vocab[10],
+        },
+    )
+
+    processor = Gemma4Processor(
+        Gemma4AudioFeatureExtractor(),
+        Gemma4ImageProcessor(),
+        tokenizer,
+        Gemma4VideoProcessor(),
+        chat_template="""<bos>{{ messages[0]["content"] }}<eos>{% if enable_thinking %}think{% endif %}""",
+    )
+    cfg = Gemma4Config(
+        text_config=Gemma4TextConfig(
+            vocab_size=64,
+            hidden_size=32,
+            intermediate_size=48,
+            num_attention_heads=2,
+            num_key_value_heads=1,
+            head_dim=16,
+            global_head_dim=16,
+            num_hidden_layers=4,
+            layer_types=["sliding_attention", "full_attention"] * 2,
+            num_kv_shared_layers=2,
+            sliding_window=12,
+            hidden_size_per_layer_input=4,
+            vocab_size_per_layer_input=64,
+        ),
+        vision_config=Gemma4VisionConfig(
+            hidden_size=32,
+            intermediate_size=48,
+            num_hidden_layers=1,
+            head_dim=16,
+            num_attention_heads=2,
+            num_key_value_heads=2,
+            use_clipped_linears=False,
+        ),
+        audio_config=Gemma4AudioConfig(
+            hidden_size=32,
+            num_attention_heads=2,
+            num_hidden_layers=1,
+            use_clipped_linears=False,
+            output_proj_dims=32,
+        ),
+        image_token_id=4,
+        audio_token_id=5,
+        video_token_id=6,
+    )
+    cfg._attn_implementation = {
+        "text_config": "sdpa",
+        "vision_config": "sdpa",
+        "audio_config": "eager",
+    }
+    gen = Gemma4ForConditionalGeneration(cfg)
+    gen.save_pretrained(folder)
+    processor.save_pretrained(folder)
+    return folder
+
+
+@pytest.fixture(scope="session")
+def model(checkpoint):
+    return MMev(model_path=checkpoint, device="cpu")

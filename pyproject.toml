@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mmev"
+version = "0.1.0"
+description = "Local multimodal decisions with isolated questions and trainable readouts"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "av>=16,<20",
+    "numpy>=2",
+    "pillow>=11",
+    "pydantic>=2.10,<3",
+    "pypdfium2>=5,<6",
+    "safetensors>=0.5",
+    "torch>=2.8",
+    "torchvision>=0.23",
+    "transformers>=5.27.1,<5.28",
+]
+
+[project.optional-dependencies]
+serve = ["fastapi>=0.120,<1", "uvicorn>=0.35,<1"]
+test = ["mmev[serve]", "pytest>=8", "httpx>=0.28"]
+
+[project.scripts]
+mmev = "mmev.cli:main"
+
+[project.urls]
+Repository = "https://github.com/codelikeabhi/MMev"
+
+[tool.setuptools]
+packages = ["mmev"]
+
+[tool.ruff]
+line-length = 100

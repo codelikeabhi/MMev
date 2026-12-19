@@ -1,0 +1,16 @@
+{
+  "input": "The zipper on my new bag broke. Can I exchange it before my trip tomorrow?",
+  "questions": {
+    "defect": {"type": "noul", "instructions": "Does the customer report a product defect?"},
+    "queue": {
+      "type": "choice",
+      "instructions": "Which team should handle this request?",
+      "criteria": {"returns": "Exchanges and returns", "delivery": "Track an order"}
+    },
+    "urgency": {
+      "type": "score",
+      "instructions": "How soon does the customer need a response?",
+      "criteria": ["No deadline", "Within a week", "Within a day"]
+    }
+  }
+}
