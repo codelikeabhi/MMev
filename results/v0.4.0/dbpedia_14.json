@@ -1,0 +1,73 @@
+{
+  "model": "BAAI/bge-small-en-v1.5",
+  "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "device": "mps",
+  "seed": 2026,
+  "fit": 3600,
+  "validation": 1000,
+  "calibration": 400,
+  "validation_accuracy": [
+    0.922,
+    0.931,
+    0.941,
+    0.948,
+    0.952,
+    0.953,
+    0.963,
+    0.964,
+    0.968,
+    0.966,
+    0.954,
+    0.945
+  ],
+  "layers": 7,
+  "depth": 12,
+  "choices": [
+    "Album",
+    "Animal",
+    "Artist",
+    "Athlete",
+    "Building",
+    "Company",
+    "EducationalInstitution",
+    "Film",
+    "MeanOfTransportation",
+    "NaturalPlace",
+    "OfficeHolder",
+    "Plant",
+    "Village",
+    "WrittenWork"
+  ],
+  "majority_accuracy": 0.07142857142857142,
+  "parity_max_abs": 0.0,
+  "selected": {
+    "questions": 70000,
+    "correct": 67536,
+    "accuracy": 0.9648,
+    "brier": 0.05432517833238874,
+    "nll": 0.12215411663315863,
+    "ece": 0.0078068477768112755,
+    "seconds": 88.939986915997,
+    "temperature": 0.06374703508100424
+  },
+  "full": {
+    "questions": 70000,
+    "correct": 66665,
+    "accuracy": 0.9523571428571429,
+    "brier": 0.07394810556619798,
+    "nll": 0.16148290475060237,
+    "ece": 0.010758971259616468,
+    "seconds": 134.21768345800228,
+    "temperature": 0.06924489506972459
+  },
+  "paired": {
+    "fixed": 2182,
+    "broken": 1311,
+    "groups": 70000,
+    "delta": 0.012442857142857089,
+    "ci95": [
+      0.010785714285714286,
+      0.014142857142857143
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+name: Playground
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Assemble the static playground
+        run: |
+          set -eu
+          mkdir site
+          cp mmev/playground/* site/
+          sed -i 's/data-mode="server"/data-mode="browser"/' site/index.html
+          curl --fail --location --retry 3 -o model.zip https://github.com/codelikeabhi/MMev/releases/download/v0.4.0/browser-assets-v1.zip
+          echo '7c9588055caa74d94a3da528b08dd88dcec8eec27550bb2f8e1e86feafabcff7  model.zip' | sha256sum -c -
+          unzip -q model.zip -d site
+          node --check --input-type=module < site/app.js
+          node --check --input-type=module < site/browser.js
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e

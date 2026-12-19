@@ -1,4 +1,4 @@
-# MMev
+# <img src="mmev/playground/mark.svg" width="57" alt=""> MMev
 
 [![Checks](https://github.com/codelikeabhi/MMev/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/codelikeabhi/MMev/actions/workflows/checks.yml)
 [![Release](https://img.shields.io/github/v/release/codelikeabhi/MMev)](https://github.com/codelikeabhi/MMev/releases)
@@ -8,9 +8,23 @@
 
 Ask yes/no, multiple-choice and scoring questions about text, images, PDFs, audio or video. Use Python, a CLI or a loopback HTTP server. Bring a compatible Transformers checkpoint or a custom scorer.
 
-[Quick start](#run-locally) · [Bring your own model](#bring-your-own-model) · [Results and model card](results/v0.3.0/README.md) · [Research credits](#research-credits) · [Release history](CHANGELOG.md)
+[Quick start](#run-locally) · [Bring your own model](#bring-your-own-model) · [Results and model card](results/v0.4.0/README.md) · [Research credits](#research-credits) · [Release history](CHANGELOG.md)
 
-### What's new in 0.3.0
+**[Try the browser playground](https://codelikeabhi.github.io/MMev/)** · [Run the multimodal playground](#run-locally) · [Inspect the measurements](results/v0.4.0/README.md)
+
+### How much of a model does a decision need?
+
+MMev learns one stopping layer per classification task. Try your own English text in the browser and enable **Also run all 12 layers** to inspect a disagreement. The first decision downloads roughly 62–73 MB of model and runtime files, depending on the task. Inference runs on your device without an account or API key.
+
+| External test | Selected exit | Accuracy | Full depth | Fixed / broken |
+| --- | ---: | ---: | ---: | ---: |
+| TREC question type · 500 | 9 / 12 | **95.20%** | 91.60% | 22 / 4 |
+| AG News · 7,600 | 10 / 12 | 89.28% | 89.33% | 167 / 171 |
+| DBpedia · 70,000 | 7 / 12 | **96.48%** | 95.24% | 2,182 / 1,311 |
+
+Both arms use the same frozen BGE Small checkpoint and the same labeled training examples. Accuracy rose on TREC and DBpedia. The AG News difference was inconclusive. These are supervised tasks with fixed options. [See the independent test protocol, uncertainty and browser parity checks](results/v0.4.0/README.md).
+
+### Audio and vision results
 
 | Finding | How to try it |
 | --- | --- |
@@ -34,6 +48,14 @@ source .venv/bin/activate
 python -m pip install -e '.[serve]'
 python examples/swap.py
 ```
+
+Launch the **multimodal playground** and open [localhost on port 8009](http://127.0.0.1:8009/). Attach images, PDFs, audio or video, edit questions, and run twice to see which probabilities changed. The review threshold flags low confidence. It does not certify correctness.
+
+```sh
+mmev serve
+```
+
+Use `mmev serve --model-path /path/to/checkpoint --port 8010` for a local checkpoint. Media support depends on the model. The browser-only demo offers the three trained text tasks above. Custom questions and media run through your local server.
 
 Choose a model for inference. The default is [Gemma 4 E2B IT](https://huggingface.co/google/gemma-4-E2B-it/tree/4adf15748de9e1a0097b6274cee9c15836c41c37), about 10.3 GB on first download. Allow additional memory for vision and attention.
 
@@ -278,6 +300,11 @@ The JevBench public files match the dataset hashes in Kev's [0.8B](https://githu
 The [Kev-0.8B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/docs/model-cards/kev-0.8b.md) and [Kev-4B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/docs/model-cards/kev-4b.md) cards report test results for the two Kev suites. Their Jev figures use development splits. Dashes mark cases without a matching published Jev score. The reference systems had different training and inference conditions. These numbers describe the systems as evaluated and cannot isolate the effect of architecture.
 
 ## Research credits
+
+- [Xin et al., DeeBERT](https://aclanthology.org/2020.acl-main.204/) inspired intermediate exits. [Our implementation](mmev/text.py) selects one exit per task using validation accuracy and loads just that prefix. DeeBERT uses input-dependent exits.
+- [Xiao et al., C-Pack](https://arxiv.org/abs/2309.07597) describes the BGE family. We use [BGE Small English v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a), average the non-padding token states and fit supervised ridge classifiers. [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) runs the exported stages in the public playground.
+- [Li and Roth, Learning Question Classifiers](https://aclanthology.org/C02-1150/) supplies the TREC task. [Zhang, Zhao and LeCun](https://arxiv.org/abs/1509.01626) introduced the AG News and DBpedia benchmark splits used in our [text evaluation](benchmarks/text_depth.py).
+
 
 The measurements in this repository come from MMev runs. The following work informed the methods and comparisons.
 

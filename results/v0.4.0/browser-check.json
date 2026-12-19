@@ -1,0 +1,41 @@
+{
+  "trec": {
+    "selected": {
+      "agreements": 100,
+      "max_probability_error": 2.0319625967379906e-06,
+      "mean_probability_error": 6.265712727356664e-08
+    },
+    "token_matches": 100,
+    "full": {
+      "agreements": 100,
+      "max_probability_error": 1.1722949078141198e-06,
+      "mean_probability_error": 5.9162053241246456e-08
+    }
+  },
+  "ag_news": {
+    "selected": {
+      "agreements": 100,
+      "max_probability_error": 1.1901033293848506e-06,
+      "mean_probability_error": 6.808352781500783e-08
+    },
+    "token_matches": 100,
+    "full": {
+      "agreements": 100,
+      "max_probability_error": 1.1537961422947163e-06,
+      "mean_probability_error": 6.600682753276195e-08
+    }
+  },
+  "dbpedia_14": {
+    "selected": {
+      "agreements": 100,
+      "max_probability_error": 3.1291580617764936e-06,
+      "mean_probability_error": 1.4891592473227647e-08
+    },
+    "token_matches": 100,
+    "full": {
+      "agreements": 100,
+      "max_probability_error": 9.64819611537493e-07,
+      "mean_probability_error": 1.1437989919616331e-08
+    }
+  }
+}

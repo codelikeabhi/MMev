@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mmev"
-version = "0.3.0"
+version = "0.4.0"
 description = "Run multimodal decisions locally and test model changes on matched examples"
 readme = "README.md"
 license = "Apache-2.0"
@@ -36,3 +36,6 @@ packages = ["mmev"]
 
 [tool.ruff]
 line-length = 100
+
+[tool.setuptools.package-data]
+mmev = ["playground/*.html", "playground/*.css", "playground/*.js", "playground/*.svg"]

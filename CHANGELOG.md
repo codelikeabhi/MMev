@@ -1,5 +1,11 @@
 # Release history
 
+## [0.4.0](https://github.com/codelikeabhi/MMev/releases/tag/v0.4.0) · 2026-12-19
+
+- Learn a stopping layer for a repeated text decision, fit a calibrated readout and load the shortened encoder.
+- Try the [on-device playground](https://codelikeabhi.github.io/MMev/) or open the local multimodal UI with `mmev serve`.
+- Reproduce [three external test runs](results/v0.4.0/README.md) with 78,100 test examples, paired uncertainty and a 600-prediction browser check.
+
 ## [0.3.0](https://github.com/codelikeabhi/MMev/releases/tag/v0.3.0) · 2026-12-19
 
 - Fit a compact specialist on frozen embeddings. The audio path runs three Gemma encoder blocks and skips language decoding.

@@ -42,6 +42,14 @@ SUITES = {
         f"{KEV}/hard-v1/test.jsonl",
         "246ee92234d33f8e3f10ac6e1542651531b128fd7cc66f3a9964589b77dfa22b",
     ),
+    "kev-transfer-dev": (
+        f"{KEV}/v4/transfer-v4/development.jsonl",
+        "ff374c49c6c9f15f8a56fb274b4a4857d20497eb8dd1ac07ce01560e682a5f2e",
+    ),
+    "kev-transfer-test": (
+        f"{KEV}/v4/transfer-v4/test.jsonl",
+        "c30a91274f9b483aac9e4f02ada5dea953b3f1a2829456e0bc07806c4e73b517",
+    ),
     "kev-devtools": (
         f"{KEV}/devtools-v1/test.jsonl",
         "2fb7c2a239fef923bcb62c0eee9d6884a608ce30e5e74a4e6b9082787679767f",
@@ -118,6 +126,17 @@ def _jev(row):
     return labeled({"state": row["state"], "questions": {"q": spec}})
 
 
+def transfer_example(row):
+    """Keep the full prompt and exclude source, variant and labels from inference."""
+    questions = {}
+    for name, original in row["questions"].items():
+        q = original.copy()
+        if q["type"] == "noul" and q.get("criteria"):
+            q["criteria"] = {k + "_description": v for k, v in q["criteria"].items()}
+        questions[name] = q
+    return labeled({"state": row["state"], "questions": questions})
+
+
 def _visual(row, archive):
     request = row["request"]
     blocks = []
@@ -160,6 +179,9 @@ def benchmark(suite: str, cache: Path, limit: int | None = None, *, esc_fold=1):
     if suite == "esc10":
         for row in rows:
             yield _sound(row, criteria, cache)
+    elif suite.startswith("kev-transfer-"):
+        for row in rows:
+            yield transfer_example(row)
     elif suite.startswith("visual-"):
         from huggingface_hub import hf_hub_download
 

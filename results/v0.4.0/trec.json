@@ -1,0 +1,65 @@
+{
+  "model": "BAAI/bge-small-en-v1.5",
+  "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "device": "mps",
+  "seed": 2026,
+  "fit": 3600,
+  "validation": 1000,
+  "calibration": 400,
+  "validation_accuracy": [
+    0.785,
+    0.797,
+    0.835,
+    0.85,
+    0.867,
+    0.863,
+    0.861,
+    0.87,
+    0.886,
+    0.877,
+    0.854,
+    0.851
+  ],
+  "layers": 9,
+  "depth": 12,
+  "choices": [
+    "Abbreviation",
+    "Description",
+    "Entity",
+    "Location",
+    "Number",
+    "Person"
+  ],
+  "majority_accuracy": 0.188,
+  "parity_max_abs": 0.0,
+  "selected": {
+    "questions": 500,
+    "correct": 476,
+    "accuracy": 0.952,
+    "brier": 0.08013747394127779,
+    "nll": 0.2055018453202839,
+    "ece": 0.024305396862889996,
+    "seconds": 0.24770620799972676,
+    "temperature": 0.12034570398841345
+  },
+  "full": {
+    "questions": 500,
+    "correct": 458,
+    "accuracy": 0.916,
+    "brier": 0.13695931968518982,
+    "nll": 0.3099882588415416,
+    "ece": 0.019796131105257023,
+    "seconds": 0.24335616698954254,
+    "temperature": 0.12683970392545268
+  },
+  "paired": {
+    "fixed": 22,
+    "broken": 4,
+    "groups": 500,
+    "delta": 0.03599999999999992,
+    "ci95": [
+      0.016,
+      0.056
+    ]
+  }
+}

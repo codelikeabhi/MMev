@@ -1,10 +1,11 @@
 """Loopback HTTP interface for a single resident model."""
 
+from pathlib import Path
 from threading import Lock
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from .schema import DecisionRequest, Result
 
@@ -12,6 +13,29 @@ from .schema import DecisionRequest, Result
 def create_app(model) -> FastAPI:
     app = FastAPI(title="MMev")
     lock = Lock()
+    assets = Path(__file__).with_name("playground")
+
+    @app.get("/", include_in_schema=False)
+    def playground():
+        return FileResponse(
+            assets / "index.html",
+            headers={
+                "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; "
+                "media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+            },
+        )
+
+    @app.get("/mark.svg", include_in_schema=False)
+    def mark():
+        return FileResponse(assets / "mark.svg", media_type="image/svg+xml")
+
+    @app.get("/style.css", include_in_schema=False)
+    def style():
+        return FileResponse(assets / "style.css", media_type="text/css")
+
+    @app.get("/app.js", include_in_schema=False)
+    def javascript():
+        return FileResponse(assets / "app.js", media_type="text/javascript")
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request: Request, exc: RequestValidationError):

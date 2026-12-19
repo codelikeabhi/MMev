@@ -1,0 +1,63 @@
+{
+  "model": "BAAI/bge-small-en-v1.5",
+  "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "device": "mps",
+  "seed": 2026,
+  "fit": 3600,
+  "validation": 1000,
+  "calibration": 400,
+  "validation_accuracy": [
+    0.881,
+    0.868,
+    0.871,
+    0.886,
+    0.879,
+    0.88,
+    0.878,
+    0.884,
+    0.883,
+    0.895,
+    0.889,
+    0.889
+  ],
+  "layers": 10,
+  "depth": 12,
+  "choices": [
+    "Business",
+    "Sci/Tech",
+    "Sports",
+    "World"
+  ],
+  "majority_accuracy": 0.25,
+  "parity_max_abs": 0.0,
+  "selected": {
+    "questions": 7600,
+    "correct": 6785,
+    "accuracy": 0.8927631578947368,
+    "brier": 0.16571953155856056,
+    "nll": 0.3415523742347022,
+    "ece": 0.01632222210254326,
+    "seconds": 12.262747000000672,
+    "temperature": 0.16146605168240705
+  },
+  "full": {
+    "questions": 7600,
+    "correct": 6789,
+    "accuracy": 0.8932894736842105,
+    "brier": 0.16601133607129584,
+    "nll": 0.3413909679775835,
+    "ece": 0.011999169753857371,
+    "seconds": 12.997677250008564,
+    "temperature": 0.1743416243795557
+  },
+  "paired": {
+    "fixed": 167,
+    "broken": 171,
+    "groups": 7600,
+    "delta": -0.000526315789473708,
+    "ci95": [
+      -0.005263157894736842,
+      0.004210526315789474
+    ]
+  }
+}
