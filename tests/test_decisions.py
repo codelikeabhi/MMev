@@ -148,3 +148,19 @@ def test_fit_and_reload(tmp_path, checkpoint):
         input="red", questions=QUESTIONS
     )
     assert evaluate(other, dataset(calib))["questions"] == 3
+
+
+def test_chunked_attention_keeps_global_context():
+    from types import SimpleNamespace
+
+    from transformers.integrations.sdpa_attention import sdpa_attention_forward
+
+    from mmev.model import _chunked_attention
+
+    module = SimpleNamespace(num_key_value_groups=1)
+    q, k, v = torch.randn(3, 1, 1, 1033, 8)
+    _, masks, _ = layout(999, [18, 16], 12)
+    for mask in masks.values():
+        reference, _ = sdpa_attention_forward(module, q, k, v, mask)
+        actual, _ = _chunked_attention(module, q, k, v, mask)
+        torch.testing.assert_close(actual, reference)

@@ -73,7 +73,12 @@ def _records(suite, cache):
     if suite == "esc10":
         rows = csv.DictReader(data.decode().splitlines())
         return [r for r in rows if r["fold"] == "1" and r["esc10"] == "True"]
-    return [json.loads(line) for line in data.splitlines() if line.strip()]
+    rows = [json.loads(line) for line in data.splitlines() if line.strip()]
+    if suite == "kev-devtools":
+        # Match Kev's all-source release panel. Two records share this ID and
+        # both are excluded from the 1,071-question test denominator.
+        rows = [r for r in rows if r["_meta"]["id"] != "codereviewer/cls-test/19245"]
+    return rows
 
 
 def _sound(row, criteria, cache):

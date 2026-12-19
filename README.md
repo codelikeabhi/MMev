@@ -81,7 +81,9 @@ Use a string, one block or an ordered list of blocks for `input`. A text block h
 | `audio` | WAV, MP3, FLAC, Ogg, M4A | Mono 16 kHz waveform through the audio encoder |
 | `video` | MP4, MOV, WebM | Up to 8 timestamped frames plus the first audio track if present |
 
-A request supports up to 64 questions, 2–26 alternatives per choice or score, and 6,144 tokens across the input and all question branches. Dense attention masks consume memory quadratically. The media limits are 16 MiB total decoded file bytes, 32 blocks, 12 images including pages and frames, and four audio tracks. Clips can be up to 30 seconds and videos up to 1,800 frames. Frame sampling can miss brief events. Fine print and small objects may be lost during resizing.
+A request supports up to 64 questions, 2–26 alternatives per choice or score, and 6,144 tokens across the input and all question branches. Dense attention masks consume memory quadratically. On Apple Silicon, MMev keeps the per-layer embedding table on the CPU and processes long attention queries in chunks to limit GPU memory use.
+
+The media limits are 16 MiB total decoded file bytes, 32 blocks, 12 images including pages and frames, and four audio tracks. Clips can be up to 30 seconds and videos up to 1,800 frames. Frame sampling can miss brief events. Fine print and small objects may be lost during resizing.
 
 ## How MMev works
 
@@ -113,8 +115,8 @@ Training freezes the backbone, caches final question features in RAM and updates
 
 ```sh
 mmev benchmark jev-easy jev-original jev-hard
-mmev benchmark kev-hard kev-devtools --limit 32
-mmev benchmark visual-image --limit 32
+mmev benchmark kev-hard kev-devtools
+mmev benchmark visual-image
 mmev benchmark visual-video --limit 8
 mmev benchmark esc10
 ```
@@ -122,11 +124,41 @@ mmev benchmark esc10
 The runner downloads selected public data into `.cache/mmev`. The visual tracks share a 624 MB archive. Each suite produces one JSON line with counts, accuracy, multiclass Brier score, negative log likelihood, ten-bin expected calibration error, per-type metrics and request latency. The timer includes media preprocessing and inference and excludes the model and dataset downloads.
 
 - [JevBench by Benchmark Heaven](https://github.com/fstandhartinger/jevbench/tree/609a664e81f46e03731600bd7bd9f1b7a61257c5/datasets/public) provides 48 easy, 72 original and 111 hard public questions. Its private items and composite leaderboard score are excluded.
-- [Kev](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/evals) provides the `hard-v1` and `devtools-v1` test sets. These are separate from the 14-dataset `breadth-v1` index.
+- [Kev](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/evals) provides the `hard-v1` and `devtools-v1` test sets. MMev follows Kev's all-source test protocol and excludes both records with the reused CodeReviewer ID. These suites are separate from the 14-dataset `breadth-v1` index.
 - [VisualDecisionBench](https://huggingface.co/datasets/Valen-Team/VisualDecisionBench/tree/5937b606df041484205b4c8dc8373e283fc2b645) tests images and videos, preserving question groups and target distributions.
 - [ESC-10](https://github.com/karolpiczak/ESC-50) uses all 80 recordings from fold 1 in a zero-shot, ten-class sound identification task.
 
 With `--limit N`, the runner selects N evenly spaced records in file order, starting at index zero. It keeps every question in each selected record. Accuracy compares the most probable option with the most probable target, including ordinal questions. Brier score sums squared probability errors across options. Lower Brier, log loss and calibration error are better. Sample results describe only those records. They do not measure TypeSafe's [workflow evaluation](https://evals.typesafe.ai/) or the private Decision Index.
+
+### Measured results
+
+This run used the default zero-shot head at temperature 1.0, the pinned Gemma 4 E2B IT weights in bfloat16, PyTorch 2.16.0 and Transformers 5.27.1 on Apple Silicon (MPS). No benchmark labels were used for fitting. The commands above reproduce the selection. Only the video row is a sample, covering 8 of 294 videos. Questions about the same video share evidence.
+
+| Suite | Inputs | Correct | Accuracy | Brier | Calibration error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `jev-easy` | 48 | 48/48 | 100.0% | <0.001 | <0.001 |
+| `jev-original` | 72 | 63/72 | 87.5% | 0.215 | 0.111 |
+| `jev-hard` | 111 | 41/111 | 36.9% | 1.123 | 0.548 |
+| `kev-devtools` | 898 | 560/1,071 | 52.3% | 0.918 | 0.458 |
+| `kev-hard` | 700 | 399/1,088 | 36.7% | 1.043 | 0.477 |
+| `visual-image` | 1,402 | 1,019/2,000 | 50.95% | 0.710 | 0.391 |
+| `visual-video` | 8 | 122/210 | 58.1% | 0.750 | 0.354 |
+| `esc10` | 80 | 11/80 | 13.75% | 1.034 | 0.240 |
+
+**The default head is overconfident on hard questions.** On JevBench Hard it got 41 answers right. Kev-0.8B got 40 right with a much lower Brier score of 0.716. The one-question accuracy difference gives little reason to favor MMev. On ESC-10, uniform guessing would average 10% accuracy. Treat environmental sound classification as experimental.
+
+### Published reference results
+
+| Public selection | Kev-0.8B | Kev-4B | Jev 1.13.0 |
+| --- | ---: | ---: | ---: |
+| JevBench Original | 81.9% | 93.1% | 98.6% |
+| JevBench Hard | 36.0% | 54.1% | — |
+| Kev developer tooling | 63.7% | 75.6% | — |
+| Kev Hard | 66.5% | 80.3% | — |
+
+The JevBench public files match the dataset hashes in Kev's [0.8B](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/runs/jevbench-public/kev-08b-r15) and [4B](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/runs/jevbench-public/kev-4b-r10) reports. The [JevBench v1 results](https://github.com/fstandhartinger/jevbench/blob/609a664e81f46e03731600bd7bd9f1b7a61257c5/results/jevbench-v1-results.json) report Jev's accuracy on the 72 original public items. Jev's published hard tier includes private items.
+
+The [Kev-0.8B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/docs/model-cards/kev-0.8b.md) and [Kev-4B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/docs/model-cards/kev-4b.md) cards report test results for the two Kev suites. Their Jev figures use development splits. Dashes mark cases without a matching published Jev score. The reference systems had different training and inference conditions. These numbers describe the systems as evaluated and cannot isolate the effect of architecture.
 
 ## License
 

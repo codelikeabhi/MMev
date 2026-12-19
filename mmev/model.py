@@ -22,6 +22,34 @@ CHECKPOINT = "google/gemma-4-E2B-it"
 REVISION = "4adf15748de9e1a0097b6274cee9c15836c41c37"
 
 
+class _HostEmbedding(nn.Module):
+    """Gather only the requested rows from the memory-mapped per-layer table."""
+
+    def __init__(self, embedding):
+        super().__init__()
+        self.embedding = embedding
+
+    def forward(self, ids):
+        return self.embedding(ids.cpu()).to(ids.device)
+
+
+def _chunked_attention(module, query, key, value, attention_mask, **kwargs):
+    """Bound temporary attention storage on Metal without truncating the context."""
+    from transformers.integrations.sdpa_attention import sdpa_attention_forward
+
+    if query.shape[2] <= 1024:
+        return sdpa_attention_forward(module, query, key, value, attention_mask, **kwargs)
+    # Every query retains the full set of keys and its row of the packed mask.
+    pieces = []
+    for start in range(0, query.shape[2], 256):
+        rows = slice(start, start + 256)
+        output, _ = sdpa_attention_forward(
+            module, query[:, :, rows], key, value, attention_mask[:, :, rows], **kwargs
+        )
+        pieces.append(output)
+    return torch.cat(pieces, dim=1), None
+
+
 def answer(q: Query, probabilities: list[float]):
     confidence = max(probabilities)
     if isinstance(q, Noul):
@@ -78,7 +106,7 @@ class DecisionHead(nn.Module):
 
 class MMev:
     def __init__(self, *, device="auto", model_path=None, head=None):
-        from transformers import AutoProcessor, Gemma4Model
+        from transformers import AttentionInterface, AutoProcessor, Gemma4Model
 
         if device == "auto":
             device = (
@@ -89,16 +117,28 @@ class MMev:
         source = str(model_path or CHECKPOINT)
         kwargs = {"local_files_only": True} if model_path else {"revision": REVISION}
         processor = AutoProcessor.from_pretrained(source, **kwargs)
+        metal = torch.device(device).type == "mps"
+        if metal:
+            AttentionInterface.register("mmev_chunked", _chunked_attention)
         model = Gemma4Model.from_pretrained(
             source,
             dtype=torch.bfloat16,
             attn_implementation={
-                "text_config": "sdpa",
+                "text_config": "mmev_chunked" if metal else "sdpa",
                 "vision_config": "sdpa",
                 "audio_config": "eager",
             },
             **kwargs,
-        ).to(device)
+        )
+        if metal:
+            # The E2B per-layer input table alone is 4.7 GB. Keep it on the host
+            # before moving the other parameters to avoid a full-size GPU copy.
+            table = model.get_per_layer_input_embeddings()
+            model.set_per_layer_input_embeddings(None)
+            model.to(device)
+            model.set_per_layer_input_embeddings(_HostEmbedding(table))
+        else:
+            model.to(device)
         self._setup(model, processor)
         if head:
             self.head.load(head)
