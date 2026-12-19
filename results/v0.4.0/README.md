@@ -1,6 +1,6 @@
 # Which encoder blocks does a decision need?
 
-[Open the playground](https://codelikeabhi.github.io/MMev/) · [Download the heads](https://github.com/codelikeabhi/MMev/releases/tag/v0.4.0) · [Reproduce the experiment](../../benchmarks/text_depth.py)
+[Run the local playground](../../README.md#compact-playground) · [Download the heads](https://github.com/codelikeabhi/MMev/releases/tag/v0.4.0) · [Reproduce the experiment](../../benchmarks/text_depth.py)
 
 We fit one classifier per layer of the same frozen [BGE Small English v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a). The validation split chooses a single stopping point per task. It stays fixed for every future input. The selected model loads only those transformer blocks. No generative model or next-token prediction is involved.
 
@@ -24,7 +24,7 @@ A single timed pass on Apple M5 Pro, MPS, float32, four CPU threads, sorted by i
 
 ## Test accuracy by layer
 
-The [interactive chart](https://codelikeabhi.github.io/MMev/) under **Text & JSON** uses the official test splits at every depth. Bold entries mark the exits chosen on validation before looking at these curves. The published exits stay fixed even where another layer scores higher. The other layers are exploratory comparisons.
+The [local interactive chart](../../README.md#compact-playground) under **Text & JSON** uses the official test splits at every depth. Bold entries mark the exits chosen on validation before looking at these curves. The published exits stay fixed even where another layer scores higher. The other layers are exploratory comparisons.
 
 | Layer | TREC · 500 | AG News · 7,600 | DBpedia · 70,000 |
 | ---: | ---: | ---: | ---: |
@@ -70,14 +70,16 @@ For a custom fixed choice, pass three disjoint lists of `(text, option_key)` pai
 ## Reproduce
 
 ```sh
-python -m pip install -e . pyarrow
+python -m pip install -e '.[serve]' pyarrow
 python benchmarks/text_depth.py --out runs/text
 python benchmarks/text_profile.py --out runs/test-profiles.json
 python -m pip install onnx onnxruntime playwright
 python benchmarks/export_browser.py runs/text runs/web/assets
+mmev playground
+# In another terminal with this environment activated
 python benchmarks/browser_parity.py runs/text
 ```
 
 The browser check requires Chrome. It uses 100 random public test inputs per task, sampled without replacement with seed 2026. The [browser check](browser-check.json) matched all 300 token sequences and all 600 top choices, including full-depth comparisons. The largest absolute probability difference was below 0.000004. It used the local static build and CPU Python inference. The full test results above are from Python. The browser's small English WordPiece implementation may differ on special tokens and Unicode.
 
-The [deployment workflow](../../.github/workflows/playground.yml) checks the downloadable bundle before serving the HTML and modules in [mmev/playground](../../mmev/playground). It contains separate ONNX stages ending at blocks 7, 9, 10 and 12. Each uses the output from the previous stage. With comparison disabled the runtime stops at the chosen layer. The bundle transports large constants as float16 and computes in float32. It includes the BGE license, ONNX Runtime Web 1.24.3 WASM files, license and third-party notices. Neither an API key nor a hosted inference service is required.
+The [local launcher](../../mmev/local_playground.py) verifies the downloadable bundles and serves them alongside the [interface](../../mmev/playground) on loopback. The text bundle contains separate ONNX stages ending at blocks 7, 9, 10 and 12. Each uses the output from the previous stage. With comparison disabled the runtime stops at the chosen layer. The bundle transports large constants as float16 and computes in float32. It includes the BGE license, ONNX Runtime Web 1.24.3 WASM files, license and third-party notices. Neither an API key nor a hosted inference service is required.

@@ -1,4 +1,4 @@
-"""Exercise the public file picker, decoders and model outputs in Chrome."""
+"""Exercise the local playground's file picker, decoders and model outputs in Chrome."""
 
 import argparse
 import hashlib
@@ -133,7 +133,7 @@ def check_controls(page):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", default="https://codelikeabhi.github.io/MMev/")
+    parser.add_argument("--url", default="http://127.0.0.1:8010/")
     parser.add_argument("--esc-cache", type=Path, help="Also evaluate 80 ESC-10 fold 5 files")
     args = parser.parse_args()
     with sync_playwright() as pw, TemporaryDirectory() as tmp:

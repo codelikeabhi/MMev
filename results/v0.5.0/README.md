@@ -1,8 +1,8 @@
 # Multimodal browser evaluation
 
-[Open the live playground](https://codelikeabhi.github.io/MMev/) · [Measured outputs](media.json) · [Text transfer results](../transfer-v4/README.md)
+[Run the local playground](../../README.md#compact-playground) · [Measured outputs](media.json) · [Text transfer results](../transfer-v4/README.md)
 
-The public app uses three small on-device models. It fetches static code, weights and optional examples. User files stay in the browser. The local Gemma server is separate and accepts custom typed questions across multiple input blocks.
+The compact localhost playground uses three small on-device models. It fetches static code, weights and optional examples. User files stay in the browser. The local Gemma server is separate and accepts custom typed questions across multiple input blocks.
 
 | Browser path | What runs | Scope |
 | --- | --- | --- |
@@ -34,7 +34,9 @@ The browser accepts up to four media files totalling 32 MiB. It reads the primar
 The [browser test](../../benchmarks/browser_media.py) uses an installed copy of Chrome. It checks the mobile controls, downloads two public samples from the playground, generates the fixtures in a temporary folder, decodes them in Python and exercises the file picker and Run button. Pass `--esc-cache` to include the 80 held-out recordings. Omit it to run the format checks alone.
 
 ```sh
-python -m pip install -e . playwright imageio-ffmpeg
+python -m pip install -e '.[serve]' playwright imageio-ffmpeg
+mmev playground
+# In another terminal with this environment activated
 python benchmarks/browser_media.py --esc-cache .cache/bench
 ```
 
@@ -45,4 +47,4 @@ python -m pip install -e . onnx onnxruntime
 python benchmarks/export_media.py --source models --cache .cache/bench --out runs/media
 ```
 
-The [release](https://github.com/codelikeabhi/MMev/releases/tag/v0.5.0) includes the inference bundle. The [Pages workflow](../../.github/workflows/playground.yml) verifies its SHA-256 and serves the app and model files together. See the [asset credits and software licenses](https://codelikeabhi.github.io/MMev/media/credits.txt) for model provenance, samples, FFmpeg, HEIC, PDF.js and the WebAssembly runtime.
+The [release](https://github.com/codelikeabhi/MMev/releases/tag/v0.5.0) includes the inference bundle. The [local launcher](../../mmev/local_playground.py) verifies its SHA-256 and serves the app and model files together. Open **Credits** on localhost or see `media/credits.txt` inside the bundle for model provenance, samples, FFmpeg, HEIC, PDF.js and the WebAssembly runtime.

@@ -171,7 +171,7 @@ function display(items, example = false) {
       : visual
         ? "TinyCLIP · 61 MB"
         : "YAMNet + MMev · 29 MB") +
-    " on first run. Some formats load an extra decoder.";
+    " from localhost. Some formats load an extra decoder.";
 }
 async function load(list, append = false) {
   if (loading) return;

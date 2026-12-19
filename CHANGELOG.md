@@ -2,19 +2,20 @@
 
 ## Unreleased
 
+- Run both playgrounds on localhost. Use `mmev serve` for custom questions and the API or `mmev playground` for the compact models. GitHub Pages deployment has been retired.
 - Add opt-in policy translation for the local Qwen MLX scorer. Compare rule decisions and fallbacks on [transfer-v4 and decision-v2](results/transfer-v4/README.md), including calibration, distinct inputs and paired uncertainty.
 - Test how explicit tool requirements affect the next action on Kev’s When2Call sample.
 
 ## [0.5.0](https://github.com/codelikeabhi/MMev/releases/tag/v0.5.0) · 2026-12-19
 
-- Run image, video, audio, PDF and text decisions [in the browser](https://codelikeabhi.github.io/MMev/). Try sample files, edit visual descriptions, inspect results as JSON or upload several media files together.
+- Run image, video, audio, PDF and text decisions in the browser. Try sample files, edit visual descriptions, inspect results as JSON or upload several media files together.
 - Use consistent SVG icons and labeled controls in both playgrounds. Extend Python media support to HEIF, raw audio, WebM audio and additional video containers.
 - Check [31 file fixtures and 80 held-out recordings](results/v0.5.0/README.md) and [compare MMev with Kev and Jev](results/transfer-v4/README.md) on the transfer-v4 development suite. The separate test report includes a Qwen MLX scorer and a calendar calculation experiment.
 
 ## [0.4.0](https://github.com/codelikeabhi/MMev/releases/tag/v0.4.0) · 2026-12-19
 
 - Learn a stopping layer for a repeated text decision, fit a calibrated readout and load the shortened encoder.
-- Try the [on-device playground](https://codelikeabhi.github.io/MMev/) or open the local multimodal UI with `mmev serve`.
+- Try the [on-device playground](README.md#compact-playground) or open the local multimodal UI with `mmev serve`.
 - Reproduce [three external test runs](results/v0.4.0/README.md) with 78,100 test examples, paired uncertainty and a 600-prediction browser check.
 
 ## [0.3.0](https://github.com/codelikeabhi/MMev/releases/tag/v0.3.0) · 2026-12-19

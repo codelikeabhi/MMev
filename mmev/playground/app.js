@@ -286,7 +286,7 @@ function addFiles(list) {
 function updateSize() {
   const mb = $("compare").checked ? 81 : [73, 70, 63][current];
   $("privacy").textContent =
-    "First run ≤ " + mb + " MB. Text stays on this device.";
+    "Loads up to " + mb + " MB from localhost. Text stays on this device.";
 }
 $("compare").onchange = updateSize;
 function select(index, run) {
@@ -701,8 +701,9 @@ async function init() {
 
     $("model").textContent = "BGE Small / On device";
     $("engine").textContent =
-      "English text · WebAssembly · Timing includes downloads and startup.";
-    $("more").replaceChildren(icon("external"), "Run your own model locally");
+      "English text · WebAssembly · Timing includes local model loading.";
+    $("more").replaceChildren(icon("external"), "Use your own model");
+    $("more").href = "https://github.com/codelikeabhi/MMev#bring-your-own-model";
     $("limit").textContent = "Up to 254 wordpieces";
     engine = await import("./browser.js");
     $("depth").hidden = false;

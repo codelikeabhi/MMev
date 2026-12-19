@@ -1,4 +1,4 @@
-"""Compare the deployed browser package with local readouts on public test inputs."""
+"""Compare the local browser playground with Python readouts on public test inputs."""
 
 import argparse
 import json
@@ -64,7 +64,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--cache", type=Path, default=Path(".cache/text"))
-    parser.add_argument("--url", default="https://codelikeabhi.github.io/MMev/")
+    parser.add_argument("--url", default="http://127.0.0.1:8010/")
     parser.add_argument("--model-path", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(4)

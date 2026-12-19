@@ -54,8 +54,14 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     decide = commands.add_parser("decide", help="Score one JSON request")
     decide.add_argument("file", type=Path, help="Request file or - for stdin")
-    serve = commands.add_parser("serve", help="Start a local HTTP server")
+    serve = commands.add_parser("serve", help="Run the local model API and playground")
     serve.add_argument("--port", type=int, default=8009)
+    playground = commands.add_parser(
+        "playground", help="Run the compact browser models on localhost"
+    )
+    playground.add_argument("--port", type=int, default=8010)
+    playground.add_argument("--cache", type=Path, default=Path.home() / ".cache/mmev/playground")
+    playground.add_argument("--offline", action="store_true", help="Use cached bundles only")
     listen = commands.add_parser(
         "classify-audio", help="Apply a fixed choice classifier to a sound file"
     )
@@ -163,13 +169,19 @@ def main():
                 ):
                     parser.error("--server-port uses the server's model settings")
                 return run_audit(args, LocalServer(args.server_port))
-        if args.command == "serve":
+        if args.command in ("serve", "playground"):
             try:
                 import uvicorn
 
                 from .server import create_app
             except ImportError:
                 parser.error("Install the serve extra to start the server")
+            if args.command == "playground":
+                from .local_playground import browser_app
+
+                with browser_app(args.cache, offline=args.offline) as app:
+                    uvicorn.run(app, host="127.0.0.1", port=args.port)
+                return
         settings = dict(
             device=args.device,
             model_path=args.model_path,

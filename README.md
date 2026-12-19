@@ -8,15 +8,42 @@
 
 Ask yes/no, multiple-choice and scoring questions about text, images, PDFs, audio or video. Use Python, a CLI or a loopback HTTP server. Bring a compatible Transformers checkpoint or a custom scorer.
 
-**[Open the multimodal playground](https://codelikeabhi.github.io/MMev/)** · [Run locally](#run-locally) · [Bring your own model](#bring-your-own-model) · [Research credits](#research-credits) · [Release history](CHANGELOG.md)
+**[Run locally](#run-locally)** · [Compact playground](#compact-playground) · [Bring your own model](#bring-your-own-model) · [Research credits](#research-credits) · [Release history](CHANGELOG.md)
 
-Choose **Image**, **Video**, **Audio**, **PDF** or **Text & JSON**. Run an example or drop in your files. Model weights download on demand and inference runs in your browser. No account or API key is needed.
+## Run locally
 
-- Compare your own descriptions against photos, video frames or rendered PDF pages. A mixed upload produces one visual decision and a separate decision for each sound clip.
-- Identify ten environmental sounds. The browser classifier got **79/80** held-out ESC-10 recordings right. It always picks one of the ten, even for unfamiliar sounds.
+Install with Python 3.11–3.13 and start the local API and playground.
+
+```sh
+git clone https://github.com/codelikeabhi/MMev.git
+cd MMev
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[serve]'
+mmev serve
+```
+
+Open [http://127.0.0.1:8009](http://127.0.0.1:8009/) once the model loads. Drop in files, edit the questions and run a decision. The browser sends inputs to your own Python process. The [API](#http) and playground share a single model bound to loopback. Press **Ctrl+C** in the terminal to stop it.
+
+The default [Gemma 4 E2B IT](https://huggingface.co/google/gemma-4-E2B-it/tree/4adf15748de9e1a0097b6274cee9c15836c41c37) downloads about 10.3 GB on first use. Allow additional memory for vision and attention. MMev selects CUDA, Apple Metal (MPS) or CPU. With an existing checkpoint, use `mmev serve --model-path /path/to/checkpoint --offline`. Change the port with `--port 8011`.
+
+### Compact playground
+
+To try the examples without loading Gemma, run this command after installation in place of `mmev serve`.
+
+```sh
+mmev playground
+```
+
+Open [http://127.0.0.1:8010](http://127.0.0.1:8010/). Choose **Image**, **Video**, **Audio**, **PDF** or **Text & JSON**. The first launch downloads two model bundles (about 130 MiB total) from GitHub Releases and verifies their SHA-256 digests. Later launches reuse `~/.cache/mmev/playground`. Use `--cache PATH` for another folder or `mmev playground --offline` to require the cached files.
+
+The compact models run in the browser. The local process serves the interface, weights and examples only. No API key is needed.
+
+- Compare descriptions against photos, video frames or rendered PDF pages. A mixed upload produces one visual decision and a separate decision for each sound clip.
+- Classify ten environmental sounds. The browser classifier got **79/80** held-out ESC-10 recordings right. It always picks one of the ten, even for unfamiliar sounds.
 - Classify English text or JSON by topic, question type or entity. Compare the selected stopping layer with the full encoder.
 
-We exercised [31 file fixtures](results/v0.5.0/README.md) across the browser and Python decoders. The browser accepts up to four media files totalling 32 MiB. Text opens separately. Use [the local server](#run-locally) for joint questions across text, media, PDF text and video soundtracks.
+We exercised [31 file fixtures](results/v0.5.0/README.md) across the browser and Python decoders. The compact playground accepts up to four media files totalling 32 MiB. Text opens separately. Use `mmev serve` for joint questions across text, media, PDF text and video soundtracks.
 
 ### How does MMev compare on Kev’s transfer benchmark?
 
@@ -30,7 +57,7 @@ Kev reported **550** correct for 4B, **559** for 9B and **583** for 27B. MMev us
 
 ### How much of a model does a decision need?
 
-MMev learns one stopping layer per classification task. Try your own English text in the browser and enable **Also run all 12 layers** to inspect a disagreement. The first decision downloads roughly 63–73 MB of model and runtime files, depending on the task. Inference runs on your device without an account or API key. Press **Ctrl / ⌘ + Enter** to run again.
+MMev learns one stopping layer per classification task. Try your own English text in the browser and enable **Also run all 12 layers** to inspect a disagreement. The first text decision loads roughly 63–73 MB from localhost, depending on the task. Press **Ctrl / ⌘ + Enter** to run again.
 
 | External test | Selected exit | Accuracy | Full depth | Fixed / broken |
 | --- | ---: | ---: | ---: | ---: |
@@ -52,28 +79,7 @@ Both arms use the same frozen BGE Small checkpoint and the same labeled training
 
 Try [the four-image example](examples/swap.py) after installation. Two simple classifiers each score 75%. MMev identifies exactly which image regressed. No model download is needed for this example.
 
-## Run locally
-
-Use Python 3.11–3.13. MMev automatically selects CUDA, Apple Metal (MPS) or CPU, in that order. CPU inference can be slow.
-
-```sh
-git clone https://github.com/codelikeabhi/MMev.git
-cd MMev
-python3.13 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[serve]'
-python examples/swap.py
-```
-
-Launch the **multimodal playground** and open [localhost on port 8009](http://127.0.0.1:8009/). Attach images, PDFs, audio or video, edit questions, and run twice to see which probabilities changed. The review threshold flags low confidence. It does not certify correctness.
-
-```sh
-mmev serve
-```
-
-Use `mmev serve --model-path /path/to/checkpoint --port 8010` for a local checkpoint. Media support depends on the model. The local playground lets you define questions, criteria and ordered scoring rubrics.
-
-Choose a model for inference. The default is [Gemma 4 E2B IT](https://huggingface.co/google/gemma-4-E2B-it/tree/4adf15748de9e1a0097b6274cee9c15836c41c37), about 10.3 GB on first download. Allow additional memory for vision and attention.
+## Command line
 
 ```sh
 mmev decide examples/ticket.json
@@ -321,9 +327,9 @@ The [Kev-0.8B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d
 - [Kev’s evaluation suites](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/evals) supply the transfer-v4, decision-v2 and devtools-v1 examples. We use its adaptation of [NVIDIA When2Call](https://huggingface.co/datasets/nvidia/When2Call) to test when an assistant should use a tool or request more information.
 - [Wu et al., TinyCLIP](https://arxiv.org/abs/2309.12314) supplies the compact vision and text encoders. We [export the two towers](benchmarks/export_media.py) and compare descriptions with pooled visual features from photos, rendered pages and video frames.
 - [Google’s YAMNet](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet) supplies the audio embeddings through [mydubber-org’s ONNX conversion](https://huggingface.co/mydubber-org/yamnet-onnx/tree/fc1697c7001385c7aead5a7411cf0474a4812a5d). We fit the browser readout on ESC-10 folds 1–4.
-- The [Google Decisions media table](https://aistudio.google.com/docs/decisions-api#media) informed the file format tests. [Browser credits](https://codelikeabhi.github.io/MMev/media/credits.txt) cover the weights, sample files, PDF.js, HEIC decoder, FFmpeg and runtime licenses.
+- The [Google Decisions media table](https://aistudio.google.com/docs/decisions-api#media) informed the file format tests. The **Credits** link in the [compact playground](#compact-playground) and the bundled `media/credits.txt` cover the weights, sample files, PDF.js, HEIC decoder, FFmpeg and runtime licenses.
 - [Xin et al., DeeBERT](https://aclanthology.org/2020.acl-main.204/) inspired intermediate exits. [Our implementation](mmev/text.py) selects one exit per task using validation accuracy and loads just that prefix. DeeBERT uses input-dependent exits.
-- [Xiao et al., C-Pack](https://arxiv.org/abs/2309.07597) describes the BGE family. We use [BGE Small English v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a), average the non-padding token states and fit supervised ridge classifiers. [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) runs the exported stages in the public playground.
+- [Xiao et al., C-Pack](https://arxiv.org/abs/2309.07597) describes the BGE family. We use [BGE Small English v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a), average the non-padding token states and fit supervised ridge classifiers. [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) runs the exported stages in the local compact playground.
 - [Li and Roth, Learning Question Classifiers](https://aclanthology.org/C02-1150/) supplies the TREC task. [Zhang, Zhao and LeCun](https://arxiv.org/abs/1509.01626) introduced the AG News and DBpedia benchmark splits used in our [text evaluation](benchmarks/text_depth.py).
 
 
