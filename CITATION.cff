@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use MMev, please cite the software and the original papers and datasets relevant to your work."
+title: MMev
+type: software
+authors:
+  - name: MMev contributors
+repository-code: "https://github.com/codelikeabhi/MMev"
+version: 0.3.0
+date-released: 2026-12-19
+license: Apache-2.0

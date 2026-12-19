@@ -1,6 +1,22 @@
 # MMev
 
-MMev runs structured decisions on your own model and shows which decisions break when you change models. Ask yes/no, multiple-choice and scoring questions about text, images, PDFs, audio or short videos. Get probabilities back through Python, the CLI or a local HTTP server.
+[![Checks](https://github.com/codelikeabhi/MMev/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/codelikeabhi/MMev/actions/workflows/checks.yml)
+[![Release](https://img.shields.io/github/v/release/codelikeabhi/MMev)](https://github.com/codelikeabhi/MMev/releases)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+
+**Run multimodal decisions locally. See which answers break when you switch models.**
+
+Ask yes/no, multiple-choice and scoring questions about text, images, PDFs, audio or video. Use Python, a CLI or a loopback HTTP server. Bring a compatible Transformers checkpoint or a custom scorer.
+
+[Quick start](#run-locally) · [Bring your own model](#bring-your-own-model) · [Results and model card](results/v0.3.0/README.md) · [Research credits](#research-credits) · [Release history](CHANGELOG.md)
+
+### What's new in 0.3.0
+
+| Finding | How to try it |
+| --- | --- |
+| **78/80 held-out sounds** with a supervised ESC-10 classifier. Three frozen Gemma audio blocks and a 99 KB readout handle ten labels without running the language model. | [Classify a sound](#classify-a-sound-without-running-the-language-model) |
+| **40/80 → 72/80 under added white noise** with an experimental second head. Clean accuracy fell from 78/80 to 75/80. | [Noise stress tests](results/v0.3.0/README.md#stress-tests-and-the-experimental-head) |
+| **Better probability estimates on 1,083 image questions.** Balancing option positions reduced Brier score from 0.690 to 0.522. It fixed 76 errors and introduced 69. The accuracy change was inconclusive. | [Balance choice positions](#balance-multiple-choice-positions) |
 
 **Why compare individual decisions?** In a [matched test](#check-a-model-change) on JevBench Hard, Gemma and Qwen each accepted 82 decisions at 90% confidence and got 49 of them wrong. Switching to Qwen introduced **24 newly accepted errors**. The overall error rate stayed identical.
 
@@ -28,6 +44,44 @@ mmev decide examples/ticket.json --model-path /path/to/local/checkpoint
 ```
 
 Use `--device cpu`, `--device mps` or `--device cuda` to choose a device. Pin a Hub commit with `--revision`. Use `--offline` to require cached model files. A local directory must contain the checkpoint, tokenizer and any required processor. Public benchmark data downloads are separate.
+
+## Classify a sound without running the language model
+
+The [ESC-10 specialist](results/v0.3.0/README.md) answers one question about one audio clip. It recognizes chainsaws, ticking clocks, crackling fire, crying babies, dogs, helicopters, rain, roosters, sea waves and sneezing. It always chooses among these labels, even for speech, silence or unknown sounds.
+
+Download the 99,072-byte readout from [the release](https://github.com/codelikeabhi/MMev/releases/tag/v0.3.0). Gemma's original weights are a separate requirement. The first Hub download can still be about 10.3 GB. Inference uses only three audio blocks plus the input projection.
+
+```sh
+curl -fL -o esc10.safetensors https://github.com/codelikeabhi/MMev/releases/download/v0.3.0/esc10-gemma4-e2b-v1.safetensors
+mmev classify-audio recording.wav --audio-head esc10.safetensors
+mmev audit --suite esc10 --esc-fold 5 --audio-head esc10.safetensors
+```
+
+For this head, folds 1–4 are training data. **Use fold 5 for evaluation.** The original zero-shot ESC-10 benchmark defaults to fold 1.
+
+The [experimental noise-trained head](https://github.com/codelikeabhi/MMev/releases/download/v0.3.0/esc10-gemma4-e2b-noise-v1.safetensors) uses the same commands with a different filename. Both heads misclassified silence as a dog. Test the input conditions and unsupported sounds you expect in practice.
+
+For your own task, prepare two disjoint [labeled JSONL](#tune-the-readout) files. Each example needs one audio block, the same single choice question and a label. Provide training examples for every class. Keep recordings from the same source in one split. Reserve a third split for evaluation.
+
+```sh
+mmev fit-audio --train data/train.jsonl --calibration data/calibration.jsonl --output runs/audio.safetensors
+mmev classify-audio recording.wav --audio-head runs/audio.safetensors
+mmev evaluate data/test.jsonl --audio-head runs/audio.safetensors
+mmev serve --audio-head runs/audio.safetensors
+```
+
+Add `--noise-augment` to `fit-audio` to include one noisy copy per training clip. Calibration inputs stay unchanged. The saved artifact contains a question, option descriptions, feature statistics, fitted weights and temperature. Review it before sharing. Serving enforces the trained question and options. The Python [Specialist](mmev/specialist.py) also accepts your own frozen encoder with a `kind` of `text`, `image` or `audio`, a stable `signature` identifying its preprocessing and weights, and a callable that maps one decoded input to a finite feature vector.
+
+## Balance multiple-choice positions
+
+```sh
+mmev decide examples/ticket.json --balance-choices
+mmev audit data/test.jsonl --balance-choices --against runs/baseline.json
+```
+
+In Python use `MMev(balance_choices=True)`. A four-option choice creates four rotated question branches. MMev averages the probabilities for each original option key. Binary questions and ordered rubrics keep their original presentation. Packed Gemma shares the input across branches when they fit. Large batches split and pay the repeated input cost. Portable Transformers run one pass per branch. A single oversized question still fails.
+
+This is optional. The method helped the image pilot and hurt sound recognition. Measure the [trade-offs](results/v0.3.0/README.md) on a representative split before enabling it. For the second command, create a baseline on the same JSONL file and cutoff using `mmev audit data/test.jsonl --save runs/baseline.json`.
 
 ## Check a model change
 
@@ -184,7 +238,7 @@ mmev benchmark visual-video --limit 8
 mmev benchmark esc10
 ```
 
-The runner downloads selected public data into `.cache/mmev`. The visual tracks share a 624 MB archive. Each suite produces one JSON line with counts, accuracy, multiclass Brier score, negative log likelihood, ten-bin expected calibration error, per-type metrics and request latency. The timer includes media preprocessing and inference and excludes the model and dataset downloads.
+To change the ESC-10 fold, pass `--esc-fold 5` or another fold number from 1 to 5. The runner downloads selected public data into `.cache/mmev`. The visual tracks share a 624 MB archive. Each suite produces one JSON line with counts, accuracy, multiclass Brier score, negative log likelihood, ten-bin expected calibration error, per-type metrics and request latency. The timer includes media preprocessing and inference and excludes the model and dataset downloads.
 
 - [JevBench by Benchmark Heaven](https://github.com/fstandhartinger/jevbench/tree/609a664e81f46e03731600bd7bd9f1b7a61257c5/datasets/public) provides 48 easy, 72 original and 111 hard public questions. Its private items and composite leaderboard score are excluded.
 - [Kev](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/evals) provides the `hard-v1` and `devtools-v1` test sets. MMev follows Kev's all-source test protocol and excludes both records with the reused CodeReviewer ID. These suites are separate from the 14-dataset `breadth-v1` index.
@@ -208,7 +262,7 @@ This run used the default zero-shot head at temperature 1.0, the pinned Gemma 4 
 | `visual-video` | 8 | 122/210 | 58.1% | 0.750 | 0.354 |
 | `esc10` | 80 | 11/80 | 13.75% | 1.034 | 0.240 |
 
-**The default head is overconfident on hard questions.** On JevBench Hard it got 41 answers right. Kev-0.8B got 40 right with a much lower Brier score of 0.716. The one-question accuracy difference gives little reason to favor MMev. On ESC-10, uniform guessing would average 10% accuracy. Treat environmental sound classification as experimental.
+**The default head is overconfident on hard questions.** On JevBench Hard it got 41 answers right. Kev-0.8B got 40 right with a much lower Brier score of 0.716. The one-question accuracy difference gives little reason to favor MMev. On ESC-10, uniform guessing would average 10% accuracy. The supervised ESC-10 specialist above uses different data and a separate fold.
 
 ### Published reference results
 
@@ -222,6 +276,24 @@ This run used the default zero-shot head at temperature 1.0, the pinned Gemma 4 
 The JevBench public files match the dataset hashes in Kev's [0.8B](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/runs/jevbench-public/kev-08b-r15) and [4B](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/runs/jevbench-public/kev-4b-r10) reports. The [JevBench v1 results](https://github.com/fstandhartinger/jevbench/blob/609a664e81f46e03731600bd7bd9f1b7a61257c5/results/jevbench-v1-results.json) report Jev's accuracy on the 72 original public items. Jev's published hard tier includes private items.
 
 The [Kev-0.8B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/docs/model-cards/kev-0.8b.md) and [Kev-4B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/docs/model-cards/kev-4b.md) cards report test results for the two Kev suites. Their Jev figures use development splits. Dashes mark cases without a matching published Jev score. The reference systems had different training and inference conditions. These numbers describe the systems as evaluated and cannot isolate the effect of architecture.
+
+## Research credits
+
+The measurements in this repository come from MMev runs. The following work informed the methods and comparisons.
+
+| Research | What MMev uses | Where to look |
+| --- | --- | --- |
+| [Turian et al., HEAR](https://proceedings.mlr.press/v176/turian22a.html) | Evaluate a frozen audio representation with a separately trained classifier. Our experiment uses ESC-10 and a Gemma encoder, with a different evaluation protocol from the HEAR challenge. | [Sound experiment](benchmarks/esc10.py) |
+| [Okabe, Koshinaka & Shinoda, Attentive Statistics Pooling](https://arxiv.org/abs/1803.10963) | We concatenate the temporal mean and standard deviation of valid frames. This is the uniform statistics-pooling baseline discussed in the paper. We omit its learned attention weights. | [Audio pooling](mmev/audio.py) |
+| [Wang et al., SimpleShot](https://arxiv.org/abs/1911.04623) and [Snell et al., Prototypical Networks](https://arxiv.org/abs/1703.05175) | Centering, L2 normalization and class prototypes informed the development comparisons. The released head adds training-set standardization and uses ridge regression for classification. | [Development comparisons](results/v0.3.0/README.md) |
+| [Bertinetto et al., Meta-learning with differentiable closed-form solvers](https://arxiv.org/abs/1805.08136) | The small-sample solver uses the dual form of ridge regression. MMev chooses the smaller linear system, freezes the encoder and fits a single task without meta-training. | [Ridge solver](mmev/specialist.py) |
+| [Majumdar & Ginsburg, MatchboxNet, §5.1](https://www.isca-archive.org/interspeech_2020/majumdar20_interspeech.pdf#page=3) | Randomizing the signal-to-noise ratio during augmentation inspired the second classifier. We use synthetic Gaussian noise at 5–25 dB, keep the original examples and refit only the readout. The pink-noise test is our own control. | [Augmentation](mmev/audio.py) and [stress tests](benchmarks/audio_stress.py) |
+| [Guo et al., On Calibration of Modern Neural Networks](https://arxiv.org/abs/1706.04599) | One scalar temperature fitted by minimizing negative log likelihood. The released audio head uses out-of-fold training scores. The general decision head uses a separate calibration set. | [Calibration](mmev/training.py) |
+| [Zheng et al., Large Language Models Are Not Robust Multiple Choice Selectors](https://arxiv.org/abs/2309.03882), [Pezeshkpour & Hruschka, option order sensitivity](https://aclanthology.org/2024.findings-naacl.130/) and [Atabuzzaman et al., selection bias in vision-language models](https://arxiv.org/abs/2509.16805) | These studies motivated changing option positions while holding evidence and answer meanings fixed. MMev reports how often the winner changes. We do not implement PriDe. | [Choice-order experiment](benchmarks/choice_order.py) |
+| [Yuan & Yuan, Rotation Is Not Enough](https://arxiv.org/abs/2611.40896) | We implement the cyclic baseline discussed in the paper. Every option visits every letter position, then we realign probabilities by key and average them. Circular precedence remains fixed, so the test cannot detect every order effect. | [Order averaging](mmev/ordering.py) |
+| [Koehn, Statistical Significance Tests for Machine Translation Evaluation](https://aclanthology.org/W04-3250/) and [Loy & Korobova, Bootstrapping Clustered Data in R](https://journal.r-project.org/articles/RJ-2023-015/) | We estimate paired accuracy differences by resampling whole source recordings or images, retaining all questions within a group. MMev uses a NumPy percentile bootstrap. | [Audio comparison](benchmarks/esc10.py) and [image comparison](benchmarks/choice_order.py) |
+
+[Karol J. Piczak's ESC dataset](https://github.com/karolpiczak/ESC-50) supplies the recordings and source-grouped folds. The [ESC-10 subset](https://github.com/karolpiczak/ESC-50/blob/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/LICENSE) carries CC BY 3.0 terms. The [VisualDecisionBench authors](https://huggingface.co/datasets/Valen-Team/VisualDecisionBench) supply images, questions and target distributions. [Gemma 4 E2B IT](https://huggingface.co/google/gemma-4-E2B-it) supplies the frozen backbone. The compact readout, packed scoring implementation and release measurements are specific to this project.
 
 ## License
 

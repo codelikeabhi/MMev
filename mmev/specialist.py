@@ -62,8 +62,8 @@ def _check(request, kind, question):
         raise ValueError("Use exactly the specialist's trained question and options")
 
 
-def _feature(encoder, request):
-    embedding = torch.as_tensor(encoder(decode(request.blocks)[0])).detach().float().cpu()
+def _feature(encoder, part):
+    embedding = torch.as_tensor(encoder(part)).detach().float().cpu()
     if embedding.ndim != 1 or not embedding.numel() or not embedding.isfinite().all():
         raise ValueError("Encoder must return a finite vector")
     return embedding
@@ -100,12 +100,12 @@ class Specialist:
         self.device = getattr(encoder, "device", None)
 
     @classmethod
-    def fit(cls, encoder, train, calibration):
+    def fit(cls, encoder, train, calibration, *, augment=None):
         """Use distinct training and calibration examples for a fixed choice schema."""
         question = None
         seen = set()
         data = []
-        for examples in (train, calibration):
+        for examples, transform in ((train, augment), (calibration, None)):
             vectors, labels = [], []
             for ex in examples:
                 if question is None:
@@ -116,11 +116,13 @@ class Specialist:
                 target = next(iter(ex.targets.values()))
                 if 1.0 not in target:
                     raise ValueError("Expected one true label")
-                vector = _feature(encoder, ex.request)
-                if vectors and vector.shape != vectors[0].shape:
-                    raise ValueError("Inconsistent feature dimensions")
-                vectors.append(vector)
-                labels.append(target.index(1.0))
+                part = decode(ex.request.blocks)[0]
+                for sample in [part, transform(part)] if transform is not None else [part]:
+                    vector = _feature(encoder, sample)
+                    if vectors and vector.shape != vectors[0].shape:
+                        raise ValueError("Inconsistent feature dimensions")
+                    vectors.append(vector)
+                    labels.append(target.index(1.0))
             if not vectors:
                 raise ValueError("Need both training and calibration examples")
             hashes = {hashlib.sha256(v.numpy().tobytes()).digest() for v in vectors}
@@ -189,7 +191,7 @@ class Specialist:
         if request.model not in ("mmev", self.model_id):
             raise ValueError("Requested model is not loaded")
         _check(request, self.encoder.kind, self.question)
-        logits = self.head.logits(_feature(self.encoder, request))
+        logits = self.head.logits(_feature(self.encoder, decode(request.blocks)[0]))
         probs = (logits.double() / self.temperature).softmax(0)
         if not probs.isfinite().all():
             raise ValueError("Invalid specialist probabilities")

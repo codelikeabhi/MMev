@@ -3,11 +3,24 @@
 import hashlib
 import json
 
+import numpy as np
 import torch
 from torch import nn
 
 from .media import SAMPLE_RATE
 from .model import resolve_model
+
+
+def add_white_noise(waveform, rng, snr_db):
+    """Mix Gaussian noise at a target pre-clipping SNR. Silence stays silent."""
+    noise = rng.standard_normal(waveform.shape, dtype=np.float32)
+    scale = np.linalg.norm(waveform) / max(np.linalg.norm(noise), 1e-12)
+    return np.clip(waveform + noise * (scale / 10 ** (snr_db / 20)), -1, 1).astype(np.float32)
+
+
+def noise_augmentation(seed=2026):
+    rng = np.random.default_rng(seed)
+    return lambda waveform: add_white_noise(waveform, rng, rng.uniform(5, 25))
 
 
 def statistics(frames, mask):

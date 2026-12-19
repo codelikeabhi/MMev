@@ -1,0 +1,71 @@
+{
+  "dataset_revision": "33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6",
+  "audio_digest": "106e04ba55a408e253abfdf430d6412b238555e680db84df1538bf099bcf9d38",
+  "source_recordings": 304,
+  "development": 320,
+  "test": 80,
+  "test_sources": 57,
+  "layers": 3,
+  "encoder_parameters": 76627616,
+  "encoder_sha256": "1a1cd14a57406b2bd8fe1708e908b4cc991c34576963902fd1fe1b2bf3e0c47b",
+  "ridge": 0.1,
+  "prefix": {
+    "development_oof_correct": 305,
+    "temperature": 0.09621609127542964,
+    "fold5": {
+      "questions": 80,
+      "correct": 78,
+      "accuracy": 0.975,
+      "brier": 0.05960650011148585,
+      "nll": 0.15138084420721293,
+      "ece": 0.04455025799900447
+    },
+    "accepted_at_90": 68,
+    "accepted_errors": 2,
+    "correct_by_class": {
+      "chainsaw": 7,
+      "clock_tick": 8,
+      "crackling_fire": 7,
+      "crying_baby": 8,
+      "dog": 8,
+      "helicopter": 8,
+      "rain": 8,
+      "rooster": 8,
+      "sea_waves": 8,
+      "sneezing": 8
+    }
+  },
+  "shuffled_train_labels_correct": 6,
+  "mel": {
+    "development_oof_correct": 236,
+    "temperature": 0.08485616587097691,
+    "fold5": {
+      "questions": 80,
+      "correct": 62,
+      "accuracy": 0.775,
+      "brier": 0.36423661554718484,
+      "nll": 0.7788946604563629,
+      "ece": 0.12843703571921966
+    },
+    "prefix_minus_control_ci95": [
+      0.09722222222222222,
+      0.2978774549918166
+    ]
+  },
+  "full": {
+    "development_oof_correct": 301,
+    "temperature": 0.09962338250216701,
+    "fold5": {
+      "questions": 80,
+      "correct": 77,
+      "accuracy": 0.9625,
+      "brier": 0.08165690153519928,
+      "nll": 0.18081824450604156,
+      "ece": 0.05318183161117738
+    },
+    "prefix_minus_control_ci95": [
+      0.0,
+      0.04225352112676056
+    ]
+  }
+}

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from mmev.audio import GemmaAudioEncoder, statistics
+from mmev.audio import GemmaAudioEncoder, noise_augmentation, statistics
 from mmev.benchmarks import ESC_REV, _records, _sound
 from mmev.evaluation import metrics
 from mmev.media import decode
@@ -93,6 +93,8 @@ def run(args):
         tower = tower.eval().to(device)
     digest = hashlib.sha256()
     vectors = {"prefix": []}
+    augmented = []
+    noisy = noise_augmentation()
     if args.ablations:
         vectors.update(mel=[], full=[])
     with torch.inference_mode():
@@ -101,6 +103,8 @@ def run(args):
             digest.update(hashlib.sha256((args.cache / row["filename"]).read_bytes()).digest())
             wav = decode(example.request.blocks)[0]
             vectors["prefix"].append(encoder(wav))
+            if args.augmented_output and row["fold"] != "5":
+                augmented.append(encoder(noisy(wav)))
             if args.ablations:
                 batch = encoder.processor([wav], return_tensors="pt", sampling_rate=16000)
                 frames, mask = batch.input_features, batch.input_features_mask
@@ -156,6 +160,14 @@ def run(args):
             )
     if args.output:
         specialist.save(args.output)
+    if args.augmented_output:
+        # An augmented example inherits its original's fold for calibration.
+        x = torch.stack(vectors["prefix"] + augmented)
+        head, t, _, report["augmented"] = fit_folds(
+            x, torch.cat((labels, labels[~test])), torch.cat((folds, folds[~test]))
+        )
+        report["augmented"]["development"] = len(x) - int(test.sum())
+        Specialist(encoder, specialist.question, head, t).save(args.augmented_output)
     print(json.dumps(report, indent=2))
 
 
@@ -165,6 +177,11 @@ if __name__ == "__main__":
     parser.add_argument("--model-path", type=Path)
     parser.add_argument("--device", default="auto")
     parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--augmented-output",
+        type=Path,
+        help="Also fit a head with one noisy copy per training clip",
+    )
     parser.add_argument(
         "--ablations",
         action="store_true",

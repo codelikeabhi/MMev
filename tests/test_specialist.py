@@ -159,3 +159,26 @@ def test_fold5_cannot_change_fit_or_temperature():
     assert before == after
     for name, weight in vars(original).items():
         assert torch.equal(weight, vars(changed)[name])
+
+
+def test_augmentation_excludes_calibration():
+    calls = []
+
+    def transform(part):
+        calls.append(part)
+        return str(float(part) * 1.1)
+
+    Specialist.fit(Numbers(), examples(-1, 1), examples(-2, 2), augment=transform)
+    assert calls == ["-1", "1"]
+
+
+def test_noise_snr_and_repeatability():
+    from mmev.audio import add_white_noise, noise_augmentation
+
+    x = np.full(16000, 0.05, dtype=np.float32)
+    noisy = add_white_noise(x, np.random.default_rng(22), 10)
+    assert 20 * np.log10(np.linalg.norm(x) / np.linalg.norm(noisy - x)) == pytest.approx(
+        10, abs=0.001
+    )
+    assert np.array_equal(noise_augmentation()(x), noise_augmentation()(x))
+    assert not noise_augmentation()(np.zeros_like(x)).any()

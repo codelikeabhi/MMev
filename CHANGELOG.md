@@ -1,0 +1,18 @@
+# Release history
+
+## [0.3.0](https://github.com/codelikeabhi/MMev/releases/tag/v0.3.0) · 2026-12-19
+
+- Fit a compact specialist on frozen embeddings. The audio path runs three Gemma encoder blocks and skips language decoding.
+- Compare the original classifier with an experimental noise-augmented variant, or fit your own using `--noise-augment`.
+- Evaluate every letter position for choice questions with `--balance-choices`. Packed requests split when needed and count repeated context.
+- Reproduce the [ESC-10 and VisualDecisionBench experiments](results/v0.3.0/README.md), including controls, confidence metrics and regressions.
+- Check the package and examples on Linux with Python 3.11 and 3.13. Existing decision scoring remains the default.
+
+## [0.2.0](https://github.com/codelikeabhi/MMev/commit/d6e5fa644bafac5df251bc2b1f67b8deaabd9adf)
+
+- Added portable Transformers and custom scorer support, local model discovery, and regression checks on matched examples.
+- Compared Gemma and Qwen on 384 public questions. On JevBench Hard the two systems each made 49 accepted errors, with 24 newly accepted errors after the switch.
+
+## [0.1.0](https://github.com/codelikeabhi/MMev/commit/5198273fede3dcc7c515d35ee913c2d1e2813efe)
+
+- Introduced packed Gemma scoring, typed answers, multimodal preprocessing, local serving, readout training and public benchmark adapters.

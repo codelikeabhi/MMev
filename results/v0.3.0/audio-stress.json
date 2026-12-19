@@ -1,0 +1,107 @@
+{
+  "augmented_fit": {
+    "development_oof_correct": 599,
+    "temperature": 0.09315198632768316,
+    "fold5": {
+      "questions": 80,
+      "correct": 75,
+      "accuracy": 0.9375,
+      "brier": 0.08953198604788995,
+      "nll": 0.18575837906460096,
+      "ece": 0.051692722952306216
+    },
+    "development": 640
+  },
+  "original": {
+    "clean": {
+      "questions": 80,
+      "correct": 78,
+      "accuracy": 0.975,
+      "brier": 0.05960650849234674,
+      "nll": 0.15138084728627543,
+      "ece": 0.04455026073684111,
+      "accepted_at_90": 68,
+      "accepted_errors": 2
+    },
+    "gain_minus_12_db": {
+      "questions": 80,
+      "correct": 79,
+      "accuracy": 0.9875,
+      "brier": 0.04058112548099163,
+      "nll": 0.12661183058560807,
+      "ece": 0.03819351820270339,
+      "accepted_at_90": 67,
+      "accepted_errors": 1
+    },
+    "white_noise_10_db_snr": {
+      "questions": 80,
+      "correct": 40,
+      "accuracy": 0.5,
+      "brier": 0.8580819248233581,
+      "nll": 2.0966812120608473,
+      "ece": 0.391884427635651,
+      "accepted_at_90": 51,
+      "accepted_errors": 25
+    },
+    "pink_noise_10_db_snr": {
+      "questions": 80,
+      "correct": 56,
+      "accuracy": 0.7,
+      "brier": 0.46597295569487507,
+      "nll": 1.0296095526822875,
+      "ece": 0.16097316872876782,
+      "accepted_at_90": 42,
+      "accepted_errors": 7
+    },
+    "silence": {
+      "winner": "dog",
+      "confidence": 0.6574329800933099
+    }
+  },
+  "noise": {
+    "clean": {
+      "questions": 80,
+      "correct": 75,
+      "accuracy": 0.9375,
+      "brier": 0.0895319874277832,
+      "nll": 0.18575842744290358,
+      "ece": 0.05169272458236451,
+      "accepted_at_90": 71,
+      "accepted_errors": 3
+    },
+    "gain_minus_12_db": {
+      "questions": 80,
+      "correct": 77,
+      "accuracy": 0.9625,
+      "brier": 0.0630591880745585,
+      "nll": 0.13941243825015495,
+      "ece": 0.01917397710172974,
+      "accepted_at_90": 66,
+      "accepted_errors": 1
+    },
+    "white_noise_10_db_snr": {
+      "questions": 80,
+      "correct": 72,
+      "accuracy": 0.9,
+      "brier": 0.13379948989530047,
+      "nll": 0.25672390724460437,
+      "ece": 0.052485402217852806,
+      "accepted_at_90": 64,
+      "accepted_errors": 0
+    },
+    "pink_noise_10_db_snr": {
+      "questions": 80,
+      "correct": 73,
+      "accuracy": 0.9125,
+      "brier": 0.12474417738334491,
+      "nll": 0.24691033030727363,
+      "ece": 0.04914852370773816,
+      "accepted_at_90": 67,
+      "accepted_errors": 2
+    },
+    "silence": {
+      "winner": "dog",
+      "confidence": 0.5938022803830159
+    }
+  }
+}

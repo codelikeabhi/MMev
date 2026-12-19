@@ -1,0 +1,32 @@
+{
+  "suite": "visual-image",
+  "dataset_sha256": "6c6f3f58234343824734482778236b83920c5e8b7ebaed26276f0040fcc90c4b",
+  "split": "validation",
+  "image_revision": "5937b606df041484205b4c8dc8373e283fc2b645",
+  "groups": 839,
+  "canonical": {
+    "questions": 1083,
+    "correct": 649,
+    "accuracy": 0.5992613111726686,
+    "brier": 0.6904777963081109,
+    "nll": 2.487532946907519,
+    "ece": 0.3182111417432681
+  },
+  "balanced": {
+    "questions": 1083,
+    "correct": 656,
+    "accuracy": 0.605724838411819,
+    "brier": 0.5222200743137434,
+    "nll": 1.361856792993987,
+    "ece": 0.139990823876231
+  },
+  "changed_across_orders": 602,
+  "gains": 76,
+  "losses": 69,
+  "accuracy_delta_ci95": [
+    -0.015209380776182809,
+    0.028362954901152513
+  ],
+  "branches": 5301,
+  "packed_tokens": 786824
+}

@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from .audio import GemmaAudioEncoder
+from .audio import GemmaAudioEncoder, noise_augmentation
 from .audit import LocalServer, audit, failures
 from .benchmarks import SUITES, benchmark
 from .evaluation import dataset, evaluate
@@ -64,6 +64,11 @@ def main():
     sound.add_argument("--train", type=Path, required=True)
     sound.add_argument("--calibration", type=Path, required=True)
     sound.add_argument("--output", type=Path, required=True)
+    sound.add_argument(
+        "--noise-augment",
+        action="store_true",
+        help="Add a noisy copy of each training clip at 5–25 dB SNR",
+    )
     train = commands.add_parser("fit", help="Train or calibrate a decision head")
     train.add_argument("--train", type=Path, help="Omit for temperature fitting alone")
     calibration = train.add_mutually_exclusive_group(required=True)
@@ -176,7 +181,12 @@ def main():
                 parser.error("Audio specialists have no letter options or language backend")
             encoder = GemmaAudioEncoder(args.model, **settings)
             if args.command == "fit-audio":
-                model = Specialist.fit(encoder, dataset(args.train), dataset(args.calibration))
+                model = Specialist.fit(
+                    encoder,
+                    dataset(args.train),
+                    dataset(args.calibration),
+                    augment=noise_augmentation() if args.noise_augment else None,
+                )
                 model.save(args.output)
                 print(json.dumps(model.info(), indent=2))
                 return
