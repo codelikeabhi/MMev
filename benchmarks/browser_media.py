@@ -138,7 +138,7 @@ def check_controls(page):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", default="http://127.0.0.1:8010/")
+    parser.add_argument("--url", default="http://127.0.0.1:8010/compact/")
     parser.add_argument("--esc-cache", type=Path, help="Also evaluate 80 ESC-10 fold 5 files")
     args = parser.parse_args()
     with sync_playwright() as pw, TemporaryDirectory() as tmp:

@@ -5,18 +5,19 @@ import wave
 from pathlib import Path
 from threading import Lock
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .comparison import FileComparison, compare_files
 from .media import FORMATS, SAMPLE_RATE, TEXT_FORMATS, decode
+from .model_library import Change
 from .ordering import rotations
 from .schema import Choice, DecisionRequest, Media, Result
 
 
-def create_app(model, *, loader=None) -> FastAPI:
+def create_app(model, *, loader=None, library=None) -> FastAPI:
     app = FastAPI(title="MMev")
     lock = Lock()
     assets = Path(__file__).with_name("playground")
@@ -26,33 +27,44 @@ def create_app(model, *, loader=None) -> FastAPI:
         return FileResponse(
             assets / "index.html",
             headers={
+                "Cache-Control": "no-cache",
                 "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; "
-                "media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+                "media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
             },
         )
 
     app.mount("/fonts", StaticFiles(directory=assets / "fonts"))
     app.mount("/samples", StaticFiles(directory=assets / "samples"))
 
+    def ui_asset(filename, media_type):
+        # Modules, icons and CSS share unversioned URLs across local upgrades.
+        return FileResponse(
+            assets / filename, media_type=media_type, headers={"Cache-Control": "no-cache"}
+        )
+
     @app.get("/mark.svg", include_in_schema=False)
     def mark():
-        return FileResponse(assets / "mark.svg", media_type="image/svg+xml")
+        return ui_asset("mark.svg", "image/svg+xml")
 
     @app.get("/style.css", include_in_schema=False)
     def style():
-        return FileResponse(assets / "style.css", media_type="text/css")
+        return ui_asset("style.css", "text/css")
 
     @app.get("/workspace.css", include_in_schema=False)
     def workspace_style():
-        return FileResponse(assets / "workspace.css", media_type="text/css")
+        return ui_asset("workspace.css", "text/css")
 
     @app.get("/icons.js", include_in_schema=False)
     def icons():
-        return FileResponse(assets / "icons.js", media_type="text/javascript")
+        return ui_asset("icons.js", "text/javascript")
+
+    @app.get("/models.js", include_in_schema=False)
+    def model_controls():
+        return ui_asset("models.js", "text/javascript")
 
     @app.get("/app.js", include_in_schema=False)
     def javascript():
-        return FileResponse(assets / "app.js", media_type="text/javascript")
+        return ui_asset("app.js", "text/javascript")
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request: Request, exc: RequestValidationError):
@@ -96,14 +108,67 @@ def create_app(model, *, loader=None) -> FastAPI:
             return Response(out.getvalue(), media_type="audio/wav", headers=headers)
         raise HTTPException(status_code=422, detail="Invalid preview page")
 
+    def current(generation=None):
+        if library is not None:
+            if generation and generation != library.generation:
+                raise HTTPException(409, "Model changed in another tab. Open Models to reconnect.")
+            return library.model
+        return model
+
+    def describe(include_question):
+        engine = current()
+        response = {"data": []}
+        if library is not None:
+            response["workspace"] = True
+            response["generation"] = library.generation
+        if engine is None:
+            response["can_load"] = loader is not None or library is not None
+        else:
+            info = engine.info()
+            if include_question and info.get("backend") == "ridge":
+                info["question"] = engine.question.model_dump()
+            response["data"] = [info]
+        return response
+
     @app.get("/v1/models")
     def models(include_question: bool = False):
-        if model is None:
-            return {"data": [], "can_load": loader is not None}
-        info = model.info()
-        if include_question and info.get("backend") == "ridge":
-            info["question"] = model.question.model_dump()
-        return {"data": [info]}
+        with lock:
+            return describe(include_question)
+
+    if library is not None:
+
+        def authorize(request):
+            origin = request.headers.get("origin")
+            if (
+                request.headers.get("X-MMev-Workspace") != "local"
+                or request.url.hostname not in ("127.0.0.1", "localhost", "::1")
+                or (origin and origin != f"{request.url.scheme}://{request.headers['host']}")
+            ):
+                raise HTTPException(403, "Open the local MMev playground to manage models.")
+
+        def workspace_state():
+            return {**describe(True), **library.describe()}
+
+        @app.get("/v1/workspace", include_in_schema=False)
+        def profiles(request: Request, response: Response):
+            authorize(request)
+            response.headers["Cache-Control"] = "no-store"
+            with lock:
+                return workspace_state()
+
+        @app.post("/v1/workspace", include_in_schema=False)
+        def switch(request: Request, change: Change):
+            authorize(request)
+            with lock:
+                if change.generation != library.generation:
+                    raise HTTPException(409, "The model list changed. Open Models again.")
+                try:
+                    library.change(change)
+                except ValueError as exc:
+                    raise HTTPException(422, str(exc)) from exc
+                except (OSError, RuntimeError) as exc:
+                    raise HTTPException(422, "Cannot access this folder or save profiles.") from exc
+                return workspace_state()
 
     if loader is not None:
 
@@ -124,22 +189,33 @@ def create_app(model, *, loader=None) -> FastAPI:
                             status_code=503,
                             detail="Cannot load Gemma. Check the checkpoint, available memory and offline settings.",
                         ) from exc
-                return models()
+                return describe(False)
 
     @app.post("/v1/compare")
-    def compare(request: DecisionRequest) -> FileComparison:
-        if model is None:
-            raise HTTPException(status_code=503, detail="Load the local model first")
+    def compare(
+        request: DecisionRequest, x_mmev_generation: str | None = Header(None)
+    ) -> FileComparison:
         try:
             with lock:
-                return compare_files(model, request)
+                engine = current(x_mmev_generation)
+                if engine is None:
+                    raise HTTPException(503, "Load a model first")
+                return compare_files(engine, request)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     @app.post("/v1/systemone")
     @app.post("/v1beta/decisions")
     @app.post("/v1/decisions")
-    def decide(request: DecisionRequest, rotate: str | None = None) -> Result:
+    def decide(
+        request: DecisionRequest,
+        rotate: str | None = None,
+        x_mmev_generation: str | None = Header(None),
+    ) -> Result:
+        with lock:
+            return run(current(x_mmev_generation), request, rotate)
+
+    def run(model, request, rotate):
         if model is None:
             raise HTTPException(status_code=503, detail="Load the local model first")
         try:
@@ -154,8 +230,7 @@ def create_app(model, *, loader=None) -> FastAPI:
                 request = request.model_copy(
                     update={"questions": {**request.questions, rotate: view}}
                 )
-            with lock:
-                return model.predict(request)
+            return model.predict(request)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 

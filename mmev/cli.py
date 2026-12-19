@@ -59,13 +59,16 @@ def main():
     serve = commands.add_parser("serve", help="Run the local model API and playground")
     serve.add_argument("--port", type=int, default=8009)
     playground = commands.add_parser(
-        "playground", help="Run the compact browser models on localhost"
+        "playground", help="Open the multimodal workspace and switch local models"
     )
     playground.add_argument("--port", type=int, default=8010)
     playground.add_argument("--cache", type=Path, default=Path.home() / ".cache/mmev/playground")
     playground.add_argument("--offline", action="store_true", help="Use cached bundles only")
     playground.add_argument(
-        "--model-path", type=Path, help="Optional local Gemma checkpoint for the full playground"
+        "--model-path",
+        type=Path,
+        action="append",
+        help="Local Transformers folder. Repeat to add more models.",
     )
     listen = commands.add_parser(
         "classify-audio", help="Apply a fixed choice classifier to a sound file"

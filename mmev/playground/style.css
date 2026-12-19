@@ -69,10 +69,19 @@ a {
   outline: 2px solid #b83d1d;
   outline-offset: 4px;
 }
-nav,
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
 main {
-  width: min(1160px, 92%);
-  margin: auto;
+  flex: 1 0 auto;
+}
+nav,
+main,
+footer {
+  margin-inline: auto;
 }
 nav,
 .brand,
@@ -1016,7 +1025,8 @@ body header nav {
   gap: clamp(12px, 2vw, 26px);
 }
 body header nav,
-body > main {
+body > main,
+body > footer {
   width: min(1240px, 94%);
 }
 body header nav .brand {
@@ -1250,8 +1260,7 @@ main #workspace :is(.action,button,.link) {
 }
 @media (min-width: 831px) and (max-width: 960px) {
   main #workspace .sectionHead { gap: 8px; }
-  main #workspace .action { font-size: 12px; }
-  main #workspace .action .icon { display: none; }
+  main #workspace .action { font-size: 12px; gap: 4px; }
 }
 @media (max-width: 830px) {
   body nav #model { display: none; }
@@ -1273,7 +1282,7 @@ main #workspace :is(.action,button,.link) {
   body header nav { height: 56px; }
   body header nav .brand { font-size: 1.25rem; gap: 5px; }
   body header nav .brand img { width: 30px; }
-  body header nav, body > main { width: 93%; }
+  body header nav, body > main, body > footer { width: 93%; }
   body main .intro h1 { font-size: clamp(25px,7.5vw,30px); }
   body main .intro p { font-size: 14px; }
   main #examples { margin-bottom: 12px; }
@@ -1294,7 +1303,6 @@ main #workspace :is(.action,button,.link) {
 }
 @media (max-width: 380px) {
   main #workspace :is(.sectionHead,.fileActions) button { font-size: 11px; }
-  main #workspace .fileActions button .icon { display: none; }
   main #workspace .sectionHead h2 { font-size: 14px; }
   main #workspace #tabs { gap: 8px; }
   main #examples .example { font-size: 12px; }

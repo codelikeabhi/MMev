@@ -6,11 +6,15 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Lock
 from urllib.request import urlopen
 from zipfile import ZipFile
 
-from fastapi import FastAPI
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+
+from .model_library import ModelLibrary
+from .server import create_app
 
 RELEASES = "https://github.com/codelikeabhi/MMev/releases/download"
 BUNDLES = (
@@ -50,21 +54,36 @@ def verified_bundle(cache, release, digest, offline):
 
 @contextmanager
 def browser_app(cache, *, offline=False, model_path=None):
-    # Never serve the working tree or the user's cache. Only unpack verified release files.
-    from .model import MMev
-    from .server import create_app
+    paths = model_path if isinstance(model_path, list) else ([model_path] if model_path else [])
+    library = ModelLibrary(cache, paths, offline)
+    app = create_app(None, library=library)
+
+    @app.get("/full/", include_in_schema=False)
+    def previous():
+        return RedirectResponse("/", status_code=307)
 
     with TemporaryDirectory(prefix="mmev-") as tmp:
         site = Path(tmp)
-        shutil.copytree(Path(__file__).with_name("playground"), site, dirs_exist_ok=True)
-        shutil.copyfile(site / "compact.html", site / "index.html")
-        for release, digest in BUNDLES:
-            with ZipFile(verified_bundle(cache, release, digest, offline)) as bundle:
-                bundle.extractall(site)
-        app = FastAPI(openapi_url=None)
-        app.mount(
-            "/full",
-            create_app(None, loader=lambda: MMev(model_path=model_path, offline=offline)),
-        )
-        app.mount("/", StaticFiles(directory=site, html=True))
+        lock = Lock()
+        assets = Path(__file__).with_name("playground")
+
+        @app.get("/compact/", include_in_schema=False)
+        def compact():
+            with lock:
+                if not (site / "compact.html").exists():
+                    try:
+                        for release, digest in BUNDLES:
+                            with ZipFile(
+                                verified_bundle(cache, release, digest, offline)
+                            ) as bundle:
+                                bundle.extractall(site)
+                        shutil.copytree(assets, site, dirs_exist_ok=True)
+                    except (ValueError, OSError):
+                        return HTMLResponse(
+                            '<p>Browser models unavailable. Check the model cache or reconnect and retry.</p><a href="/">Return to the multimodal playground</a>',
+                            status_code=503,
+                        )
+            return FileResponse(site / "compact.html")
+
+        app.mount("/compact", StaticFiles(directory=site))
         yield app

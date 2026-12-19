@@ -6,9 +6,9 @@
     <meta name="color-scheme" content="light" />
     <title>Multimodal Decisions · MMev</title>
     <link rel="icon" href="./mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./style.css" />
-    <link rel="stylesheet" href="./workspace.css" />
-    <script type="module" src="./app.js"></script>
+    <link rel="stylesheet" href="./style.css?v=2" />
+    <link rel="stylesheet" href="./workspace.css?v=2" />
+    <script type="module" src="./app.js?v=2"></script>
   </head>
   <body>
     <header>
@@ -17,8 +17,13 @@
           ><img src="./mark.svg" width="40" height="28" alt="" />MMev</a
         >
         <span class="navtitle">Playground</span>
-        <span class="push" id="model">Connecting…</span>
-        <a href="../" id="compact" hidden>Compact mode</a>
+        <div id="activity" class="push" role="status" aria-atomic="true">
+          <span id="progress"></span>
+          <span id="support" hidden></span>
+        </div>
+        <button type="button" id="manage" data-icon="model" aria-haspopup="dialog" disabled>
+          <span id="model">Models</span><span data-icon="chevron"></span>
+        </button>
         <a class="docs" href="https://github.com/codelikeabhi/MMev#run-locally"
           >Docs</a
         >
@@ -29,31 +34,34 @@
     </header>
     <main>
       <section class="intro">
-        <h1>Multimodal Decisions</h1>
+        <h1>Multimodal decisions</h1>
         <p id="lead">
           Ask independent questions about the same files and compare the
           answers.
         </p>
       </section>
       <div id="examples" hidden role="group" aria-label="File examples"></div>
-      <section id="loadPanel" hidden>
-        <div>
-          <strong>Run the Full Model Locally</strong>
-          <p>
-            Gemma 4 E2B reads files and questions together. First use downloads
-            about 10.3 GB unless a local checkpoint is available. Leave this
-            process running to reuse it.
-          </p>
+      <template id="loadPanel">
+        <div class="start">
+          <h3>Choose a model</h3>
+          <p>Run the example on your device or replace the files with your own.</p>
+          <div class="starter">
+            <span data-icon="model"></span>
+            <div><strong id="suggested"></strong><small id="suggestedDetail"></small></div>
+            <button id="load" class="solid" data-icon="run">Load &amp; run</button>
+          </div>
+          <button class="addModel" data-icon="folder" id="addLocal">
+            <span><strong>Bring your own model</strong><small>Connect a local checkpoint or audio classifier</small></span>
+            <span data-icon="plus"></span>
+          </button>
+          <a class="alternate" href="./compact/">Try smaller browser models<span data-icon="next"></span></a>
         </div>
-        <button id="load" class="solid" data-icon="run">Load Gemma</button>
-      </section>
+      </template>
       <p id="fatal" role="alert"></p>
-      <div id="activity">
-        <span id="status" role="status"></span>
-        <button id="jump" type="button" hidden data-icon="run">
-          <span id="readyCount"></span>
-        </button>
-      </div>
+      <p id="status" role="alert"></p>
+      <button id="jump" type="button" hidden data-icon="run">
+        <span id="readyCount"></span>
+      </button>
       <div id="workspace" hidden>
         <form id="composer">
           <div class="sectionHead">
@@ -129,16 +137,63 @@
           </div>
         </section>
       </div>
-      <footer>
-        <span id="engine">Processed on this device</span>
-        <a href="./samples/credits.txt">Sample credits</a>
-        <a
-          href="https://github.com/codelikeabhi/MMev/tree/main/results/packed"
-          data-icon="external"
-          >File tests</a
-        >
-      </footer>
     </main>
+    <footer>
+      <span id="engine" data-icon="shield">Files stay on this device</span>
+      <a id="compact" hidden href="./compact/">Browser models</a>
+      <button type="button" id="credits">Sources &amp; licenses</button>
+      <a href="https://github.com/codelikeabhi/MMev#benchmarks">Benchmarks <span data-icon="external"></span></a>
+    </footer>
+    <dialog id="library" aria-labelledby="libraryTitle">
+      <div class="libraryTop">
+        <h2 id="libraryTitle">Models</h2>
+        <button id="dismiss" aria-label="Close model settings" data-icon="close" type="button"></button>
+      </div>
+      <div class="libraryBody">
+        <div id="modelList" aria-label="Saved models"></div>
+        <form id="profile">
+          <label id="typeLabel">Model type
+            <select id="profileType">
+              <option value="local">Transformers checkpoint</option>
+              <option value="audio">MMev audio classifier</option>
+            </select>
+          </label>
+          <label id="nameLabel">Display name
+            <input id="profileName" placeholder="My local model" maxlength="80" autocomplete="off" required />
+          </label>
+          <label id="headLabel">Classifier file
+            <input id="audioHead" placeholder="/path/to/classifier.safetensors" spellcheck="false" autocomplete="off" />
+          </label>
+          <label id="pathLabel"><span id="folderLabel">Model folder</span>
+            <input id="folder" placeholder="/path/to/checkpoint" spellcheck="false" autocomplete="off" />
+          </label>
+          <p class="help" id="pathHelp"></p>
+          <div class="settings">
+            <label>Device
+              <select id="device">
+                <option value="auto">Automatic</option><option value="cpu">CPU</option>
+                <option value="mps">Apple GPU (Metal)</option><option value="cuda">NVIDIA GPU (CUDA)</option>
+              </select>
+            </label>
+            <label id="backendLabel">Backend
+              <select id="backend">
+                <option value="auto">Automatic</option><option value="gemma">Gemma (shared input)</option>
+                <option value="transformers">Transformers</option>
+              </select>
+            </label>
+          </div>
+          <label id="balanceLabel"><input type="checkbox" id="balance" />Average choice orders</label>
+          <p id="balanceHelp" class="help">Rotate answer positions to check for order bias. This uses extra computation.</p>
+          <p id="modelError" role="status"></p>
+          <div class="modelActions">
+            <button id="forget" type="button">Remove profile</button>
+            <button id="unload" type="button">Unload</button>
+            <button id="apply" type="submit" class="solid">Load model</button>
+          </div>
+        </form>
+      </div>
+      <p class="libraryNote">One model runs at a time. Switching affects every tab on this server. Profiles are saved on this device. Removing a profile keeps your files.</p>
+    </dialog>
     <dialog id="dialog" aria-labelledby="dialogTitle">
       <div class="sectionHead">
         <h2 id="dialogTitle"></h2>

@@ -64,7 +64,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--cache", type=Path, default=Path(".cache/text"))
-    parser.add_argument("--url", default="http://127.0.0.1:8010/")
+    parser.add_argument("--url", default="http://127.0.0.1:8010/compact/")
     parser.add_argument("--model-path", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(4)

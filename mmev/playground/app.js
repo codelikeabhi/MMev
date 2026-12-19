@@ -1,4 +1,5 @@
-import { decorate, icon } from "./icons.js";
+import { activeName, change, connect, generation, openLibrary, suggested } from "./models.js?v=2";
+import { decorate, icon } from "./icons.js?v=2";
 
 decorate();
 const $ = (id) => document.getElementById(id);
@@ -26,7 +27,10 @@ const size = (file) =>
 const ext = (file) => file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
 const post = (data) => ({
   method: "POST",
-  headers: { "Content-Type": "application/json" },
+  headers: {
+    "Content-Type": "application/json",
+    ...(generation() ? { "X-MMev-Generation": generation() } : {}),
+  },
   body: JSON.stringify(data),
 });
 async function fetchOK(path, init) {
@@ -64,15 +68,22 @@ let tab = "answers",
   pageURL,
   previewVersion = 0;
 const runs = [];
+const drafts = new Map();
+const draftKey = () => JSON.stringify(model?.question ?? null);
+const hasModel = () => model && !model.pending;
+const incompatible = () => files.filter((f) => !model.modalities.includes(kind(f) === "audio" ? "audio" : formats[ext(f)][0]));
+
 const packed = () => model?.packed && !model.balance_choices;
 function notice(message = "", error = false) {
-  $("status").textContent = message;
+  $("progress").textContent = error ? "" : message;
+  $("status").textContent = error ? message : "";
   $("status").className = error ? "error" : "";
   $("jump").hidden = !!message || busy || !active;
   if (error) $("status").scrollIntoView({ block: "nearest" });
 }
 function invalidate() {
   dirty = true;
+  count();
   active = undefined;
   notice();
   render();
@@ -88,14 +99,19 @@ function count() {
     icon("run"),
     "Run " + n + (n === 1 ? " question" : " questions"),
   );
-  $("run").disabled = !model || busy || n < 1;
+  $("run").disabled = !hasModel() || busy || n < 1 || !!incompatible().length ||
+    (model.question ? files.length !== 1 : !files.length && !$("note").value.trim());
+  $("bottom").hidden = !hasModel();
+  $("run").hidden = !hasModel();
+  $("shortcut").hidden = !hasModel();
+  $("manage").disabled = busy || !model;
   $("add").disabled = n >= 64;
 }
 async function working(fn) {
   if (busy) return;
   const previous = document.activeElement;
   busy = true;
-  for (const id of ["composer", "examples", "tabs", "out", "loadPanel"])
+  for (const id of ["composer", "examples", "tabs", "out", "manage"])
     $(id).inert = true;
   $("workspace").setAttribute("aria-busy", "true");
   $("run").disabled = true;
@@ -106,7 +122,7 @@ async function working(fn) {
     notice(e.message, true);
   } finally {
     busy = false;
-    for (const id of ["composer", "examples", "tabs", "out", "loadPanel"])
+    for (const id of ["composer", "examples", "tabs", "out", "manage"])
       $(id).inert = false;
     $("workspace").removeAttribute("aria-busy");
     count();
@@ -122,34 +138,26 @@ function modal(title, ...children) {
 }
 $("close").onclick = () => $("dialog").close();
 $("limits").onclick = () => {
-  const labels = {
-    image: "Images",
-    audio: "Audio",
-    video: "Video",
-    document: "Documents",
-    text: "UTF-8 text",
-  };
   const list = el("dl");
-  for (const [type, title] of Object.entries(labels)) {
-    const keys = Object.keys(formats).filter((k) => formats[k][0] === type);
+  for (const [type, title] of Object.entries(titles)) {
+    const keys = Object.keys(formats).filter((k) =>
+      formats[k][0] === type || (type === "audio" && k === ".webm")
+    );
     if (keys.length && (!model || model.modalities.includes(type)))
       list.append(
         el("dt", title),
         el("dd", keys.map((k) => k.slice(1).toUpperCase()).join(" · ")),
       );
   }
-  modal(
-    "File formats",
-    list,
-    el(
-      "p",
-      "Up to 16 MiB of files, 32 blocks including context, 12 images or pages and four audio tracks. PDFs can have up to eight pages. Audio and video can run up to 30 seconds each. Video uses up to eight frames plus its soundtrack.",
-    ),
-    el(
-      "p",
-      "Raw audio is mono. Use 16 kHz big-endian L16 or 8 kHz A-law or μ-law. The loaded model’s context limit still applies.",
-    ),
-  );
+  const limits = model.question ? ["Use one audio recording up to 16 MiB and 30 seconds."] :
+    ["Up to 16 MiB of files and 32 blocks including context."];
+  const supports = (type) => model.modalities.includes(type);
+  if (supports("image") || supports("document")) limits.push("Up to 12 images or pages.");
+  if (supports("document")) limits.push("Up to eight pages per PDF.");
+  if (supports("video")) limits.push("Videos can run up to 30 seconds. Each uses up to eight frames and its soundtrack.");
+  if (supports("audio") && !model.question) limits.push("Up to four audio tracks of 30 seconds each.");
+  if (supports("audio")) limits.push("Raw audio is mono. Use 16 kHz big-endian L16 or 8 kHz A-law or μ-law.");
+  modal("Formats & limits", list, el("p", limits.join(" ")));
 };
 function kind(file) {
   const extension = ext(file);
@@ -178,7 +186,9 @@ async function block(file) {
     return { type: "audio", mime_type: "audio/webm", data };
   return { type, mime_type, data };
 }
-function showFiles(selected = 0) {
+function showFiles(selected) {
+  const pair = selected === undefined && files.length === 2 && kind(files[0]) === "document" && kind(files[1]) === "json";
+  selected ??= 0;
   $("fileList").replaceChildren();
   files.forEach((file, i) => {
     const line = el("div", undefined, "fileRow");
@@ -189,7 +199,7 @@ function showFiles(selected = 0) {
       "fileName",
     );
     open.append(el("span", file.name), el("small", size(file)));
-    open.setAttribute("aria-pressed", selected === i);
+    open.setAttribute("aria-pressed", pair || selected === i);
     const remove = button(
       "",
       () => {
@@ -203,17 +213,18 @@ function showFiles(selected = 0) {
     line.append(open, remove);
     $("fileList").append(line);
   });
-  preview(files[selected]);
+  preview(files[selected], 1, false, pair ? files[1] : null);
 }
-async function preview(file, page = 1, decoded = false) {
+async function preview(file, page = 1, decoded = false, record = null) {
   const version = ++previewVersion;
   URL.revokeObjectURL(pageURL);
   const box = $("preview");
   box.replaceChildren();
+  box.classList.remove("pairedPreview");
   if (!file) {
     box.append(
       button(
-        "Drop files here or choose files",
+        model?.question ? "Drop a recording here or choose audio" : "Drop files here or choose files",
         () => $("attach").click(),
         "upload",
       ),
@@ -268,6 +279,18 @@ async function preview(file, page = 1, decoded = false) {
       expand.setAttribute("aria-label", "Enlarge preview");
       box.append(expand);
     }
+    if (record) {
+      const text = (await block(record)).text;
+      if (version !== previewVersion) return;
+      const pre = el("pre");
+      for (const line of text.slice(0, 5000).split("\n")) {
+        const i = line.indexOf(":");
+        pre.append(line.slice(0, i + 1), el("span", line.slice(i + 1), i < 0 ? "" : "jsonValue"), "\n");
+      }
+      if (text.length > 5000) pre.append("Select the JSON file to read more.");
+      box.classList.add("pairedPreview");
+      box.append(pre);
+    }
     if (total > 1) {
       const pager = el("div", undefined, "pager");
       const prev = button("Previous", () => preview(file, page - 1, true)),
@@ -290,6 +313,8 @@ async function preview(file, page = 1, decoded = false) {
 }
 function upload(incoming, extra) {
   if (busy || !model || !incoming.length) return;
+  if (model.question && incoming.length !== 1) return notice("Choose one recording for this classifier.", true);
+  if (model.question) extra = false;
   const next = [...(extra ? files : []), ...incoming];
   const invalid = next.find((f) => !Object.hasOwn(formats, ext(f)) || !f.size);
   if (invalid)
@@ -320,7 +345,7 @@ function upload(incoming, extra) {
     setQuestions(presets[mode].questions);
   }
   files = next;
-  showFiles(extra ? files.length - incoming.length : 0);
+  showFiles(extra ? files.length - incoming.length : undefined);
   invalidate();
 }
 $("attach").onclick = () => {
@@ -517,6 +542,14 @@ function read() {
 }
 function setQuestions(data) {
   $("questions").replaceChildren();
+  if (model?.question) {
+    const fixed = el("div", undefined, "fixedQuestion");
+    fixed.append(el("p", model.question.instructions), el("small", Object.keys(model.question.criteria).join(" · ")));
+    fixed.read = () => ["classification", model.question];
+    $("questions").append(fixed);
+    count();
+    return;
+  }
   Object.entries(data).forEach(([k, q]) => question(k, q));
 }
 $("add").onclick = () => {
@@ -658,12 +691,33 @@ function render(next = "answers") {
     meta = $("meta");
   out.replaceChildren();
   meta.replaceChildren();
+  if (!active && model?.pending && suggested()) {
+    const start = $("loadPanel").content.cloneNode(true);
+    decorate(start);
+    const profile = suggested();
+    start.querySelector("#suggested").textContent = profile.name;
+    start.querySelector("#suggestedDetail").textContent = profile.path ? "Local checkpoint" :
+      model.offline ? "Offline · Cached weights required" : "First download · 10.3 GB";
+    const load = start.querySelector("#load");
+    load.disabled = !$("questions").children.length || (!files.length && !$("note").value.trim());
+    load.onclick = () => working(async () => {
+      notice("Loading model…");
+      await change("load", profile);
+      if (incompatible().length) throw new Error("Choose inputs supported by this model.");
+      await predict();
+      if (matchMedia("(max-width: 830px)").matches) jumpTo("results");
+    });
+    start.querySelector("#addLocal").onclick = () => openLibrary(true).catch((e) => notice(e.message, true));
+    out.append(start);
+    return;
+  }
   if (!active) {
     const blank = el("div", undefined, "empty");
     blank.append(
-      el("h3", "Ready for your questions"),
+      el("h3", model?.question ? "Classify a recording" : "Ready for your questions"),
       el(
         "p",
+        model?.question ? "Choose a single clip. The model always picks one of its trained options, even for unfamiliar sounds." :
         "Run to see each answer and its probability distribution. Open Checks to test whether other questions, the order of choices or individual files make a difference.",
       ),
     );
@@ -818,8 +872,22 @@ async function predict() {
     checks: [],
   };
   notice("Running locally…");
+  $("run").replaceChildren(icon("run"), "Running…");
+  const blank = $("out").querySelector(".empty");
+  if (blank) {
+    const n = Object.keys(questions).length;
+    blank.replaceChildren(
+      el("h3", "Evaluating " + n + (n === 1 ? " question" : " questions")),
+      el("p", "Answer probabilities will appear here when the model finishes."),
+    );
+  }
   const start = performance.now();
-  run.result = await submit(await inputs(run), questions);
+  try {
+    run.result = await submit(await inputs(run), questions);
+  } catch (error) {
+    if (blank) render();
+    throw error;
+  }
   run.ms = performance.now() - start;
   runs.unshift(run);
   runs.length = Math.min(runs.length, 5);
@@ -829,7 +897,7 @@ async function predict() {
 }
 $("composer").onsubmit = (e) => {
   e.preventDefault();
-  if (!model || busy) return;
+  if ($("run").disabled || busy) return;
   working(async () => {
     await predict();
     if (matchMedia("(max-width: 830px)").matches) jumpTo("results");
@@ -1168,79 +1236,127 @@ async function experiment(test, questions) {
     answers,
   };
 }
-async function ready(info) {
-  model = info.data[0];
-  $("loadPanel").hidden = !!model;
-  $("model").textContent = model
-    ? [model.id, model.device?.toUpperCase()].filter(Boolean).join(" · ")
-    : "Model offline";
-  if (!model) {
-    $("workspace").hidden = true;
-    $("examples").hidden = true;
-    return;
+const titles = { image: "Images", audio: "Audio", video: "Video", document: "Documents", text: "UTF-8 text" };
+let templates;
+function ready(info) {
+  if (model && mode) {
+    drafts.set(draftKey(), {
+      mode, files, dirty, edited, note: $("note").value,
+      questions: [...$("questions").children],
+    });
   }
+  active = undefined;
+  runs.length = 0;
+  notice();
+  model = info.data[0] || { pending: true, offline: info.offline, modalities: Object.keys(titles) };
+  const fixed = !!model.question;
   $("workspace").hidden = false;
-  $("examples").hidden = false;
-  $("lead").textContent = packed()
-    ? "Read the files once. Answer each question independently in one model pass."
-    : "Ask questions about the same files. This model scores each question separately.";
-  $("engine").textContent =
-    (packed() ? "Packed inference" : "Model backend · " + model.backend) +
-    " · Local only";
+  $("compact").hidden = !info.workspace;
+  $("examples").hidden = fixed;
+  $("model").textContent = activeName() || (model.pending ? "Models" : model.id);
+  $("manage").setAttribute("aria-label", info.workspace ? "Models · " + (activeName() || "Choose or add a model") : "Model details");
+  $("manage").title = info.workspace ? "Switch or configure models" : "Model details";
+  $("manage").dataset.loaded = String(hasModel());
+  $("manage").disabled = false;
+  $("lead").textContent = fixed ? "Upload one recording and compare probabilities across the trained options." :
+    "Combine files, ask several questions and inspect the probability of each answer.";
+  $("engine").replaceChildren(icon("shield"), "Files stay on this device");
+  const infoLine = $("support");
+  infoLine.hidden = !hasModel();
+  infoLine.textContent = "";
+  infoLine.title = "";
+  if (hasModel()) {
+    const device = model.device?.split(":")[0];
+    const hardware = { mps: "Apple GPU", cuda: "NVIDIA GPU", cpu: "CPU" };
+    const engines = { transformers: "Transformers", ridge: "Audio classifier", custom: "Custom model" };
+    const method = model.balance_choices ? "Averaging choice orders" :
+      packed() ? "All questions in one pass" : engines[model.backend] || model.backend;
+    infoLine.textContent = [hardware[device] || model.device, method].filter(Boolean).join(" · ");
+    if (packed()) infoLine.title = "The model reads the files once. Each question is answered independently.";
+  }
   const allowed = model.modalities;
   $("files").accept = Object.keys(formats)
-    .filter((k) => allowed.includes(formats[k][0]))
+    .filter((k) => allowed.includes(formats[k][0]) || (k === ".webm" && allowed.includes("audio")))
     .join(",");
+  $("files").multiple = !fixed;
+  $("attach").replaceChildren(icon("upload"), fixed ? "Choose audio" : "Choose files");
+  $("editJson").hidden = $("add").hidden = $("append").hidden = $("reset").hidden = fixed;
+  $("checksTab").hidden = fixed;
   $("addNote").hidden = !allowed.includes("text");
-  const available = Object.keys(presets).filter((key) =>
-    presets[key].files.every((f) =>
-      allowed.includes(formats[ext({ name: f })][0]),
-    ),
+  $("threshold").value = fixed ? "90" : "80";
+  presets = structuredClone(templates);
+  const available = ["mixed", "match", ...Object.keys(presets).filter((k) => !["mixed","match"].includes(k))].filter((key) =>
+    presets[key].files.every((f) => allowed.includes(formats[ext({ name: f })][0])),
   );
-  if (model.question) {
-    for (const key of available)
-      presets[key].questions = { classification: model.question };
-    $("editJson").hidden =
-      $("add").hidden =
-      $("append").hidden =
-      $("addNote").hidden =
-        true;
-    $("questions").inert = true;
+  $("examples").replaceChildren();
+  if (!available.length) throw new Error("This model has no supported input type.");
+  if (fixed) {
+    presets.audio.questions = { classification: model.question };
+    presets.audio.files = [];
+  } else {
+    for (const key of available) {
+      const b = button(presets[key].label, () => choose(key), icons[key] || key, "example");
+      b.dataset.mode = key;
+      $("examples").append(b);
+    }
   }
-  for (const key of available) {
-    const b = button(
-      presets[key].label,
-      () => choose(key),
-      icons[key] || key,
-      "example",
-    );
-    b.dataset.mode = key;
-    $("examples").append(b);
+  const draft = drafts.get(draftKey());
+  if (!draft) {
+    dirty = false;
+    edited = false;
+    files = [];
+    $("context").hidden = true;
+    $("note").value = "";
+    choose(available[0]);
+    return;
   }
-  if (!available.length)
-    throw new Error("This model has no supported input type.");
-  choose(available[0]);
+  ({ files, dirty, edited } = draft);
+  setMode(draft.mode);
+  $("note").value = draft.note;
+  $("context").hidden = !draft.note;
+  $("questions").replaceChildren(...draft.questions);
+  showFiles();
+  count();
+  render();
+  if (incompatible().length) {
+    notice("This model cannot read " + incompatible().map(f => f.name).join(", ") + ". Replace those files or switch back in Models.", true);
+  }
 }
-$("load").onclick = async () => {
-  $("load").disabled = true;
-  $("load").textContent = "Loading model…";
-  $("fatal").textContent = "";
-  try {
-    await ready(
-      await json("./v1/load", {
-        method: "POST",
-        headers: { "X-MMev-Load": "local" },
-      }),
-    );
-  } catch (e) {
-    $("fatal").textContent = e.message;
-  } finally {
-    $("load").disabled = false;
-    $("load").textContent = "Load Gemma";
+$("manage").onclick = () => {
+  if (generation()) {
+    openLibrary().catch(e => notice(e.message, true));
+    return;
   }
+  modal("Model details", el("h3", model.id),
+    el("p", "This API server uses a fixed model. To manage local models, open the multimodal playground in another terminal."),
+    el("pre", "mmev playground"), el("p", "Open http://127.0.0.1:8010/ and select Models."));
+};
+$("credits").onclick = async () => {
+  try {
+    const response = await fetchOK("./samples/credits.txt");
+    const sections = (await response.text()).trim().split(/\n\n+/).slice(1);
+    const body = el("div", undefined, "sources");
+    for (const part of sections) {
+      const [caption, ...links] = part.split("\n");
+      const section = el("section");
+      section.append(el("p", caption));
+      for (const line of links) {
+        if (!line.startsWith("https://")) continue;
+        const target = new URL(line);
+        const event = target.pathname.split("/eventpage/")[1];
+        const link = el("a", event ? "USGS · " + event : target.hostname.replace(/^www\./, ""));
+        link.href = target.href;
+        link.target = "_blank";
+        link.rel = "noreferrer";
+        link.append(icon("external"));
+        section.append(link);
+      }
+      body.append(section);
+    }
+    modal("Sample sources & licenses", body);
+  } catch (error) { notice(error.message, true); }
 };
 async function init() {
-  $("compact").hidden = !location.pathname.endsWith("/full/");
   const [info, types, examples, match] = await Promise.all([
     json("./v1/models?include_question=true"),
     json("./v1/formats"),
@@ -1248,8 +1364,8 @@ async function init() {
     json("./samples/match.json"),
   ]);
   formats = types;
-  presets = { ...examples, match };
-  await ready(info);
+  templates = { ...examples, match };
+  ready(info.workspace ? await connect(ready) : info);
 }
 init().catch((e) => {
   $("model").textContent = "Connection failed";

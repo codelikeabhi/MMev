@@ -31,17 +31,27 @@ def test_local_playground_download_and_offline(monkeypatch, tmp_path):
     monkeypatch.setattr(local_playground, "urlopen", download)
     (tmp_path / "private.txt").write_text("private")
     for offline in (False, True, False):
+        cache_ready = (tmp_path / "samples.zip").exists()
         with (
             local_playground.browser_app(tmp_path, offline=offline) as app,
             TestClient(app) as client,
         ):
-            assert 'data-mode="browser"' in client.get("/").text
-            assert client.get("/assets/model.json").json() == {}
-            assert client.get("/media/example.png").content == b"image"
-            assert client.get("/test-profiles.json").json()["trec"]["n"] == 500
+            assert 'data-mode="server"' in client.get("/").text
+            assert 'data-mode="server"' in client.get("/full/").text
+            assert client.get("/v1/models").json()["workspace"]
+            assert client.get("/v1/models").json()["data"] == []
+            for path in ("/", "/models.js", "/icons.js", "/app.js", "/style.css", "/workspace.css"):
+                response = client.get(path)
+                assert response.status_code == 200
+                assert response.headers["cache-control"] == "no-cache"
+            assert not calls or cache_ready
+            assert 'data-mode="browser"' in client.get("/compact/").text
+            assert client.get("/compact/assets/model.json").json() == {}
+            assert client.get("/compact/media/example.png").content == b"image"
+            assert client.get("/compact/test-profiles.json").json()["trec"]["n"] == 500
             assert client.get("/private.txt").status_code == 404
             assert client.get("/samples.zip").status_code == 404
-            assert client.post("/v1/decisions").status_code == 405
+            assert client.post("/v1/decisions", json={}).status_code == 422
     assert calls == [f"{local_playground.RELEASES}/v1/samples.zip"]
 
 

@@ -408,7 +408,7 @@ async function init() {
   $("engine").textContent =
     "English text · WebAssembly · Timing includes local model loading.";
   $("more").replaceChildren(icon("external"), "Use your own model");
-  $("more").href = "https://github.com/codelikeabhi/MMev#bring-your-own-model";
+  $("more").href = "../";
   $("limit").textContent = "Up to 254 wordpieces";
   engine = await import("./browser.js");
   $("depth").hidden = false;

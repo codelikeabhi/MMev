@@ -4,11 +4,59 @@
 [![Release](https://img.shields.io/github/v/release/codelikeabhi/MMev)](https://github.com/codelikeabhi/MMev/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-**Ask several questions about the same files. Check what changes when you remove a file, reorder the options or switch models.**
+**One decision workspace for text, images, audio, video and PDFs.** Combine files, ask several questions and compare answer probabilities. Load a compatible local model or try the included Gemma configuration.
 
-Ask yes/no, multiple-choice and scoring questions about text, images, PDFs, audio or video. Use Python, a CLI or a loopback HTTP server. Bring a compatible Transformers checkpoint or a custom scorer.
+**[Open the playground locally](#run-locally)** · [Bring your own model](#bring-your-own-model) · [Multimodal results](results/zero-shot/README.md) · [Wildlife accuracy](results/wildlife/README.md) · [Research credits](#research-credits) · [Release history](CHANGELOG.md)
 
-**[Run locally](#run-locally)** · [Audio transfer](results/audio-transfer/README.md) · [Multimodal results](results/zero-shot/README.md) · [Compact playground](#compact-playground) · [Bring your own model](#bring-your-own-model) · [Research credits](#research-credits) · [Release history](CHANGELOG.md)
+## Run locally
+
+With [uv](https://docs.astral.sh/uv/), launch the multimodal playground directly from GitHub.
+
+```sh
+uvx --python 3.13 --from 'mmev[serve,audio] @ https://github.com/codelikeabhi/MMev/archive/refs/heads/main.zip' mmev playground
+```
+
+Open [127.0.0.1:8010](http://127.0.0.1:8010/). The **Mixed files** example shows a PDF invoice alongside a JSON payment. Inspect the files, change the questions, then select **Load & run** to check whether the payment covers the invoice. The default [Gemma 4 E2B IT](https://huggingface.co/google/gemma-4-E2B-it/tree/4adf15748de9e1a0097b6274cee9c15836c41c37) downloads about 10.3 GB on first load. You can connect a local model before downloading Gemma. Files stay on your computer.
+
+### Switch models
+
+1. Select **Bring your own model** or open the model menu in the header and choose **Add local model**.
+2. Name the profile and enter the path to a compatible Transformers folder on the machine running MMev. For a trained audio classifier, choose **MMev audio classifier**, enter the `.safetensors` file path and optionally specify the encoder folder.
+3. Choose the device and backend or leave them on **Automatic**. For general models you can also average choice orders. Choose **Save & load**.
+4. Reopen the menu to switch, configure or unload a model. The header shows the device and run status. **Formats & limits** lists the files the active model accepts. Switching clears previous answers and keeps in-page drafts separate for general questions and fixed audio tasks.
+
+The playground runs one model at a time across all connected tabs. It stores model paths and settings in `~/.cache/mmev/playground/profiles.json`. Removing a profile leaves the model files on disk. Use trusted local checkpoints. The [compatibility guide](#bring-your-own-model) describes supported architectures and the Python scorer interface.
+
+### Install from source
+
+Use Python 3.11–3.13 for development, benchmarks or repeated local use.
+
+```sh
+git clone https://github.com/codelikeabhi/MMev.git
+cd MMev
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[serve,audio]'
+mmev playground
+```
+
+To start with multiple checkpoints, use `mmev playground --model-path /path/to/model-a --model-path /path/to/model-b`. Use `--offline` for cached or local weights, `--cache PATH` for a separate profile and browser model directory, or `--port 8011` to change ports. Stop the server with **Ctrl+C**.
+
+For a [fixed-model API](#http) with its own UI, use `mmev serve` on [port 8009](http://127.0.0.1:8009/). Model management is exclusive to `mmev playground`. Both bind to loopback. No API key is needed.
+
+- Select **File match → Compare a field → Run check**. Return to **Answers**, choose **Switch record** and rerun the check. The chart stays the same while the second event moves across the equator.
+- Choose **Mixed files** to compare a PDF invoice with a JSON payment. In **Checks**, remove each file in turn and see which answers change.
+- Try **Image**, **Audio**, **Video**, **PDF**, **Text**, **JSON** or **CSV**. Edit the questions, inspect probabilities and choose **Packed vs separate** to see how many tokens repeated reads cost. The [file tests](results/packed/README.md) cover 40 extensions.
+
+### Compact playground
+
+Choose **Browser models** in the footer or open [the compact playground](http://127.0.0.1:8010/compact/). On first use it downloads and verifies two bundles (about 130 MiB total) from GitHub Releases. The models run in the browser. Choose **Multimodal playground** to return to joint decisions across files.
+
+- Compare descriptions against photos, video frames or rendered PDF pages. A mixed upload produces one visual decision and a separate decision for each sound clip.
+- Classify ten environmental sounds. The browser classifier got **79/80** held-out ESC-10 recordings right. It always picks one of the ten, even for unfamiliar sounds.
+- Classify English text or JSON by topic, question type or entity. Compare the selected stopping layer with the full encoder.
+
+We exercised [31 file fixtures](results/v0.5.0/README.md) across the browser and Python decoders. The compact playground accepts up to four media files totalling 32 MiB. Text opens separately. The main workspace supports joint questions across text, media, PDF text and video soundtracks.
 
 ## What happens when the same information arrives in different files?
 
@@ -22,46 +70,15 @@ The recent inputs have dates after the Gemma 4 weights were released. We used no
 
 We then used those 42 recordings to train wildlife classifiers. On a [separate confirmation set](results/audio-transfer/README.md#wildlife), MMev with Perch identified **47 of 90** animal groups correctly. The general model got **30 of the same 90** right.
 
+### Which audio features transfer to new observers?
+
+On **150 new recordings from 150 different observers**, grouping Perch’s species scores improved wildlife classification from **116/150 (77.3%) to 131/150 (87.3%)**. Both classifiers trained on the same 222 earlier recordings. The change fixed 21 mistakes and introduced six. At 90% confidence, the new classifier accepted 82 recordings and got one wrong.
+
+![Perch embedding and grouped species score accuracy by animal class](results/wildlife/accuracy.svg)
+
+[Inspect the paired results and rebuild the classifier](results/wildlife/README.md) · [Review the frozen recording credits](benchmarks/wildlife_holdout.json)
+
 [Inspect the sources, paired errors and uncertainty](results/zero-shot/README.md) · [Download and score the same inputs](results/zero-shot/README.md#reproduce) · [Compare on Kev’s text benchmark](results/transfer-v4/README.md)
-
-## Run locally
-
-Install with Python 3.11–3.13 and start the local API and playground.
-
-```sh
-git clone https://github.com/codelikeabhi/MMev.git
-cd MMev
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[serve]'
-mmev serve
-```
-
-Open [http://127.0.0.1:8009](http://127.0.0.1:8009/) once the model loads. Drop in files, edit the questions and run a decision. The browser sends inputs to your own Python process. The [API](#http) and playground share a single model bound to loopback. Press **Ctrl+C** in the terminal to stop it.
-
-- Select **File match → Compare a field → Run check**. Return to **Answers**, choose **Switch record** and rerun the check. The chart stays the same while the second event moves across the equator.
-- Choose **Mixed files** to compare a PDF invoice with a JSON payment. In **Checks**, remove each file in turn and see which answers change.
-- Try **Image**, **Audio**, **Video**, **PDF**, **Text**, **JSON** or **CSV**. Edit the questions, inspect probabilities and choose **Packed vs separate** to see how many tokens repeated reads cost. The [file tests](results/packed/README.md) cover 40 extensions.
-
-The default [Gemma 4 E2B IT](https://huggingface.co/google/gemma-4-E2B-it/tree/4adf15748de9e1a0097b6274cee9c15836c41c37) downloads about 10.3 GB on first use. Allow additional memory for vision and attention. MMev selects CUDA, Apple Metal (MPS) or CPU. With an existing checkpoint, use `mmev serve --model-path /path/to/checkpoint --offline`. Change the port with `--port 8011`.
-
-### Compact playground
-
-To try the examples without loading Gemma, run this command after installation in place of `mmev serve`.
-
-```sh
-mmev playground
-```
-
-Open [http://127.0.0.1:8010](http://127.0.0.1:8010/). Choose **Image**, **Video**, **Audio**, **PDF** or **Text & JSON**. The first launch downloads two model bundles (about 130 MiB total) from GitHub Releases and verifies their SHA-256 digests. Later launches reuse `~/.cache/mmev/playground`. Use `--cache PATH` for another folder or `mmev playground --offline` to require the cached files.
-
-The compact models run in the browser. For the full playground on the same port, choose **Ask multiple questions → Load Gemma**. This loads a separate model in the local Python process only when requested. Use `mmev playground --offline --model-path /path/to/checkpoint` with cached bundles and local weights. No API key is needed.
-
-- Compare descriptions against photos, video frames or rendered PDF pages. A mixed upload produces one visual decision and a separate decision for each sound clip.
-- Classify ten environmental sounds. The browser classifier got **79/80** held-out ESC-10 recordings right. It always picks one of the ten, even for unfamiliar sounds.
-- Classify English text or JSON by topic, question type or entity. Compare the selected stopping layer with the full encoder.
-
-We exercised [31 file fixtures](results/v0.5.0/README.md) across the browser and Python decoders. The compact playground accepts up to four media files totalling 32 MiB. Text opens separately. Use `mmev serve` for joint questions across text, media, PDF text and video soundtracks.
 
 ### How does MMev compare on Kev’s transfer benchmark?
 
@@ -159,6 +176,8 @@ MMev chooses the shallowest layer with the best held-out accuracy across folds. 
 
 For a frozen CPU sound encoder, install `python -m pip install -e '.[audio,serve]'` and replace `--select-depth` with `--sound-model perch` or `--sound-model yamnet`. The saved head identifies the encoder. Perch averages embeddings across five-second windows for longer clips. We [tested how much listening longer helped](results/audio-transfer/README.md#does-listening-longer-help) on the same wildlife recordings. Noise augmentation requires the separate `--calibration` option.
 
+For Perch, `--label-groups groups.json` adds a mapping from names to disjoint lists of at least three zero-based species output indices each. The classifier retains the top three scores in each group relative to the mean of the group peaks. The saved head includes the mapping. [Reproduce the wildlife benchmark](results/wildlife/README.md#reproduce) to create an example mapping and classifier.
+
 ## Balance multiple-choice positions
 
 ```sh
@@ -198,6 +217,8 @@ These runs used Apple Metal, the packed Gemma default and the portable Qwen3-1.7
 - An unmet limit exits 1. Invalid cases, unmatched inputs or labels, and different thresholds reject the comparison. Without limits, an audit reports results only. Reports use a dataset digest and numeric predictions. They omit raw requests, media, labels and question names. Keep reports private because prediction data can still be sensitive. `--save` requires a new path.
 
 ## Bring your own model
+
+Use [Models → Add local model](#switch-models) to switch checkpoints in the playground. The UI supports local Transformers folders with `config.json`, tokenizer or processor files, and `model.safetensors` or its sharded index. Use Python for custom scoring functions.
 
 | Integration | When to use it | Execution |
 | --- | --- | --- |
@@ -375,8 +396,9 @@ The [Kev-0.8B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d
 - [Wu et al., TinyCLIP](https://arxiv.org/abs/2309.12314) supplies the compact vision and text encoders. We [export the two towers](benchmarks/export_media.py) and compare descriptions with pooled visual features from photos, rendered pages and video frames.
 - [Google’s YAMNet](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet) supplies the audio embeddings through [mydubber-org’s ONNX conversion](https://huggingface.co/mydubber-org/yamnet-onnx/tree/fc1697c7001385c7aead5a7411cf0474a4812a5d). We fit the browser readout on ESC-10 folds 1–4.
 - [Pasad, Shi and Livescu](https://arxiv.org/abs/2211.03929) studied how speech representations vary by layer. MMev [compares each audio layer](mmev/audio_depth.py) by grouped classification accuracy. We fit on the [Free Spoken Digit Dataset](https://github.com/Jakobovski/free-spoken-digit-dataset) and tested on [Becker et al., AudioMNIST](https://www.sciencedirect.com/science/article/pii/S0016003223007536).
+- [Google Research’s Hoplite taxonomy](https://github.com/google-research/perch-hoplite/tree/75fd8a4a3cd4c33c4ccd34ddbf748d8c0027184e/perch_hoplite/taxonomy) maps species to animal classes. We use this map to [compare nine relative species scores with 1,536 embedding features](results/wildlife/README.md).
 - [Van Merriënboer et al., Perch 2.0](https://arxiv.org/abs/2508.04665) provides wildlife embeddings through [Calotriton’s hosted ONNX conversion](https://huggingface.co/Calotriton/perch-v2-onnx/tree/bb0f724ee99fa4e0dc3637d8bbdc6a0e26660480). See the [iNaturalist recording credits](benchmarks/wildlife_confirm.json) and [evaluation protocol](results/audio-transfer/README.md#protocol).
-- The [Google Decisions media table](https://aistudio.google.com/docs/decisions-api#media) informed the file format tests. The **Credits** link in the [compact playground](#compact-playground) and the bundled `media/credits.txt` cover the weights, sample files, PDF.js, HEIC decoder, FFmpeg and runtime licenses.
+- The [Google Decisions media table](https://aistudio.google.com/docs/decisions-api#media) informed the file format tests. The **Model licenses** link in the [compact playground](#compact-playground) and the bundled `media/credits.txt` cover the weights, sample files, PDF.js, HEIC decoder, FFmpeg and runtime licenses.
 - [Xin et al., DeeBERT](https://aclanthology.org/2020.acl-main.204/) inspired intermediate exits. [Our implementation](mmev/text.py) selects one exit per task using validation accuracy and loads just that prefix. DeeBERT uses input-dependent exits.
 - [Xiao et al., C-Pack](https://arxiv.org/abs/2309.07597) describes the BGE family. We use [BGE Small English v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5/tree/5c38ec7c405ec4b44b94cc5a9bb96e735b38267a), average the non-padding token states and fit supervised ridge classifiers. [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) runs the exported stages in the local compact playground.
 - [Li and Roth, Learning Question Classifiers](https://aclanthology.org/C02-1150/) supplies the TREC task. [Zhang, Zhao and LeCun](https://arxiv.org/abs/1509.01626) introduced the AG News and DBpedia benchmark splits used in our [text evaluation](benchmarks/text_depth.py).

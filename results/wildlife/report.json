@@ -1,0 +1,250 @@
+{
+  "taxonomy_sha256": "1f5362fb80c4e00361d2b5be21c24c5afd7b97bb4be653be5fff46d7b999547a",
+  "labels_sha256": "e4d5c0397d8fb08bf90c6b13a34810af53504faad927e472fcc567793c9de057",
+  "groups_sha256": "66284c341e3e77f00420f3e8c9a2bc79c92e67f7d2f14c29ed58de968360e2a2",
+  "fits": {
+    "embedding42": {
+      "examples": 42,
+      "folds": 7,
+      "correct_by_layer": [
+        35
+      ],
+      "selected": {
+        "id": "mmev-audio-specialist",
+        "backend": "ridge",
+        "revision": "84b7e3ff9c9bca6c35e2e5c102aab66e580ae6e812fbc808a3fcfcd726ff305b",
+        "modalities": [
+          "audio"
+        ],
+        "packed": false,
+        "device": "cpu",
+        "temperature": 0.09522690331478216,
+        "head_sha256": "ae81ccaffb6ddcf1d9b747e155507d3be5d31a94634f3aaee3b8720f2b7ee950"
+      }
+    },
+    "embedding222": {
+      "examples": 222,
+      "folds": 3,
+      "correct_by_layer": [
+        160
+      ],
+      "selected": {
+        "id": "mmev-audio-specialist",
+        "backend": "ridge",
+        "revision": "84b7e3ff9c9bca6c35e2e5c102aab66e580ae6e812fbc808a3fcfcd726ff305b",
+        "modalities": [
+          "audio"
+        ],
+        "packed": false,
+        "device": "cpu",
+        "temperature": 0.31306056096028134,
+        "head_sha256": "f88f7edde3c692c6693b123fddc341ffcac0ba4b56e12960fd56fcb5537a6517"
+      }
+    },
+    "grouped42": {
+      "examples": 42,
+      "folds": 7,
+      "correct_by_layer": [
+        38
+      ],
+      "selected": {
+        "id": "mmev-audio-specialist",
+        "backend": "ridge",
+        "revision": "5613f6f3c697f50b2857ad9b9eef7c6ccde240ecee6357c70b4bbf2e7d22e873",
+        "modalities": [
+          "audio"
+        ],
+        "packed": false,
+        "device": "cpu",
+        "temperature": 0.1874142071880114,
+        "head_sha256": "060449f5733ad9101e9b3db51ff9a8bac8d21e9c3b02566f95d5199eadbb890d"
+      }
+    },
+    "grouped222": {
+      "examples": 222,
+      "folds": 3,
+      "correct_by_layer": [
+        189
+      ],
+      "selected": {
+        "id": "mmev-audio-specialist",
+        "backend": "ridge",
+        "revision": "5613f6f3c697f50b2857ad9b9eef7c6ccde240ecee6357c70b4bbf2e7d22e873",
+        "modalities": [
+          "audio"
+        ],
+        "packed": false,
+        "device": "cpu",
+        "temperature": 0.24104080242264653,
+        "head_sha256": "c99768779f4d30cd248f14710d877da6fdd7df7bb8adbec4bf0284e2015e7758"
+      }
+    }
+  },
+  "holdout_sha256": "52fb11b8e5abb69f35b93d2a513bf34a309de8e9aefe6d20b39e2829ef199c49",
+  "test": {
+    "methods": {
+      "embedding42": {
+        "questions": 150,
+        "correct": 103,
+        "accuracy": 0.6866666666666666,
+        "brier": 0.4659375724835282,
+        "nll": 0.877178186181506,
+        "ece": 0.13934205261908156,
+        "ci95": [
+          0.6133333333333333,
+          0.76
+        ],
+        "accepted_at_90": 68,
+        "accepted_errors": 9,
+        "confusion": {
+          "Amphibian": {
+            "Amphibian": 37,
+            "Bird": 5,
+            "Insect": 8
+          },
+          "Bird": {
+            "Amphibian": 10,
+            "Bird": 31,
+            "Insect": 9
+          },
+          "Insect": {
+            "Amphibian": 11,
+            "Bird": 4,
+            "Insect": 35
+          }
+        }
+      },
+      "grouped42": {
+        "questions": 150,
+        "correct": 127,
+        "accuracy": 0.8466666666666667,
+        "brier": 0.21484237054264335,
+        "nll": 0.3937440633205055,
+        "ece": 0.05626204396121217,
+        "ci95": [
+          0.7866666666666666,
+          0.9
+        ],
+        "accepted_at_90": 99,
+        "accepted_errors": 4,
+        "confusion": {
+          "Amphibian": {
+            "Amphibian": 45,
+            "Bird": 3,
+            "Insect": 2
+          },
+          "Bird": {
+            "Amphibian": 4,
+            "Bird": 38,
+            "Insect": 8
+          },
+          "Insect": {
+            "Amphibian": 6,
+            "Bird": 0,
+            "Insect": 44
+          }
+        }
+      },
+      "embedding222": {
+        "questions": 150,
+        "correct": 116,
+        "accuracy": 0.7733333333333333,
+        "brier": 0.31126529493559457,
+        "nll": 0.5632405562602935,
+        "ece": 0.07160093656935212,
+        "ci95": [
+          0.7066666666666667,
+          0.84
+        ],
+        "accepted_at_90": 27,
+        "accepted_errors": 0,
+        "confusion": {
+          "Amphibian": {
+            "Amphibian": 37,
+            "Bird": 11,
+            "Insect": 2
+          },
+          "Bird": {
+            "Amphibian": 8,
+            "Bird": 36,
+            "Insect": 6
+          },
+          "Insect": {
+            "Amphibian": 2,
+            "Bird": 5,
+            "Insect": 43
+          }
+        }
+      },
+      "grouped222": {
+        "questions": 150,
+        "correct": 131,
+        "accuracy": 0.8733333333333333,
+        "brier": 0.2059205900638415,
+        "nll": 0.38617581776303844,
+        "ece": 0.04842003019693875,
+        "ci95": [
+          0.82,
+          0.92
+        ],
+        "accepted_at_90": 82,
+        "accepted_errors": 1,
+        "confusion": {
+          "Amphibian": {
+            "Amphibian": 45,
+            "Bird": 3,
+            "Insect": 2
+          },
+          "Bird": {
+            "Amphibian": 2,
+            "Bird": 41,
+            "Insect": 7
+          },
+          "Insect": {
+            "Amphibian": 5,
+            "Bird": 0,
+            "Insect": 45
+          }
+        }
+      }
+    },
+    "grouped222_minus": {
+      "embedding42": {
+        "fixed": 37,
+        "broken": 9,
+        "delta_ci95": [
+          0.1,
+          0.2733333333333333
+        ],
+        "brier_delta_ci95": [
+          -0.367051194691528,
+          -0.15465848021541453
+        ]
+      },
+      "grouped42": {
+        "fixed": 4,
+        "broken": 0,
+        "delta_ci95": [
+          0.006666666666666667,
+          0.05333333333333334
+        ],
+        "brier_delta_ci95": [
+          -0.037153873495840685,
+          0.01908422549714921
+        ]
+      },
+      "embedding222": {
+        "fixed": 21,
+        "broken": 6,
+        "delta_ci95": [
+          0.03333333333333333,
+          0.16666666666666666
+        ],
+        "brier_delta_ci95": [
+          -0.1701403330785998,
+          -0.03949357989902827
+        ]
+      }
+    }
+  }
+}

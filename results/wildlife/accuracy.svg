@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="660" viewBox="0 0 1100 660" role="img" aria-labelledby="title desc">
+<title id="title">Wildlife accuracy with grouped species scores</title>
+<desc id="desc">On 150 recordings, classifiers trained on 222 clips reached 87.3% using grouped Perch scores and 77.3% using embeddings. The paired gain was +10.0 percentage points, with a 95% bootstrap interval of +3.3 to +16.7 points.</desc>
+<rect width="1100" height="660" fill="white"/>
+<g font-family="Arial, Helvetica, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="36" y="48" font-size="32" fill="#191e20" font-weight="700" text-anchor="start">Wildlife accuracy with grouped species scores</text>
+<text x="1064" y="47" font-size="16" fill="#535e64" font-weight="600" text-anchor="end">MMev   /   Audio</text>
+<text x="36" y="83" font-size="17" fill="#535e64" font-weight="400" text-anchor="start">All classifiers heard the same 150 iNaturalist recordings. Each clip lasts five seconds and comes from a new observer.</text>
+<line x1="36" y1="108" x2="1064" y2="108" stroke="#191e20" stroke-width="1"/>
+<text x="36" y="141" font-size="16" fill="#535e64" font-weight="600" text-anchor="start">Perch 2.0 features</text>
+<text x="283" y="141" font-size="16" fill="#535e64" font-weight="600" text-anchor="end">Training</text>
+<text x="336.0" y="141" font-size="14" fill="#535e64" font-weight="400" text-anchor="middle">50%</text>
+<line x1="336.0" y1="153" x2="336.0" y2="336" stroke="#dce1e3" stroke-width="1"/>
+<text x="406.0" y="141" font-size="14" fill="#535e64" font-weight="400" text-anchor="middle">60%</text>
+<line x1="406.0" y1="153" x2="406.0" y2="336" stroke="#dce1e3" stroke-width="1"/>
+<text x="476.0" y="141" font-size="14" fill="#535e64" font-weight="400" text-anchor="middle">70%</text>
+<line x1="476.0" y1="153" x2="476.0" y2="336" stroke="#dce1e3" stroke-width="1"/>
+<text x="546.0" y="141" font-size="14" fill="#535e64" font-weight="400" text-anchor="middle">80%</text>
+<line x1="546.0" y1="153" x2="546.0" y2="336" stroke="#dce1e3" stroke-width="1"/>
+<text x="616.0" y="141" font-size="14" fill="#535e64" font-weight="400" text-anchor="middle">90%</text>
+<line x1="616.0" y1="153" x2="616.0" y2="336" stroke="#dce1e3" stroke-width="1"/>
+<text x="686.0" y="141" font-size="14" fill="#535e64" font-weight="400" text-anchor="middle">100%</text>
+<line x1="686.0" y1="153" x2="686.0" y2="336" stroke="#dce1e3" stroke-width="1"/>
+<text x="834" y="141" font-size="16" fill="#535e64" font-weight="600" text-anchor="end">Correct</text>
+<text x="960" y="141" font-size="16" fill="#535e64" font-weight="600" text-anchor="end">Accuracy</text>
+<text x="1064" y="141" font-size="16" fill="#535e64" font-weight="600" text-anchor="end">Brier ↓</text>
+<text x="36" y="180" font-size="18" fill="#1b527b" font-weight="600" text-anchor="start">Embedding</text>
+<text x="283" y="180" font-size="18" fill="#191e20" font-weight="400" text-anchor="end">222</text>
+<line x1="480.67" y1="174" x2="574.0" y2="174" stroke="#1b527b" stroke-width="2"/>
+<line x1="480.67" y1="169" x2="480.67" y2="179" stroke="#1b527b" stroke-width="2"/>
+<line x1="574.0" y1="169" x2="574.0" y2="179" stroke="#1b527b" stroke-width="2"/>
+<rect x="522.33" y="169" width="10" height="10" fill="#1b527b"/>
+<text x="834" y="180" font-size="18" fill="#191e20" font-weight="400" text-anchor="end">116 / 150</text>
+<text x="960" y="180" font-size="19" fill="#1b527b" font-weight="700" text-anchor="end">77.3%</text>
+<text x="1064" y="180" font-size="18" fill="#191e20" font-weight="400" text-anchor="end">0.311</text>
+<text x="36" y="223" font-size="18" fill="#c53d11" font-weight="600" text-anchor="start">Grouped scores</text>
+<text x="283" y="223" font-size="18" fill="#191e20" font-weight="400" text-anchor="end">222</text>
+<line x1="560.0" y1="217" x2="630.0" y2="217" stroke="#c53d11" stroke-width="2"/>
+<line x1="560.0" y1="212" x2="560.0" y2="222" stroke="#c53d11" stroke-width="2"/>
+<line x1="630.0" y1="212" x2="630.0" y2="222" stroke="#c53d11" stroke-width="2"/>
+<circle cx="597.33" cy="217" r="6" fill="#c53d11"/>
+<text x="834" y="223" font-size="18" fill="#191e20" font-weight="400" text-anchor="end">131 / 150</text>
+<text x="960" y="223" font-size="19" fill="#c53d11" font-weight="700" text-anchor="end">87.3%</text>
+<text x="1064" y="223" font-size="18" fill="#191e20" font-weight="400" text-anchor="end">0.206</text>
+<line x1="36" y1="244" x2="1064" y2="244" stroke="#dce1e3" stroke-width="1"/>
+<text x="36" y="277" font-size="18" fill="#1b527b" font-weight="600" text-anchor="start">Embedding</text>
+<text x="283" y="277" font-size="18" fill="#191e20" font-weight="400" text-anchor="end">42</text>
+<line x1="415.33" y1="271" x2="518.0" y2="271" stroke="#1b527b" stroke-width="2"/>
+<line x1="415.33" y1="266" x2="415.33" y2="276" stroke="#1b527b" stroke-width="2"/>
+<line x1="518.0" y1="266" x2="518.0" y2="276" stroke="#1b527b" stroke-width="2"/>
+<rect x="461.67" y="266" width="10" height="10" fill="#1b527b"/>
+<text x="834" y="277" font-size="18" fill="#191e20" font-weight="400" text-anchor="end">103 / 150</text>
+<text x="960" y="277" font-size="19" fill="#1b527b" font-weight="700" text-anchor="end">68.7%</text>
+<text x="1064" y="277" font-size="18" fill="#191e20" font-weight="400" text-anchor="end">0.466</text>
+<text x="36" y="320" font-size="18" fill="#c53d11" font-weight="600" text-anchor="start">Grouped scores</text>
+<text x="283" y="320" font-size="18" fill="#191e20" font-weight="400" text-anchor="end">42</text>
+<line x1="536.67" y1="314" x2="616.0" y2="314" stroke="#c53d11" stroke-width="2"/>
+<line x1="536.67" y1="309" x2="536.67" y2="319" stroke="#c53d11" stroke-width="2"/>
+<line x1="616.0" y1="309" x2="616.0" y2="319" stroke="#c53d11" stroke-width="2"/>
+<circle cx="578.67" cy="314" r="6" fill="#c53d11"/>
+<text x="834" y="320" font-size="18" fill="#191e20" font-weight="400" text-anchor="end">127 / 150</text>
+<text x="960" y="320" font-size="19" fill="#c53d11" font-weight="700" text-anchor="end">84.7%</text>
+<text x="1064" y="320" font-size="18" fill="#191e20" font-weight="400" text-anchor="end">0.215</text>
+<text x="36" y="364" font-size="16" fill="#535e64" font-weight="400" text-anchor="start">Whiskers show 95% observer bootstrap intervals. Lower Brier scores mean better probability estimates.</text>
+<line x1="36" y1="387" x2="1064" y2="387" stroke="#191e20" stroke-width="1"/>
+<text x="36" y="422" font-size="22" fill="#191e20" font-weight="700" text-anchor="start">By animal group</text>
+<text x="246" y="421" font-size="16" fill="#535e64" font-weight="400" text-anchor="start">Both classifiers trained on 222 recordings</text>
+<text x="36" y="460" font-size="16" fill="#535e64" font-weight="600" text-anchor="start">Observation label</text>
+<text x="336.0" y="460" font-size="14" fill="#535e64" font-weight="400" text-anchor="middle">50%</text>
+<line x1="336.0" y1="472" x2="336.0" y2="590" stroke="#dce1e3" stroke-width="1"/>
+<text x="406.0" y="460" font-size="14" fill="#535e64" font-weight="400" text-anchor="middle">60%</text>
+<line x1="406.0" y1="472" x2="406.0" y2="590" stroke="#dce1e3" stroke-width="1"/>
+<text x="476.0" y="460" font-size="14" fill="#535e64" font-weight="400" text-anchor="middle">70%</text>
+<line x1="476.0" y1="472" x2="476.0" y2="590" stroke="#dce1e3" stroke-width="1"/>
+<text x="546.0" y="460" font-size="14" fill="#535e64" font-weight="400" text-anchor="middle">80%</text>
+<line x1="546.0" y1="472" x2="546.0" y2="590" stroke="#dce1e3" stroke-width="1"/>
+<text x="616.0" y="460" font-size="14" fill="#535e64" font-weight="400" text-anchor="middle">90%</text>
+<line x1="616.0" y1="472" x2="616.0" y2="590" stroke="#dce1e3" stroke-width="1"/>
+<text x="686.0" y="460" font-size="14" fill="#535e64" font-weight="400" text-anchor="middle">100%</text>
+<line x1="686.0" y1="472" x2="686.0" y2="590" stroke="#dce1e3" stroke-width="1"/>
+<text x="834" y="460" font-size="16" fill="#1b527b" font-weight="600" text-anchor="end">Embedding</text>
+<text x="960" y="460" font-size="16" fill="#c53d11" font-weight="600" text-anchor="end">Grouped</text>
+<text x="1064" y="460" font-size="16" fill="#535e64" font-weight="600" text-anchor="end">Gain</text>
+<text x="36" y="496" font-size="18" fill="#191e20" font-weight="400" text-anchor="start">Amphibian</text>
+<line x1="504.0" y1="490" x2="616.0" y2="490" stroke="#a9b3b8" stroke-width="3"/>
+<rect x="499.0" y="485" width="10" height="10" fill="#1b527b"/>
+<circle cx="616.0" cy="490" r="6" fill="#c53d11"/>
+<text x="834" y="496" font-size="18" fill="#1b527b" font-weight="600" text-anchor="end">37 / 50</text>
+<text x="960" y="496" font-size="18" fill="#c53d11" font-weight="600" text-anchor="end">45 / 50</text>
+<text x="1064" y="496" font-size="18" fill="#191e20" font-weight="600" text-anchor="end">+16 pts</text>
+<text x="36" y="536" font-size="18" fill="#191e20" font-weight="400" text-anchor="start">Bird</text>
+<line x1="490.0" y1="530" x2="560.0" y2="530" stroke="#a9b3b8" stroke-width="3"/>
+<rect x="485.0" y="525" width="10" height="10" fill="#1b527b"/>
+<circle cx="560.0" cy="530" r="6" fill="#c53d11"/>
+<text x="834" y="536" font-size="18" fill="#1b527b" font-weight="600" text-anchor="end">36 / 50</text>
+<text x="960" y="536" font-size="18" fill="#c53d11" font-weight="600" text-anchor="end">41 / 50</text>
+<text x="1064" y="536" font-size="18" fill="#191e20" font-weight="600" text-anchor="end">+10 pts</text>
+<text x="36" y="576" font-size="18" fill="#191e20" font-weight="400" text-anchor="start">Insect</text>
+<line x1="588.0" y1="570" x2="616.0" y2="570" stroke="#a9b3b8" stroke-width="3"/>
+<rect x="583.0" y="565" width="10" height="10" fill="#1b527b"/>
+<circle cx="616.0" cy="570" r="6" fill="#c53d11"/>
+<text x="834" y="576" font-size="18" fill="#1b527b" font-weight="600" text-anchor="end">43 / 50</text>
+<text x="960" y="576" font-size="18" fill="#c53d11" font-weight="600" text-anchor="end">45 / 50</text>
+<text x="1064" y="576" font-size="18" fill="#191e20" font-weight="600" text-anchor="end">+4 pts</text>
+<line x1="36" y1="603" x2="1064" y2="603" stroke="#191e20" stroke-width="1"/>
+<text x="36" y="637" font-size="20" fill="#191e20" font-weight="700" text-anchor="start">+10.0 percentage points</text>
+<text x="299" y="637" font-size="17" fill="#535e64" font-weight="400" text-anchor="start">Paired 95% interval +3.3 to +16.7 points</text>
+<text x="1064" y="637" font-size="17" fill="#191e20" font-weight="600" text-anchor="end">21 errors corrected, 6 new errors</text>
+</g>
+</svg>

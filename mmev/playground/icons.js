@@ -1,4 +1,6 @@
 const paths = {
+  model: "m12 3 9 5v9l-9 5-9-5V8l9-5Zm0 19v-9m-9-5 9 5 9-5",
+  folder: "M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6ZM3 10h18",
   mixed: "m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5",
   table: "M3 4h18v16H3zM3 10h18M3 15h18M9 4v16",
   history: "M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2",
@@ -45,8 +47,8 @@ export function icon(name) {
   s.append(p);
   return s;
 }
-export function decorate() {
-  for (const el of document.querySelectorAll("[data-icon]")) {
+export function decorate(root = document) {
+  for (const el of root.querySelectorAll("[data-icon]")) {
     el.prepend(icon(el.dataset.icon));
     el.removeAttribute("data-icon");
   }
