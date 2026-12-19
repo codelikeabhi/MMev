@@ -1,7 +1,20 @@
 """Local multimodal decisions."""
 
+from .audio import GemmaAudioEncoder
 from .media import media
 from .model import MMev
 from .schema import Choice, DecisionRequest, Noul, Result, Score, Text
+from .specialist import Specialist
 
-__all__ = ["Choice", "DecisionRequest", "MMev", "Noul", "Result", "Score", "Text", "media"]
+__all__ = [
+    "Choice",
+    "DecisionRequest",
+    "GemmaAudioEncoder",
+    "MMev",
+    "Noul",
+    "Result",
+    "Score",
+    "Specialist",
+    "Text",
+    "media",
+]

@@ -57,7 +57,7 @@ SUITES = {
 }
 
 
-def _records(suite, cache):
+def _records(suite, cache, *, esc_fold=1):
     url, digest = SUITES[suite]
     path = cache / (suite + Path(url).suffix)
     if path.exists():
@@ -72,7 +72,11 @@ def _records(suite, cache):
         path.write_bytes(data)
     if suite == "esc10":
         rows = csv.DictReader(data.decode().splitlines())
-        return [r for r in rows if r["fold"] == "1" and r["esc10"] == "True"]
+        return [
+            r
+            for r in rows
+            if (esc_fold is None or r["fold"] == str(esc_fold)) and r["esc10"] == "True"
+        ]
     rows = [json.loads(line) for line in data.splitlines() if line.strip()]
     if suite == "kev-devtools":
         # Match Kev's all-source release panel. Two records share this ID and
@@ -140,9 +144,11 @@ def _visual(row, archive):
     return Example(query, targets)
 
 
-def benchmark(suite: str, cache: Path, limit: int | None = None):
+def benchmark(suite: str, cache: Path, limit: int | None = None, *, esc_fold=1):
     """Take an evenly spaced subset of complete states before running inference."""
-    rows = _records(suite, cache)
+    if esc_fold not in range(1, 6):
+        raise ValueError("Expected an ESC-10 fold from 1 to 5")
+    rows = _records(suite, cache, esc_fold=esc_fold)
     complete_pairs = suite == "jev-original" and (limit is None or limit >= len(rows))
     if suite == "esc10":
         criteria = {r["category"]: r["category"].replace("_", " ") for r in rows}

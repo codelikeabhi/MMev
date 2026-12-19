@@ -14,6 +14,7 @@ from torch import nn
 
 from . import transformers_backend as portable
 from .media import Part, decode
+from .ordering import balance
 from .packing import LETTERS, MAX_TOKENS, options, pack
 from .schema import (
     Choice,
@@ -159,8 +160,38 @@ class DecisionHead(nn.Module):
             raise ValueError("Invalid decision head")
 
 
+def resolve_model(model, model_path, revision, offline, device):
+    from transformers import AutoConfig
+
+    if model and model_path:
+        raise ValueError("Choose either model or model_path")
+    if device == "auto":
+        device = (
+            "cuda"
+            if torch.cuda.is_available()
+            else ("mps" if torch.backends.mps.is_available() else "cpu")
+        )
+    source = str(model_path or model or CHECKPOINT)
+    local = bool(model_path) or Path(source).is_dir()
+    if local and revision:
+        raise ValueError("Revisions apply to Hub IDs only")
+    if local and not Path(source).is_dir():
+        raise ValueError("Local model directory does not exist")
+    settings = {"local_files_only": local or offline, "trust_remote_code": False}
+    if not local:
+        settings["revision"] = revision or (REVISION if source == CHECKPOINT else "main")
+    cfg = AutoConfig.from_pretrained(source, **settings)
+    if not local:
+        settings["revision"] = getattr(cfg, "_commit_hash", None) or settings["revision"]
+    revision = settings.get("revision", "local")
+    model_id = Path(source).resolve().name if local else source
+    return source, settings, cfg, model_id, revision, torch.device(device)
+
+
 class MMev:
     """Select the model at startup. Requests can never change the loaded weights."""
+
+    balance_choices = False
 
     def __init__(
         self,
@@ -171,35 +202,18 @@ class MMev:
         head=None,
         revision=None,
         backend="auto",
+        balance_choices=False,
         offline=False,
     ):
-        from transformers import AttentionInterface, AutoConfig, Gemma4Model
+        from transformers import AttentionInterface, Gemma4Model
 
-        if model and model_path:
-            raise ValueError("Choose either model or model_path")
         if backend not in ("auto", "gemma", "transformers"):
             raise ValueError("Expected backend auto, gemma or transformers")
-        if device == "auto":
-            device = (
-                "cuda"
-                if torch.cuda.is_available()
-                else ("mps" if torch.backends.mps.is_available() else "cpu")
-            )
-        source = str(model_path or model or CHECKPOINT)
-        local = bool(model_path) or Path(source).is_dir()
-        if local and revision:
-            raise ValueError("Revisions apply to Hub IDs only")
-        if local and not Path(source).is_dir():
-            raise ValueError("Local model directory does not exist")
-        settings = {"local_files_only": local or offline, "trust_remote_code": False}
-        if not local:
-            settings["revision"] = revision or (REVISION if source == CHECKPOINT else "main")
-        cfg = AutoConfig.from_pretrained(source, **settings)
-        if not local:
-            settings["revision"] = getattr(cfg, "_commit_hash", None) or settings["revision"]
-        self.revision = settings.get("revision", "local")
-        self.model_id = Path(source).resolve().name if local else source
-        self.device = torch.device(device)
+        self.balance_choices = balance_choices
+        source, settings, cfg, self.model_id, self.revision, self.device = resolve_model(
+            model, model_path, revision, offline, device
+        )
+        device = self.device
         native = (
             cfg.model_type == "gemma4"
             and getattr(cfg, "audio_config", None) is not None
@@ -342,6 +356,7 @@ class MMev:
             "backend": self.backend,
             "modalities": self.modalities,
             "packed": self.backend == "gemma",
+            "balance_choices": self.balance_choices,
             "max_tokens": self.context_limit,
             "device": str(self.device) if self.device else None,
             "temperature": self.head.temperature.item() if self.head is not None else None,
@@ -386,6 +401,13 @@ class MMev:
 
     @torch.inference_mode()
     def predict(self, request: DecisionRequest) -> Result:
+        if self.balance_choices:
+            if self.backend == "custom":
+                raise ValueError("Option balancing requires a letter-based decision head")
+            return balance(request, self._predict)
+        return self._predict(request)
+
+    def _predict(self, request: DecisionRequest) -> Result:
         output_id = "mmev" if self.backend == "gemma" and request.model == "mmev" else self.model_id
         if self.backend == "custom":
             self._validate(request)

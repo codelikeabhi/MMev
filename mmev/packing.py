@@ -13,6 +13,10 @@ LETTERS = string.ascii_uppercase
 MAX_TOKENS = 6144
 
 
+class PackedLimitError(ValueError):
+    """A packed request may fit if split across fewer branches."""
+
+
 def options(q: Query) -> list[str]:
     if isinstance(q, Noul):
         return ["false", "true"]
@@ -55,7 +59,7 @@ def prompt(q: Query, *, binary_letters=False) -> str:
 def layout(prefix: int, lengths: list[int], window: int):
     """Return logical positions, SDPA boolean masks and readout indices."""
     if prefix + sum(lengths) > MAX_TOKENS:
-        raise ValueError(f"Request exceeds {MAX_TOKENS} packed tokens")
+        raise PackedLimitError(f"Request exceeds {MAX_TOKENS} packed tokens")
     sizes = [prefix, *lengths]
     branch = torch.repeat_interleave(torch.arange(len(sizes)), torch.tensor(sizes))
     pos = torch.cat([torch.arange(prefix)] + [torch.arange(prefix, prefix + n) for n in lengths])

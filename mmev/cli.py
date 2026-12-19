@@ -5,11 +5,14 @@ import json
 import sys
 from pathlib import Path
 
+from .audio import GemmaAudioEncoder
 from .audit import LocalServer, audit, failures
 from .benchmarks import SUITES, benchmark
 from .evaluation import dataset, evaluate
+from .media import media
 from .model import MMev
 from .schema import DecisionRequest
+from .specialist import Specialist
 
 
 def fraction(value):
@@ -20,7 +23,11 @@ def fraction(value):
 
 
 def run_audit(args, model):
-    cases = benchmark(args.suite, args.cache, args.limit) if args.suite else dataset(args.file)
+    cases = (
+        benchmark(args.suite, args.cache, args.limit, esc_fold=args.esc_fold)
+        if args.suite
+        else dataset(args.file)
+    )
     against = json.loads(args.against.read_bytes()) if args.against else None
     if args.against and not isinstance(against, dict):
         raise ValueError("Expected a saved MMev audit report")
@@ -49,6 +56,14 @@ def main():
     decide.add_argument("file", type=Path, help="Request file or - for stdin")
     serve = commands.add_parser("serve", help="Start a local HTTP server")
     serve.add_argument("--port", type=int, default=8009)
+    listen = commands.add_parser(
+        "classify-audio", help="Apply a fixed choice classifier to a sound file"
+    )
+    listen.add_argument("file", type=Path)
+    sound = commands.add_parser("fit-audio", help="Fit a specialist to labeled audio examples")
+    sound.add_argument("--train", type=Path, required=True)
+    sound.add_argument("--calibration", type=Path, required=True)
+    sound.add_argument("--output", type=Path, required=True)
     train = commands.add_parser("fit", help="Train or calibrate a decision head")
     train.add_argument("--train", type=Path, help="Omit for temperature fitting alone")
     calibration = train.add_mutually_exclusive_group(required=True)
@@ -85,9 +100,11 @@ def main():
     )
     check.add_argument("--min-pair-accuracy", type=fraction)
     for sub in (bench, check):
+        sub.add_argument("--esc-fold", type=int, choices=range(1, 6), default=1)
         sub.add_argument("--limit", type=int, help="Evenly sample this many requests per suite")
         sub.add_argument("--cache", type=Path, default=Path(".cache/mmev"))
-    for sub in (decide, serve, train, test, bench, check):
+    parser.set_defaults(backend="auto", head=None, audio_head=None, balance_choices=False)
+    for sub in (decide, serve, train, test, bench, check, listen, sound):
         sub.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto")
         source = sub.add_mutually_exclusive_group()
         source.add_argument("--model", help="Hugging Face model ID or checkpoint directory")
@@ -96,8 +113,25 @@ def main():
             source.add_argument("--server-port", type=int, help="Use a running MMev on 127.0.0.1")
         sub.add_argument("--revision", help="Hub commit SHA, branch or tag")
         sub.add_argument("--offline", action="store_true", help="Load model files from disk only")
-        sub.add_argument("--backend", choices=["auto", "gemma", "transformers"], default="auto")
-        sub.add_argument("--head", type=Path, help="Fitted MMev .safetensors file")
+        if sub is not sound:
+            heads = sub.add_mutually_exclusive_group(required=sub is listen)
+            if sub is not train:
+                heads.add_argument(
+                    "--audio-head",
+                    type=Path,
+                    help="Audio specialist .safetensors",
+                )
+            if sub is not listen:
+                sub.add_argument(
+                    "--backend", choices=["auto", "gemma", "transformers"], default="auto"
+                )
+                heads.add_argument("--head", type=Path, help="Fitted MMev .safetensors file")
+                if sub is not train:
+                    sub.add_argument(
+                        "--balance-choices",
+                        action="store_true",
+                        help="Average over cyclic choice orders",
+                    )
     args = parser.parse_args()
     try:
         if args.command == "decide":
@@ -115,6 +149,8 @@ def main():
             if args.server_port is not None:
                 if (
                     args.head
+                    or args.audio_head
+                    or args.balance_choices
                     or args.offline
                     or args.revision
                     or args.backend != "auto"
@@ -129,19 +165,36 @@ def main():
                 from .server import create_app
             except ImportError:
                 parser.error("Install the serve extra to start the server")
-        model = MMev(
-            args.model,
+        settings = dict(
             device=args.device,
             model_path=args.model_path,
-            head=args.head,
-            backend=args.backend,
             revision=args.revision,
             offline=args.offline,
         )
+        if args.audio_head or args.command == "fit-audio":
+            if args.balance_choices or args.backend != "auto":
+                parser.error("Audio specialists have no letter options or language backend")
+            encoder = GemmaAudioEncoder(args.model, **settings)
+            if args.command == "fit-audio":
+                model = Specialist.fit(encoder, dataset(args.train), dataset(args.calibration))
+                model.save(args.output)
+                print(json.dumps(model.info(), indent=2))
+                return
+            model = Specialist.load(encoder, args.audio_head)
+        else:
+            model = MMev(
+                args.model,
+                head=args.head,
+                backend=args.backend,
+                balance_choices=args.balance_choices,
+                **settings,
+            )
         if args.command == "serve":
             uvicorn.run(create_app(model), host="127.0.0.1", port=args.port)
         elif args.command == "decide":
             print(model.predict(request).model_dump_json(indent=2))
+        elif args.command == "classify-audio":
+            print(model.classify(media(args.file)).model_dump_json(indent=2))
         elif args.command == "fit":
             from .training import fit
 
@@ -159,7 +212,9 @@ def main():
                         print(f"{suite} · {count} requests", file=sys.stderr, flush=True)
 
                 result = evaluate(
-                    model, benchmark(suite, args.cache, args.limit), progress=progress
+                    model,
+                    benchmark(suite, args.cache, args.limit, esc_fold=args.esc_fold),
+                    progress=progress,
                 )
                 print(
                     json.dumps(
@@ -169,8 +224,10 @@ def main():
                             "revision": model.revision,
                             "backend": model.backend,
                             "device": str(model.device),
-                            "fitted_head": bool(args.head),
-                            "temperature": model.head.temperature.item(),
+                            "fitted_head": bool(args.head or args.audio_head),
+                            "temperature": model.info()["temperature"],
+                            "balance_choices": args.balance_choices,
+                            "esc_fold": args.esc_fold if suite == "esc10" else None,
                             "limit": args.limit,
                             **result,
                         }

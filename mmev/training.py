@@ -24,14 +24,19 @@ def _encode(model, source):
     return torch.cat(features), questions, torch.tensor(labels)
 
 
-def fit_temperature(logits: torch.Tensor, labels: torch.Tensor) -> float:
-    """Minimize held-out NLL by bisection on inverse temperature in [1/8, 4]."""
+def fit_temperature(
+    logits: torch.Tensor, labels: torch.Tensor, *, beta_bounds=(0.125, 4.0)
+) -> float:
+    """Minimize held-out NLL by bisection on inverse temperature."""
     if not torch.isfinite(logits.max(dim=-1).values).all():
         raise ValueError("Invalid logits")
     # Masked options have logit -infinity and zero probability.
     finite = logits.masked_fill(torch.isneginf(logits), 0)
     gold = logits.gather(1, labels[:, None]).squeeze(1)
-    low, high, beta = 0.125, 4.0, 1.0
+    low, high = beta_bounds
+    if not 0 < low <= 1 <= high:
+        raise ValueError("Invalid inverse temperature range")
+    beta = 1.0
     for _ in range(30):
         expected = (F.softmax(logits * beta, dim=1) * finite).sum(1)
         slope = (expected - gold).mean().item()
