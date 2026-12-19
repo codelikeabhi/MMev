@@ -35,7 +35,7 @@ def llama():
     ).eval()
 
 
-def test_untied_head_matches_full_lm_and_counts_context(model):
+def test_untied_head_matches_full_lm_and_counts_context(model, assert_answers_close):
     lm = llama()
     tok = model.processor.tokenizer
     lm.lm_head = torch.nn.Linear(32, 64, bias=True)
@@ -56,7 +56,7 @@ def test_untied_head_matches_full_lm_and_counts_context(model):
                 expected.tolist(), abs=1e-6
             )
         single = engine.decide(input="red", questions={"alone": q})
-        assert single.answers["alone"] == response
+        assert_answers_close(single.answers["alone"], response, atol=1e-6)
     assert result.usage.total_tokens == total
     assert engine.info()["modalities"] == ["text"]
     assert engine.info()["max_tokens"] == 256

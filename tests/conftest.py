@@ -123,3 +123,29 @@ def checkpoint(tmp_path_factory):
 @pytest.fixture(scope="session")
 def model(checkpoint):
     return MMev(model_path=checkpoint, device="cpu")
+
+
+@pytest.fixture
+def assert_answers_close():
+    """Batch shape changes CPU reduction order. Keep each discrete decision exact."""
+
+    def compare(actual, expected, *, atol):
+        assert type(actual) is type(expected)
+        assert actual.type == expected.type
+        assert actual.confidence == pytest.approx(expected.confidence, abs=atol)
+        if actual.type == "noul":
+            assert (actual.noul > 0.5) == (expected.noul > 0.5)
+            assert actual.noul == pytest.approx(expected.noul, abs=atol)
+            return
+        assert list(actual.probabilities) == list(expected.probabilities)
+        assert actual.probabilities == pytest.approx(expected.probabilities, abs=atol)
+        assert max(actual.probabilities, key=actual.probabilities.get) == max(
+            expected.probabilities, key=expected.probabilities.get
+        )
+        if actual.type == "choice":
+            assert actual.choice == expected.choice
+        else:
+            assert actual.legend == expected.legend
+            assert actual.score == pytest.approx(expected.score, abs=atol)
+
+    return compare

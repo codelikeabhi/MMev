@@ -35,7 +35,7 @@ def test_mask_and_position_reset():
         layout(MAX_TOKENS, [1], 12)
 
 
-def test_packed_forward_matches_independent_questions(model):
+def test_packed_forward_matches_independent_questions(model, assert_answers_close):
     calls = []
     hook = model.backbone.register_forward_hook(lambda *args: calls.append(1))
     result = model.decide(input="red", questions=QUESTIONS)
@@ -45,7 +45,7 @@ def test_packed_forward_matches_independent_questions(model):
     for name, question in QUESTIONS.items():
         single = model.decide(input="red", questions={"other_key": question})
         total += single.usage.total_tokens
-        assert single.answers["other_key"].model_dump() == result.answers[name].model_dump()
+        assert_answers_close(single.answers["other_key"], result.answers[name], atol=5e-4)
     assert result.usage.total_tokens < total
     assert result.usage.total_output_tokens == 0
 

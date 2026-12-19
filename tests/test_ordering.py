@@ -20,7 +20,7 @@ def test_key_alignment_and_position_bias():
     assert stable.choice == "z" and stable.confidence == 1
 
 
-def test_single_packed_pass_and_mixed_questions(checkpoint):
+def test_single_packed_pass_and_mixed_questions(checkpoint, assert_answers_close):
     m = MMev(model_path=checkpoint, device="cpu", balance_choices=True)
     assert m.info()["balance_choices"]
     calls = []
@@ -36,7 +36,7 @@ def test_single_packed_pass_and_mixed_questions(checkpoint):
     m.balance_choices = False
     base = m.decide(input="red", questions=questions)
     for k in ("x", "score"):
-        assert result.answers[k] == base.answers[k]
+        assert_answers_close(result.answers[k], base.answers[k], atol=5e-4)
     assert result.usage.total_tokens > base.usage.total_tokens
     # Calling decide again would canonicalize each view back to sorted keys.
     single = DecisionRequest(input="red", questions={"a": CHOICE})
@@ -47,7 +47,7 @@ def test_single_packed_pass_and_mixed_questions(checkpoint):
     assert [list(a.probabilities) for a in independent] == [list("axz"), list("xza"), list("zax")]
     assert result.answers["choice"].probabilities == pytest.approx(
         average(CHOICE, independent).probabilities,
-        abs=1e-5,
+        abs=5e-4,
     )
 
 
