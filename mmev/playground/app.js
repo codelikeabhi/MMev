@@ -1,5 +1,5 @@
-import { activeName, change, connect, generation, openLibrary, suggested } from "./models.js?v=2";
-import { decorate, icon } from "./icons.js?v=2";
+import { activeName, change, connect, generation, openLibrary, suggested } from "./models.js?v=3";
+import { decorate, icon } from "./icons.js?v=3";
 
 decorate();
 const $ = (id) => document.getElementById(id);
@@ -75,6 +75,7 @@ const incompatible = () => files.filter((f) => !model.modalities.includes(kind(f
 
 const packed = () => model?.packed && !model.balance_choices;
 function notice(message = "", error = false) {
+  if (message) $("runtimeInfo").hidePopover?.();
   $("progress").textContent = error ? "" : message;
   $("status").textContent = error ? message : "";
   $("status").className = error ? "error" : "";
@@ -1237,6 +1238,34 @@ async function experiment(test, questions) {
   };
 }
 const titles = { image: "Images", audio: "Audio", video: "Video", document: "Documents", text: "UTF-8 text" };
+
+function showRuntime() {
+  const button = $("support");
+  button.hidden = !hasModel();
+  if (button.hidden) return;
+  const device = model.device?.split(":")[0];
+  const [hardware, aboutDevice] = {
+    mps: ["Apple GPU", "Your Mac runs this model on its graphics processor using Apple Metal (MPS)."],
+    cuda: ["NVIDIA GPU", "The model runs on your NVIDIA graphics processor using CUDA."],
+    cpu: ["CPU", "The model runs on your computer’s main processor."],
+  }[device] || [model.device || "Model", "The selected model manages its own execution."];
+  const [method, aboutMethod] = model.balance_choices
+    ? ["Averaged", "MMev rotates the choices and averages the probabilities across multiple passes to reduce order bias."]
+    : packed()
+    ? ["1 pass", "The model reads the files once and answers all questions together. Each question is isolated from the others."]
+    : model.question
+    ? ["Audio", "The classifier scores one recording against its fixed set of labels."]
+    : model.backend === "transformers"
+    ? ["Transformers", "The model processes each question separately with the same files."]
+    : ["Custom", "The connected model determines how to evaluate the questions."];
+  $("hardware").textContent = $("deviceTitle").textContent = hardware;
+  $("deviceInfo").textContent = aboutDevice;
+  $("method").textContent = method;
+  $("methodTitle").textContent = packed() ? "All questions in one pass" : method;
+  $("methodInfo").textContent = aboutMethod;
+  button.setAttribute("aria-label", hardware + " · " + method + ". Show how the model runs");
+}
+
 let templates;
 function ready(info) {
   if (model && mode) {
@@ -1261,19 +1290,7 @@ function ready(info) {
   $("lead").textContent = fixed ? "Upload one recording and compare probabilities across the trained options." :
     "Combine files, ask several questions and inspect the probability of each answer.";
   $("engine").replaceChildren(icon("shield"), "Files stay on this device");
-  const infoLine = $("support");
-  infoLine.hidden = !hasModel();
-  infoLine.textContent = "";
-  infoLine.title = "";
-  if (hasModel()) {
-    const device = model.device?.split(":")[0];
-    const hardware = { mps: "Apple GPU", cuda: "NVIDIA GPU", cpu: "CPU" };
-    const engines = { transformers: "Transformers", ridge: "Audio classifier", custom: "Custom model" };
-    const method = model.balance_choices ? "Averaging choice orders" :
-      packed() ? "All questions in one pass" : engines[model.backend] || model.backend;
-    infoLine.textContent = [hardware[device] || model.device, method].filter(Boolean).join(" · ");
-    if (packed()) infoLine.title = "The model reads the files once. Each question is answered independently.";
-  }
+  showRuntime();
   const allowed = model.modalities;
   $("files").accept = Object.keys(formats)
     .filter((k) => allowed.includes(formats[k][0]) || (k === ".webm" && allowed.includes("audio")))

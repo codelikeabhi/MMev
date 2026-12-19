@@ -48,6 +48,7 @@ def check_layout(page):
             for (const item of document.querySelectorAll("button, a, #engine")) {
                 if (!item.getClientRects().length) continue;
                 for (const svg of item.querySelectorAll("svg.icon")) {
+                    if (!svg.parentElement.getClientRects().length) continue;
                     if (!svg.clientWidth || !svg.clientHeight || !svg.querySelector("path").getTotalLength())
                         errors.push("missing icon on " + (item.id || item.textContent));
                 }
@@ -58,6 +59,16 @@ def check_layout(page):
             return errors;
         }""")
         assert not errors, (width, errors)
+        runtime = page.locator("header #support")
+        if runtime.is_visible():
+            runtime.click()
+            details = page.locator("#runtimeInfo")
+            details.wait_for()
+            box = details.bounding_box()
+            assert box["x"] >= 0 and box["x"] + box["width"] <= width
+            assert box["y"] >= runtime.bounding_box()["y"] + runtime.bounding_box()["height"]
+            page.keyboard.press("Escape")
+            assert not details.is_visible()
 
 
 def test_workspace_layout(tmp_path):
@@ -101,7 +112,8 @@ def test_workspace_layout(tmp_path):
         page.reload()
         page.locator("#run:enabled").wait_for()
         page.locator("#preview img").wait_for()
-        assert page.locator("header #support").inner_text() == "CPU · Transformers"
+        assert page.locator("header #hardware").inner_text() == "CPU"
+        assert page.locator("header #method").inner_text() == "Transformers"
         page.locator("#limits").click()
         assert "PDF" in page.locator("#dialogBody").inner_text()
         page.locator("#close").click()

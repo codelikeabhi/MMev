@@ -729,12 +729,72 @@ footer span {
 }
 
 #activity {
+  flex: none;
   color: var(--muted);
   font-size: 13px;
 }
 #activity:has(#progress:empty):has(#support[hidden]) { display: none; }
 #activity:has(#progress:empty):has(#support[hidden]) + #manage { margin-left: auto; }
-#progress { color: var(--accent); }
+#support, #progress:not(:empty) {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  gap: 8px;
+  padding: 0 11px;
+  border-radius: 6px;
+  background: #f4f5f2;
+  color: #454641;
+  white-space: nowrap;
+}
+#support { anchor-name: --runtime; }
+#support:hover, #activity:has(:popover-open) #support { background: #ebede8; }
+#support > .icon { color: #426952; }
+#support span:last-child { display: flex; color: var(--muted); }
+#support span:last-child .icon { width: 14px; height: 14px; }
+#hardware { font-weight: 500; }
+#method {
+  border-left: 1px solid #cdcfca;
+  padding-left: 9px;
+  font: 12px/1.2 var(--mono);
+}
+#runtimeInfo {
+  width: min(310px, 100vw - 24px);
+  padding: 18px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 6px 28px #18191a1a;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+@supports (top: anchor(bottom)) {
+  #runtimeInfo {
+    position-anchor: --runtime;
+    inset: calc(anchor(bottom) + 10px) auto auto clamp(12px, anchor(center) - 155px, 100% - 322px);
+    margin: 0;
+  }
+}
+#runtimeInfo p { color: var(--muted); margin-top: 3px; }
+#runtimeInfo p + strong {
+  display: block;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+#progress:not(:empty) { color: var(--accent); background: #fff3ec; }
+#progress:not(:empty)::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 2px solid #efc6b5;
+  border-top-color: currentColor;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #progress:not(:empty)::before { animation: processing .85s linear infinite; }
+}
+@keyframes processing { to { transform: rotate(360deg); } }
 #progress:not(:empty) + #support { display: none; }
 #status.error {
   overflow-wrap: anywhere;
@@ -878,16 +938,7 @@ footer a > span { display: flex; margin: 0; }
 #modelError.pending { color:var(--ink); }
 @media (max-width: 830px) {
   nav a:last-child { margin-left:0; }
-  body header nav {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    height: auto;
-    min-height: 58px;
-    padding-block: 10px;
-    row-gap: 6px;
-  }
-  #manage { justify-self: end; max-width: 100%; }
-  #activity { order: 1; grid-column: 1 / -1; margin: 0; font-size: 12px; }
+  body header nav { gap: 10px; }
   footer { gap: 14px; justify-content: flex-start; }
   #engine { width: 100%; }
   .intro { margin-bottom: 10px; }
@@ -909,8 +960,22 @@ footer a > span { display: flex; margin: 0; }
   .starter .solid { width:100%; justify-content:center; }
   footer { font-size:12px; gap:10px 16px; }
 }
-@media (max-width: 540px) {
-  body header nav { grid-template-columns: auto minmax(0, 1fr) auto; }
+@media (max-width: 700px) {
+  #method, #support span:last-child { display: none; }
+}
+@media (max-width: 480px) {
+  #support, #progress:not(:empty) {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    font-size: 0;
+  }
+  #hardware { display: none; }
+  body header nav { gap: 8px; }
+}
+@media (max-width: 360px) {
+  nav a:last-child span { display: none; }
 }
 
 #bottom:has(#run[hidden]) { display:none; }
