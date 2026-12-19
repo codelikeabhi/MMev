@@ -31,10 +31,17 @@ The browser accepts up to four media files totalling 32 MiB. It reads the primar
 
 ## Reproduce
 
-Install MMev with PyTorch, ONNX, ONNX Runtime, Playwright, Pillow HEIF and imageio-ffmpeg. Use Chrome for the browser test. The [model export](../../benchmarks/export_media.py) takes a directory with `tinyclip/` containing the linked checkpoint, config and tokenizer, and `yamnet/` containing the pinned ONNX file. It uses the ESC-10 benchmark cache.
+The [browser test](../../benchmarks/browser_media.py) uses an installed copy of Chrome. It checks the mobile controls, downloads two public samples from the playground, generates the fixtures in a temporary folder, decodes them in Python and exercises the file picker and Run button. Pass `--esc-cache` to include the 80 held-out recordings. Omit it to run the format checks alone.
 
 ```sh
-python -m pip install -e . onnx onnxruntime playwright imageio-ffmpeg
+python -m pip install -e . playwright imageio-ffmpeg
+python benchmarks/browser_media.py --esc-cache .cache/bench
+```
+
+The [model export](../../benchmarks/export_media.py) takes a directory with `tinyclip/` containing the linked checkpoint, config and tokenizer, and `yamnet/` containing the pinned ONNX file. It uses the ESC-10 benchmark cache.
+
+```sh
+python -m pip install -e . onnx onnxruntime
 python benchmarks/export_media.py --source models --cache .cache/bench --out runs/media
 ```
 
