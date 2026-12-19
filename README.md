@@ -22,7 +22,11 @@ We exercised [31 file fixtures](results/v0.5.0/README.md) across the browser and
 
 ![Accuracy by source across 656 clean transfer-v4 test decisions](results/transfer-v4/test.svg)
 
-On the **test** split, MMev with Qwen3.5 9B and a calendar calculation scored **508/656 (77.44%)**. Kev reported 69.66% for 0.8B and 83.84–88.87% for its larger models. Jev appears in the separate [development comparison](results/transfer-v4/README.md#development-comparison). We have no matched Jev or Google Decisions test score. [See the test protocol, baselines and uncertainty](results/transfer-v4/README.md).
+**MMev scored 555/656 (84.60%) on transfer-v4 test**, up from 508/656 (77.44%) with the same frozen Qwen3.5 9B model and calendar helper. An optional [policy interpreter](mmev/policy.py) fixed 51 decisions and broke four. On rules with exceptions, accuracy went from 13/32 to 32/32. Scores on the six general language tasks stayed the same.
+
+Kev reported **550** correct for 4B, **559** for 9B and **583** for 27B. MMev used extra inference for policy translation and we had already seen the baseline test results. These counts alone cannot establish a reliable lead over Kev 4B. Jev has a separate [development comparison](results/transfer-v4/README.md#development-comparison). We have no matched Jev or Google Decisions test score.
+
+[Try a policy in Python](results/transfer-v4/README.md#try-a-policy) · [Inspect the paired test results, calibration and second benchmark](results/transfer-v4/README.md#policy-results)
 
 ### How much of a model does a decision need?
 
@@ -313,6 +317,8 @@ The [Kev-0.8B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d
 
 ## Research credits
 
+- [Gao et al., PAL](https://proceedings.mlr.press/v202/gao23f.html) inspired splitting language interpretation from computation. For policy decisions, Qwen proposes one conditional expression. [MMev](mmev/policy.py) checks the fields, operations and outcome names, then computes the answer with a restricted interpreter.
+- [Kev’s evaluation suites](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/evals) supply the transfer-v4, decision-v2 and devtools-v1 examples. We use its adaptation of [NVIDIA When2Call](https://huggingface.co/datasets/nvidia/When2Call) to test when an assistant should use a tool or request more information.
 - [Wu et al., TinyCLIP](https://arxiv.org/abs/2309.12314) supplies the compact vision and text encoders. We [export the two towers](benchmarks/export_media.py) and compare descriptions with pooled visual features from photos, rendered pages and video frames.
 - [Google’s YAMNet](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet) supplies the audio embeddings through [mydubber-org’s ONNX conversion](https://huggingface.co/mydubber-org/yamnet-onnx/tree/fc1697c7001385c7aead5a7411cf0474a4812a5d). We fit the browser readout on ESC-10 folds 1–4.
 - The [Google Decisions media table](https://aistudio.google.com/docs/decisions-api#media) informed the file format tests. [Browser credits](https://codelikeabhi.github.io/MMev/media/credits.txt) cover the weights, sample files, PDF.js, HEIC decoder, FFmpeg and runtime licenses.

@@ -1,0 +1,329 @@
+{
+  "suite": "kev-transfer-test",
+  "sha256": "c30a91274f9b483aac9e4f02ada5dea953b3f1a2829456e0bc07806c4e73b517",
+  "baseline": {
+    "records": 764,
+    "groups": 544,
+    "clean_ci95": [
+      0.7395348837209302,
+      0.8087780240794211
+    ],
+    "variants": {
+      "clean": {
+        "questions": 656,
+        "correct": 508,
+        "accuracy": 0.774390243902439,
+        "brier": 0.30564461751566036,
+        "nll": 0.5650632656435557,
+        "ece": 0.08067102798193007
+      },
+      "none_absent": {
+        "questions": 36,
+        "correct": 25,
+        "accuracy": 0.6944444444444444,
+        "brier": 0.3743601643394224,
+        "nll": 0.6627442677819921,
+        "ece": 0.17546001796962887
+      },
+      "none_present": {
+        "questions": 36,
+        "correct": 24,
+        "accuracy": 0.6666666666666666,
+        "brier": 0.41123749418405375,
+        "nll": 0.9311342458573141,
+        "ece": 0.1465455206938153
+      },
+      "permuted": {
+        "questions": 36,
+        "correct": 27,
+        "accuracy": 0.75,
+        "brier": 0.29870706529354585,
+        "nll": 0.6768928983314573,
+        "ece": 0.11325117750486927
+      }
+    },
+    "tasks": {
+      "composition_final_combination": {
+        "questions": 32,
+        "correct": 22,
+        "accuracy": 0.6875,
+        "brier": 0.38300731424130574,
+        "nll": 0.5792966698440409,
+        "ece": 0.15066646150320573
+      },
+      "composition_final_exception": {
+        "questions": 32,
+        "correct": 13,
+        "accuracy": 0.40625,
+        "brier": 0.7605155551691704,
+        "nll": 1.0440817861409588,
+        "ece": 0.3901963182775793
+      },
+      "composition_final_negation": {
+        "questions": 32,
+        "correct": 18,
+        "accuracy": 0.5625,
+        "brier": 0.5495709243049638,
+        "nll": 0.7555173864594893,
+        "ece": 0.20918693361418148
+      },
+      "contrastive_authorization": {
+        "questions": 40,
+        "correct": 40,
+        "accuracy": 1.0,
+        "brier": 0.0015936461917630685,
+        "nll": 0.020099303133150028,
+        "ece": 0.019687544844297803
+      },
+      "contrastive_deadline": {
+        "questions": 40,
+        "correct": 27,
+        "accuracy": 0.675,
+        "brier": 0.401818990500667,
+        "nll": 0.761617563243378,
+        "ece": 0.13217105840445398
+      },
+      "emotion": {
+        "questions": 80,
+        "correct": 45,
+        "accuracy": 0.5625,
+        "brier": 0.6145829752681039,
+        "nll": 1.425386304115403,
+        "ece": 0.23114918553675734
+      },
+      "mmlu": {
+        "questions": 80,
+        "correct": 60,
+        "accuracy": 0.75,
+        "brier": 0.3271900358984049,
+        "nll": 0.6677595611737234,
+        "ece": 0.07902955506893108
+      },
+      "paws": {
+        "questions": 80,
+        "correct": 70,
+        "accuracy": 0.875,
+        "brier": 0.20153520892713273,
+        "nll": 0.3888150130460414,
+        "ece": 0.04733731790361141
+      },
+      "qnli": {
+        "questions": 80,
+        "correct": 71,
+        "accuracy": 0.8875,
+        "brier": 0.16218483023156366,
+        "nll": 0.3056799342784041,
+        "ece": 0.039993048341281846
+      },
+      "sciq": {
+        "questions": 80,
+        "correct": 80,
+        "accuracy": 1.0,
+        "brier": 0.000663544779363064,
+        "nll": 0.0065884237471925565,
+        "ece": 0.006365169874831915
+      },
+      "tweet_offensive": {
+        "questions": 80,
+        "correct": 62,
+        "accuracy": 0.775,
+        "brier": 0.32118543269145583,
+        "nll": 0.4968727717503329,
+        "ece": 0.09686780981718204
+      }
+    }
+  },
+  "candidate": {
+    "records": 764,
+    "groups": 544,
+    "clean_ci95": [
+      0.8136645962732919,
+      0.8763549229898278
+    ],
+    "variants": {
+      "clean": {
+        "questions": 656,
+        "correct": 555,
+        "accuracy": 0.8460365853658537,
+        "brier": 0.2245084955788229,
+        "nll": 0.4552429168590304,
+        "ece": 0.05025122446232194
+      },
+      "none_absent": {
+        "questions": 36,
+        "correct": 25,
+        "accuracy": 0.6944444444444444,
+        "brier": 0.3743601643394224,
+        "nll": 0.6627442677819921,
+        "ece": 0.17546001796962887
+      },
+      "none_present": {
+        "questions": 36,
+        "correct": 24,
+        "accuracy": 0.6666666666666666,
+        "brier": 0.41123749418405375,
+        "nll": 0.9311342458573141,
+        "ece": 0.1465455206938153
+      },
+      "permuted": {
+        "questions": 36,
+        "correct": 27,
+        "accuracy": 0.75,
+        "brier": 0.29870706529354585,
+        "nll": 0.6768928983314573,
+        "ece": 0.11325117750486927
+      }
+    },
+    "tasks": {
+      "composition_final_combination": {
+        "questions": 32,
+        "correct": 31,
+        "accuracy": 0.96875,
+        "brier": 0.06059651333753414,
+        "nll": 0.1394330324288151,
+        "ece": 0.004981884057971064
+      },
+      "composition_final_exception": {
+        "questions": 32,
+        "correct": 32,
+        "accuracy": 1.0,
+        "brier": 0.0026254988447805155,
+        "nll": 0.03690455693545098,
+        "ece": 0.03623188405797108
+      },
+      "composition_final_negation": {
+        "questions": 32,
+        "correct": 24,
+        "accuracy": 0.75,
+        "brier": 0.4663936147868094,
+        "nll": 0.8571323608823639,
+        "ece": 0.21376811594202888
+      },
+      "contrastive_authorization": {
+        "questions": 40,
+        "correct": 40,
+        "accuracy": 1.0,
+        "brier": 0.0015936461917630685,
+        "nll": 0.020099303133150028,
+        "ece": 0.019687544844297803
+      },
+      "contrastive_deadline": {
+        "questions": 40,
+        "correct": 40,
+        "accuracy": 1.0,
+        "brier": 0.0019691241335853867,
+        "nll": 0.03690455693545098,
+        "ece": 0.0362318840579711
+      },
+      "emotion": {
+        "questions": 80,
+        "correct": 45,
+        "accuracy": 0.5625,
+        "brier": 0.6145829752681039,
+        "nll": 1.425386304115403,
+        "ece": 0.23114918553675734
+      },
+      "mmlu": {
+        "questions": 80,
+        "correct": 60,
+        "accuracy": 0.75,
+        "brier": 0.3271900358984049,
+        "nll": 0.6677595611737234,
+        "ece": 0.07902955506893108
+      },
+      "paws": {
+        "questions": 80,
+        "correct": 70,
+        "accuracy": 0.875,
+        "brier": 0.20153520892713273,
+        "nll": 0.3888150130460414,
+        "ece": 0.04733731790361141
+      },
+      "qnli": {
+        "questions": 80,
+        "correct": 71,
+        "accuracy": 0.8875,
+        "brier": 0.16218483023156366,
+        "nll": 0.3056799342784041,
+        "ece": 0.039993048341281846
+      },
+      "sciq": {
+        "questions": 80,
+        "correct": 80,
+        "accuracy": 1.0,
+        "brier": 0.000663544779363064,
+        "nll": 0.0065884237471925565,
+        "ece": 0.006365169874831915
+      },
+      "tweet_offensive": {
+        "questions": 80,
+        "correct": 62,
+        "accuracy": 0.775,
+        "brier": 0.32118543269145583,
+        "nll": 0.4968727717503329,
+        "ece": 0.09686780981718204
+      }
+    }
+  },
+  "comparison": {
+    "changed": 55,
+    "fixed": 51,
+    "broken": 4,
+    "delta_ci95": [
+      0.0422311580882353,
+      0.10294169501368952
+    ]
+  },
+  "complete_groups": {
+    "groups": 64,
+    "baseline": 30,
+    "candidate": 61
+  },
+  "distinct_inputs": {
+    "baseline": {
+      "questions": 632,
+      "correct": 494,
+      "accuracy": 0.7816455696202531,
+      "brier": 0.2978379041530201,
+      "nll": 0.5589956833054314,
+      "ece": 0.07690195078179955
+    },
+    "candidate": {
+      "questions": 632,
+      "correct": 533,
+      "accuracy": 0.8433544303797469,
+      "brier": 0.22706394968338112,
+      "nll": 0.46074655326186365,
+      "ece": 0.05037083617828242
+    },
+    "comparison": {
+      "changed": 45,
+      "fixed": 42,
+      "broken": 3,
+      "delta_ci95": [
+        0.03864734299516908,
+        0.08661417322834646
+      ]
+    }
+  },
+  "confidence_from_transfer_dev": 0.9637681159420289,
+  "clean_rules": 136,
+  "correct_rules": 127,
+  "temperature_from_transfer_dev": 1.7916781535177264,
+  "baseline_calibrated": {
+    "questions": 656,
+    "correct": 508,
+    "accuracy": 0.774390243902439,
+    "brier": 0.29191769197934736,
+    "nll": 0.5218811955207565,
+    "ece": 0.04216801807920897
+  },
+  "candidate_calibrated": {
+    "questions": 656,
+    "correct": 555,
+    "accuracy": 0.8460365853658537,
+    "brier": 0.21988117161289492,
+    "nll": 0.4277318358286565,
+    "ece": 0.03521176591975473
+  }
+}

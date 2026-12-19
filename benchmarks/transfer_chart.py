@@ -91,18 +91,20 @@ def references(download):
     return dict(revision=KEV_REV, suite=suite, development=dev, test=test)
 
 
-def draw(ref, gemma, qwen, split):
+def draw(ref, gemma, qwen, policy, split):
     test = split == "test"
     suite = "kev-transfer-test" if test else "kev-transfer-dev"
     if split not in ("development", "test") or any(
-        r["suite"] != suite or r["sha256"] != SUITES[suite][1] for r in (gemma, qwen)
+        r["suite"] != suite or r["sha256"] != SUITES[suite][1] for r in (gemma, qwen, policy)
     ):
         raise ValueError("Mismatched transfer split")
+    if policy["baseline"] != qwen["calendar"]:
+        raise ValueError("Mismatched policy baseline")
     sources = TEST_SOURCES if test else SOURCES
-    labels = ["Gemma", "Qwen", "Qwen + days", "Kev 0.8B", "Kev 4B", "Kev 9B", "Kev 27B"]
+    labels = ["Gemma", "Qwen", "+ days", "+ rules", "Kev 0.8B", "Kev 4B", "Kev 9B", "Kev 27B"]
     if not test:
         labels.append("Jev")
-    local = [gemma["baseline"], qwen["baseline"], qwen["calendar"]]
+    local = [gemma["baseline"], qwen["baseline"], qwen["calendar"], policy["candidate"]]
     models = [ref[split][k] for k in RELEASES]
     if not test:
         models.append(ref[split]["jev"])
@@ -135,7 +137,7 @@ def draw(ref, gemma, qwen, split):
     text(223, 126, "n", 14, align="end")
     for x, title, c in [
         (254, "MMev · measured here", "#b73b10"),
-        (274 + 3 * width, "Published by Kev", "#414141"),
+        (260 + len(local) * width, "Published by Kev", "#414141"),
     ]:
         text(x, 107, title, 13, c, 600)
     for j, title in enumerate(labels):
@@ -162,16 +164,17 @@ def draw(ref, gemma, qwen, split):
         for j, val in enumerate(scores):
             x = start + width * j
             best = round(n * val) == round(n * max(scores))
-            if j < 3:
+            if j < len(local):
+                fill = "#ffdecc" if j == len(local) - 1 else "#fff1eb"
                 out.append(
-                    f'<rect x="{x - (width - 3) // 2}" y="{y - 24}" width="{width - 3}" height="35" fill="#fff1eb"/>'
+                    f'<rect x="{x - (width - 3) // 2}" y="{y - 24}" width="{width - 3}" height="35" fill="{fill}"/>'
                 )
             text(
                 x,
                 y,
                 f"{100 * val:.1f}",
                 16,
-                "#ac340e" if j < 3 else "#151515",
+                "#912b09" if j < len(local) else "#151515",
                 700 if best or total else 400,
                 "middle",
             )
@@ -188,7 +191,7 @@ def draw(ref, gemma, qwen, split):
     text(
         32,
         661,
-        "Gemma 4 E2B IT  /  Qwen3.5 9B 4-bit  /  Qwen + days adds the calendar difference for inputs with two explicit dates.",
+        "Gemma 4 E2B IT  /  Qwen3.5 9B 4-bit  /  + days adds calendar arithmetic to Qwen  /  + rules also interprets translated policies.",
         14,
         "#474747",
     )
@@ -215,7 +218,7 @@ def main():
     for split, suffix in [("development", "dev"), ("test", "test")]:
         reports = [
             json.loads((OUTPUT / f"{engine}-{suffix}.json").read_text())
-            for engine in ("gemma", "qwen")
+            for engine in ("gemma", "qwen", "policy")
         ]
         (OUTPUT / f"{split}.svg").write_text(draw(ref, *reports, split))
 

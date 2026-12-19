@@ -65,8 +65,8 @@ SUITES = {
 }
 
 
-def _records(suite, cache, *, esc_fold=1):
-    url, digest = SUITES[suite]
+def pinned_data(suite, cache, url, digest):
+    """Read the same versioned bytes whether the dataset is cached or downloaded."""
     path = cache / (suite + Path(url).suffix)
     if path.exists():
         data = path.read_bytes()
@@ -78,6 +78,11 @@ def _records(suite, cache, *, esc_fold=1):
     if not path.exists():
         cache.mkdir(exist_ok=True, parents=True)
         path.write_bytes(data)
+    return data
+
+
+def _records(suite, cache, *, esc_fold=1):
+    data = pinned_data(suite, cache, *SUITES[suite])
     if suite == "esc10":
         rows = csv.DictReader(data.decode().splitlines())
         return [

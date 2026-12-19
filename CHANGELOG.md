@@ -1,5 +1,10 @@
 # Release history
 
+## Unreleased
+
+- Add opt-in policy translation for the local Qwen MLX scorer. Compare rule decisions and fallbacks on [transfer-v4 and decision-v2](results/transfer-v4/README.md), including calibration, distinct inputs and paired uncertainty.
+- Test how explicit tool requirements affect the next action on Kev’s When2Call sample.
+
 ## [0.5.0](https://github.com/codelikeabhi/MMev/releases/tag/v0.5.0) · 2026-12-19
 
 - Run image, video, audio, PDF and text decisions [in the browser](https://codelikeabhi.github.io/MMev/). Try sample files, edit visual descriptions, inspect results as JSON or upload several media files together.
