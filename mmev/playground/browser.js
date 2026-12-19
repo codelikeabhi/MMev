@@ -74,6 +74,40 @@ function classify(features, labels, head) {
     ),
   };
 }
+async function stageBytes(end, progress) {
+  const response = await fetch("./assets/stage-" + end + ".onnx");
+  if (!response.ok)
+    throw new Error(
+      "Could not load layer " + end + ". Check the connection and retry.",
+    );
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0,
+    last = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    size += value.length;
+    if (size - last > 500000) {
+      progress(
+        "Loading through layer " +
+          end +
+          " · " +
+          (size / 1e6).toFixed(1) +
+          " MB received for this stage",
+      );
+      last = size;
+    }
+  }
+  const buf = new Uint8Array(size);
+  let pos = 0;
+  for (const chunk of chunks) {
+    buf.set(chunk, pos);
+    pos += chunk.length;
+  }
+  return buf;
+}
 export async function predict(task, text, compare, progress) {
   const { ids, truncated } = tokens(text);
   const spec = tasks[task];
@@ -93,7 +127,7 @@ export async function predict(task, text, compare, progress) {
     if (!sessions.has(end)) {
       progress("Loading model through layer " + end + "…");
       const session = await ort.InferenceSession.create(
-        "./assets/stage-" + end + ".onnx",
+        await stageBytes(end, progress),
         { executionProviders: ["wasm"] },
       );
       sessions.set(end, session);

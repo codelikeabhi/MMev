@@ -113,4 +113,8 @@ def test_playground_assets():
     assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
     assert "/v1/decisions" in client.get("/app.js").text
     assert client.get("/style.css").headers["content-type"].startswith("text/css")
+    assert client.get("/mark.svg").headers["content-type"].startswith("image/svg+xml")
+    for name in ("space-grotesk", "plex-mono"):
+        assert client.get(f"/fonts/{name}.woff2").content.startswith(b"wOF2")
+        assert "SIL OPEN FONT LICENSE" in client.get(f"/fonts/{name}-LICENSE.txt").text.upper()
     assert client.get("/server.py").status_code == 404

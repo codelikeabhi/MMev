@@ -1,15 +1,26 @@
+@font-face {
+  font-family: Space;
+  src: url("./fonts/space-grotesk.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Plex;
+  src: url("./fonts/plex-mono.woff2") format("woff2");
+  font-display: swap;
+}
 :root {
-  --ink: #191b18;
-  --muted: #64665d;
-  --paper: #faf9f4;
-  --line: #d6d6cb;
+  --ink: #18191a;
+  --muted: #5e6163;
+  --paper: #fff;
+  --line: #dadbdd;
   --orange: #e64c23;
-  --mono: "SF Mono", Consolas, monospace;
-  --serif: "Iowan Old Style", "Georgia", serif;
+  --mono: "Plex", monospace;
+  --display: "Space", Arial, sans-serif;
   background: var(--paper);
   color: var(--ink);
   font:
-    15px/1.5 "Helvetica Neue",
+    16px/1.45 "Helvetica Neue",
     Helvetica,
     Arial,
     sans-serif;
@@ -87,6 +98,7 @@ nav {
   border-bottom: 1.5px solid var(--ink);
 }
 .brand {
+  font-family: var(--display);
   font-size: 1.8rem;
   line-height: 1;
   font-weight: 750;
@@ -133,15 +145,15 @@ footer {
   flex-wrap: wrap;
 }
 #tasks button {
-  padding: 9px 15px;
+  padding: 8px 13px;
   font-weight: 500;
   color: var(--muted);
   border: 1px solid transparent;
-  border-radius: 3px;
+  border-radius: 1px;
 }
 #tasks button:hover,
 .recent:hover {
-  background: #efeee6;
+  background: #f2f3f3;
 }
 #tasks button[aria-pressed="true"] {
   color: var(--ink);
@@ -171,7 +183,7 @@ output,
   content: "";
   width: 7px;
   height: 7px;
-  background: #407151;
+  background: var(--orange);
   display: inline-block;
   margin: 0 9px 1px 0;
 }
@@ -188,7 +200,7 @@ output,
   min-width: 0;
 }
 .head {
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--ink);
   height: 53px;
 }
 h2,
@@ -212,8 +224,8 @@ h1 label,
 .blank h3,
 .profile strong {
   display: block;
-  font: normal clamp(2rem, 3.05vw, 2.95rem) / 1.09 var(--serif);
-  letter-spacing: -0.044em;
+  font: 530 clamp(2.1rem, 3.7vw, 3.6rem) / 1.02 var(--display);
+  letter-spacing: -0.055em;
   overflow-wrap: anywhere;
 }
 h1 label {
@@ -240,15 +252,15 @@ h1 label {
 }
 #input {
   display: block;
-  background: #fffefa;
-  border: 1px solid #bcbdb4;
+  background: #fafafa;
+  border: 1px solid #d7d8d9;
   border-radius: 2px;
   padding: 18px;
   width: 100%;
   resize: vertical;
   font-size: 1.15rem;
   line-height: 1.56;
-  min-height: 142px;
+  min-height: 132px;
 }
 #input:focus {
   outline: 1px solid var(--ink);
@@ -331,7 +343,7 @@ input {
   margin: 23px 0 10px;
   font-weight: 550;
   text-align: left;
-  border-radius: 3px;
+  border-radius: 1px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -364,7 +376,7 @@ input {
   flex-wrap: wrap;
 }
 .profile strong {
-  font-size: clamp(3.1rem, 5.5vw, 5.3rem);
+  font-size: clamp(3.2rem, 5.7vw, 5.8rem);
   letter-spacing: -0.06em;
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -405,7 +417,7 @@ input {
 }
 .graph i {
   width: 100%;
-  background: #c8c9bc;
+  background: #c6c8c9;
   pointer-events: none;
 }
 .graph .highlight i {
@@ -472,12 +484,12 @@ input {
 }
 .bar {
   height: 6px;
-  background: #e5e5db;
+  background: #e6e7e8;
   margin-top: 5px;
 }
 .bar i {
   display: block;
-  background: #a6a99d;
+  background: #999c9f;
   height: 100%;
 }
 .bar .best {
@@ -573,8 +585,8 @@ input {
 .question input,
 .question textarea,
 .question select {
-  background: #fffefa;
-  border: 1px solid #c4c5b9;
+  background: #fafafa;
+  border: 1px solid #d7d8d9;
   border-radius: 2px;
   padding: 9px;
 }
@@ -691,5 +703,44 @@ pre {
   }
   .head {
     flex-wrap: wrap;
+  }
+}
+
+#tasks button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+#input {
+  max-height: 480px;
+}
+#notice {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+#form[aria-busy] .run {
+  cursor: progress;
+}
+.run:after {
+  font-family: var(--mono);
+}
+.keyboard {
+  font: 12px var(--mono);
+}
+#tasks button {
+  font-size: 0.91rem;
+}
+@media (max-width: 540px) {
+  #tasks button {
+    font-size: 0.8rem;
+    padding-inline: 6px;
+  }
+  .chip {
+    font-size: 0.73rem;
+  }
+  .profile h3 {
+    gap: 10px;
+  }
+  .graph {
+    grid-template-columns: 34px repeat(12, 1fr);
   }
 }

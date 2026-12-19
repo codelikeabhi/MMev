@@ -14,7 +14,7 @@ Ask yes/no, multiple-choice and scoring questions about text, images, PDFs, audi
 
 ### How much of a model does a decision need?
 
-MMev learns one stopping layer per classification task. Try your own English text in the browser and enable **Also run all 12 layers** to inspect a disagreement. The first decision downloads roughly 62–73 MB of model and runtime files, depending on the task. Inference runs on your device without an account or API key.
+MMev learns one stopping layer per classification task. Try your own English text in the browser and enable **Also run all 12 layers** to inspect a disagreement. The first decision downloads roughly 63–73 MB of model and runtime files, depending on the task. Inference runs on your device without an account or API key. Press **Ctrl / ⌘ + Enter** to run again.
 
 | External test | Selected exit | Accuracy | Full depth | Fixed / broken |
 | --- | ---: | ---: | ---: | ---: |
@@ -321,6 +321,8 @@ The measurements in this repository come from MMev runs. The following work info
 | [Koehn, Statistical Significance Tests for Machine Translation Evaluation](https://aclanthology.org/W04-3250/) and [Loy & Korobova, Bootstrapping Clustered Data in R](https://journal.r-project.org/articles/RJ-2023-015/) | We estimate paired accuracy differences by resampling whole source recordings or images, retaining all questions within a group. MMev uses a NumPy percentile bootstrap. | [Audio comparison](benchmarks/esc10.py) and [image comparison](benchmarks/choice_order.py) |
 
 [Karol J. Piczak's ESC dataset](https://github.com/karolpiczak/ESC-50) supplies the recordings and source-grouped folds. The [ESC-10 subset](https://github.com/karolpiczak/ESC-50/blob/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/LICENSE) carries CC BY 3.0 terms. The [VisualDecisionBench authors](https://huggingface.co/datasets/Valen-Team/VisualDecisionBench) supply images, questions and target distributions. [Gemma 4 E2B IT](https://huggingface.co/google/gemma-4-E2B-it) supplies the frozen backbone. The compact readout, packed scoring implementation and release measurements are specific to this project.
+
+The playground uses [Space Grotesk](mmev/playground/fonts/space-grotesk-LICENSE.txt) and [IBM Plex Mono](mmev/playground/fonts/plex-mono-LICENSE.txt) under the SIL Open Font License. Both fonts are served locally.
 
 ## License
 

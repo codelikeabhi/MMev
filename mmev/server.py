@@ -6,6 +6,7 @@ from threading import Lock
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from .schema import DecisionRequest, Result
 
@@ -24,6 +25,8 @@ def create_app(model) -> FastAPI:
                 "media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
             },
         )
+
+    app.mount("/fonts", StaticFiles(directory=assets / "fonts"))
 
     @app.get("/mark.svg", include_in_schema=False)
     def mark():

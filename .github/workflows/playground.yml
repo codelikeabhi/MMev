@@ -22,7 +22,7 @@ jobs:
         run: |
           set -eu
           mkdir site
-          cp mmev/playground/* site/
+          cp -R mmev/playground/* site/
           sed -i 's/data-mode="server"/data-mode="browser"/' site/index.html
           curl --fail --location --retry 3 -o model.zip https://github.com/codelikeabhi/MMev/releases/download/v0.4.0/browser-assets-v1.zip
           echo '7c9588055caa74d94a3da528b08dd88dcec8eec27550bb2f8e1e86feafabcff7  model.zip' | sha256sum -c -

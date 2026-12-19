@@ -12,6 +12,18 @@ const button = (label, action, cls) => {
   b.onclick = action;
   return b;
 };
+document.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Enter" &&
+    (event.metaKey || event.ctrlKey) &&
+    !$("run").disabled &&
+    !$("dialog").open
+  ) {
+    event.preventDefault();
+    $("form").requestSubmit();
+  }
+});
+$("run").title = "Run with Ctrl or Command + Enter";
 const percent = (x) => (x * 100).toFixed(1) + "%";
 const examples = browser
   ? [
