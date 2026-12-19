@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <title>Multimodal decisions · MMev</title>
+    <title>Multimodal Decisions · MMev</title>
     <link rel="icon" href="./mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./workspace.css" />
@@ -29,16 +29,16 @@
     </header>
     <main>
       <section class="intro">
-        <h1>Multimodal decisions</h1>
+        <h1>Multimodal Decisions</h1>
         <p id="lead">
           Ask independent questions about the same files and compare the
           answers.
         </p>
       </section>
-      <div id="examples" role="group" aria-label="File examples"></div>
+      <div id="examples" hidden role="group" aria-label="File examples"></div>
       <section id="loadPanel" hidden>
         <div>
-          <strong>Run the full model locally</strong>
+          <strong>Run the Full Model Locally</strong>
           <p>
             Gemma 4 E2B reads files and questions together. First use downloads
             about 10.3 GB unless a local checkpoint is available. Leave this
@@ -48,7 +48,13 @@
         <button id="load" class="solid" data-icon="run">Load Gemma</button>
       </section>
       <p id="fatal" role="alert"></p>
-      <div id="workspace">
+      <div id="activity">
+        <span id="status" role="status"></span>
+        <button id="jump" type="button" hidden data-icon="run">
+          <span id="readyCount"></span>
+        </button>
+      </div>
+      <div id="workspace" hidden>
         <form id="composer">
           <div class="sectionHead">
             <h2>Evidence</h2>
@@ -91,24 +97,26 @@
               Question
             </button>
           </div>
-          <div id="questions"></div>
+          <div id="questions" role="group" tabindex="-1" aria-label="Questions"></div>
           <div id="bottom">
             <button type="submit" class="solid" id="run" disabled>Run</button>
             <span id="shortcut">Ctrl / ⌘ + Enter</span>
-            <span id="status" role="status"></span>
           </div>
         </form>
-        <section id="results">
+        <section id="results" tabindex="-1" aria-label="Results">
           <div id="tabs">
             <button id="answersTab" aria-pressed="true">Answers</button>
             <button id="checksTab" disabled>Checks</button>
             <button id="jsonTab" data-icon="code" disabled>JSON</button>
             <button id="history" data-icon="history" hidden>History</button>
           </div>
-          <div id="resultsBody" aria-live="polite">
-            <div id="meta"></div>
+          <div id="resultsBody">
+            <div id="meta" role="status" aria-atomic="true"></div>
             <div id="out"></div>
           </div>
+          <button id="backToQuestions" type="button" data-icon="run">
+            Back to questions
+          </button>
           <div id="review" hidden>
             <label for="threshold"
               >Review below <output id="pct">80%</output></label

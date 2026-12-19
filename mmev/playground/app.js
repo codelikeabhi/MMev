@@ -30,7 +30,12 @@ const post = (data) => ({
   body: JSON.stringify(data),
 });
 async function fetchOK(path, init) {
-  const r = await fetch(path, init);
+  let r;
+  try {
+    r = await fetch(path, init);
+  } catch {
+    throw new Error("Cannot reach MMev. Check that the local server is running, then try again.");
+  }
   if (!r.ok) {
     const { detail } = await r.json().catch(() => ({}));
     throw new Error(
@@ -63,6 +68,8 @@ const packed = () => model?.packed && !model.balance_choices;
 function notice(message = "", error = false) {
   $("status").textContent = message;
   $("status").className = error ? "error" : "";
+  $("jump").hidden = !!message || busy || !active;
+  if (error) $("status").scrollIntoView({ block: "nearest" });
 }
 function invalidate() {
   dirty = true;
@@ -86,12 +93,13 @@ function count() {
 }
 async function working(fn) {
   if (busy) return;
+  const previous = document.activeElement;
   busy = true;
   for (const id of ["composer", "examples", "tabs", "out", "loadPanel"])
     $(id).inert = true;
   $("workspace").setAttribute("aria-busy", "true");
   $("run").disabled = true;
-  notice();
+  notice("Working locally…");
   try {
     await fn();
   } catch (e) {
@@ -102,6 +110,9 @@ async function working(fn) {
       $(id).inert = false;
     $("workspace").removeAttribute("aria-busy");
     count();
+    if (!$("status").classList.contains("error")) notice();
+    if (document.activeElement === document.body && previous?.isConnected)
+      previous.focus({preventScroll:true});
   }
 }
 function modal(title, ...children) {
@@ -278,11 +289,12 @@ async function preview(file, page = 1, decoded = false) {
   }
 }
 function upload(incoming, extra) {
-  if (busy || !incoming.length) return;
+  if (busy || !model || !incoming.length) return;
   const next = [...(extra ? files : []), ...incoming];
-  if (next.some((f) => !Object.hasOwn(formats, ext(f)) || !f.size))
+  const invalid = next.find((f) => !Object.hasOwn(formats, ext(f)) || !f.size);
+  if (invalid)
     return notice(
-      "Choose a supported, nonempty file. See Formats & limits.",
+      invalid.name + (invalid.size ? " is unsupported. See Formats & limits for accepted files." : " is empty. Choose a file with content."),
       true,
     );
   if (
@@ -553,6 +565,7 @@ function setMode(next) {
     b.setAttribute("aria-pressed", b.dataset.mode === mode);
 }
 function choose(name, run, filenames) {
+  if (dirty && !active && !window.confirm("Replace your files and unsaved edits with " + (run ? "this previous run" : "the " + presets[name].label + " example") + "?")) return;
   working(async () => {
     const task = presets[name];
     const next =
@@ -614,8 +627,10 @@ function answerCard(key, answer) {
         "Expected " + answer.score.toFixed(2) + " / " + (items.length - 1),
       ),
     );
-  if (confidence * 100 < Number($("threshold").value))
-    info.append(el("span", "Review", "flag"));
+  const flag = el("span", "Review", "flag");
+  flag.dataset.confidence = confidence * 100;
+  flag.hidden = confidence * 100 >= Number($("threshold").value);
+  info.append(flag);
   for (const [label, p] of items) {
     const line = el("div", undefined, "prob");
     const track = el("span", undefined, "track");
@@ -635,6 +650,8 @@ function render(next = "answers") {
     $(name + "Tab").disabled = !active && name !== "answers";
   }
   $("history").hidden = !runs.length;
+  $("backToQuestions").hidden = !active;
+  $("jump").hidden = busy || !active || !!$("status").textContent;
   $("review").hidden = !active || tab !== "answers";
   $("pct").textContent = $("threshold").value + "%";
   const out = $("out"),
@@ -655,6 +672,7 @@ function render(next = "answers") {
   }
   const { result, ms, questions } = active;
   const n = Object.keys(questions).length;
+  $("readyCount").textContent = "View " + n + (n === 1 ? " answer" : " answers");
   const tokens = result.usage?.total_input_tokens;
   meta.append(
     el(
@@ -682,7 +700,11 @@ function render(next = "answers") {
           await navigator.clipboard.writeText(raw);
           copy.replaceChildren(icon("check"), "Copied");
         } catch {
-          copy.textContent = "Select the text to copy";
+          const range = document.createRange();
+          range.selectNodeContents(out.querySelector("pre"));
+          window.getSelection()?.removeAllRanges();
+          window.getSelection()?.addRange(range);
+          copy.textContent = "Text selected for copying";
         }
       },
       "copy",
@@ -725,7 +747,21 @@ function render(next = "answers") {
     out.append(tools);
   }
 }
-$("threshold").oninput = () => render();
+$("threshold").oninput = () => {
+  const cutoff = Number($("threshold").value);
+  $("pct").textContent = cutoff + "%";
+  for (const flag of $("out").querySelectorAll("[data-confidence]"))
+    flag.hidden = Number(flag.dataset.confidence) >= cutoff;
+};
+function jumpTo(id) {
+  $(id).focus({ preventScroll: true });
+  $(id).scrollIntoView({ block: "start" });
+}
+$("jump").onclick = () => {
+  if (tab !== "answers") render();
+  jumpTo("results");
+};
+$("backToQuestions").onclick = () => jumpTo("questions");
 for (const tabName of ["answers", "checks", "json"])
   $(tabName + "Tab").onclick = () => render(tabName);
 $("history").onclick = () => {
@@ -796,7 +832,7 @@ $("composer").onsubmit = (e) => {
   if (!model || busy) return;
   working(async () => {
     await predict();
-    if (matchMedia("(max-width: 830px)").matches) $("results").scrollIntoView();
+    if (matchMedia("(max-width: 830px)").matches) jumpTo("results");
   });
 };
 document.addEventListener("keydown", (e) => {
@@ -1216,5 +1252,6 @@ async function init() {
   await ready(info);
 }
 init().catch((e) => {
-  $("fatal").textContent = e.message;
+  $("model").textContent = "Connection failed";
+  $("fatal").replaceChildren(e.message + " ", button("Retry", () => location.reload(), "reset"));
 });

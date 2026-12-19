@@ -142,7 +142,6 @@ small {
 }
 #drop {
   border: 1px solid var(--line);
-  border-radius: 4px;
   overflow: hidden;
 }
 #drop.over {
@@ -176,7 +175,6 @@ small {
 .pager {
   position: absolute;
   background: white;
-  border-radius: 4px;
   padding: 7px;
   line-height: 1;
   box-shadow: 0 1px 4px #0002;
@@ -296,7 +294,6 @@ small {
 .solid {
   background: var(--ink);
   padding: 11px 17px;
-  border-radius: 4px;
   color: white;
   font-size: 14px;
   font-weight: 500;
@@ -394,7 +391,6 @@ small {
   font-size: 11px;
   margin: 6px 0 0;
   padding: 1px 6px;
-  border-radius: 2px;
   background: #fff0e8;
 }
 .bars {
@@ -418,7 +414,6 @@ small {
 .track {
   background: #eaeaea;
   height: 5px;
-  border-radius: 1px;
   overflow: hidden;
 }
 .track i {
@@ -476,7 +471,6 @@ small {
   width: 100%;
   background: white;
   border: 1px solid #b9bab6;
-  border-radius: 4px;
   padding: 9px;
   font-size: 14px;
 }
@@ -530,7 +524,6 @@ small {
 }
 dialog {
   width: min(96%, 690px);
-  border-radius: 6px;
   padding: 10px 24px 22px;
 }
 #dialogBody img {
@@ -767,7 +760,6 @@ footer span {
   margin-top: 6px;
   padding: 9px;
   border: 1px solid var(--line);
-  border-radius: 3px;
   width: 100%;
   resize: vertical;
 }
@@ -775,4 +767,54 @@ footer span {
   #examples:has(> :nth-child(9)) {
     grid-template-columns: repeat(3, 1fr);
   }
+}
+
+#activity {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+#activity #status:not(:empty) {
+  display: block;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--soft);
+  color: var(--ink);
+}
+#activity #status.error {
+  color: #942f10;
+  background: #fff2eb;
+}
+#activity #status:not(.error):not(:empty) {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+}
+#jump, #backToQuestions {
+  display: none;
+}
+#questions, #results {
+  scroll-margin-top: 16px;
+}
+@media (max-width: 830px) {
+  #activity {
+    position: static;
+  }
+  #jump, #backToQuestions {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 550;
+    color: var(--accent);
+  }
+  #activity #status:not(.error):not(:empty) {
+    position: static;
+  }
+  #activity:has(#jump:not([hidden])) {
+    margin: -12px 0 6px;
+  }
+  #jump .icon { transform: rotate(90deg); }
+  #backToQuestions .icon { transform: rotate(-90deg); }
 }
