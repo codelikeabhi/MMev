@@ -42,6 +42,17 @@ Perch scored **52.2% on confirmation**, down from 75.6% on the first panel. Agai
 
 At a 90% confidence threshold, Perch accepted 37 of the 90 recordings and got eight of those wrong. One observation labeled as a bird received 99.4% for amphibian. Treat confidence as a model output. The community identification covers an observation, and the first five seconds can contain background calls or omit the target animal.
 
+### Does listening longer help?
+
+**Exploratory follow-up.** We revisited both sets after inspecting the errors. We kept the same Perch classifier, extended each clip to the first 30 seconds or the end of the recording and verified that the first five seconds were unchanged. The classifier averages embeddings from evenly spaced five-second windows that cover the excerpt.
+
+| Same recordings | First 5 s | Up to 30 s | Fixed / broken | Paired gain, 95% interval |
+| --- | ---: | ---: | ---: | ---: |
+| First panel | 68/90 | 69/90 | 7 / 6 | +1.1 points (−6.7 to +8.9) |
+| Confirmation panel | 47/90 | 54/90 | 10 / 3 | +7.8 points (0.0 to +15.6) |
+
+Each panel required 341 encoder windows, up from 90. Both intervals include zero. A fresh set of observers would be needed to confirm an accuracy gain from listening longer. [Window counts, errors and confidence](windows.json) · [Paired evaluation](../../benchmarks/audio_windows.py)
+
 ## Protocol
 
 1. **Freeze development data.** The 42 recordings in our [earlier zero-shot evaluation](../zero-shot/README.md) became wildlife development data. The first five seconds are 16 kHz mono. We used seven folds with two recordings per group of animals per fold. FSDD used training repetitions 5, 15, 25, 35 and 45 per speaker and digit, holding out one speaker at a time. Each training split includes every label.
@@ -80,6 +91,7 @@ For the full evaluation and independent replay, use a fresh output folder.
 ```sh
 python benchmarks/audio_transfer.py --heads runs/recheck --out runs/recheck/report.json
 python benchmarks/audio_replay.py --heads runs/recheck --out runs/recheck/replay.json
+python benchmarks/audio_windows.py --head runs/recheck/perch.safetensors --out runs/recheck/windows.json
 python benchmarks/audio_chart.py
 ```
 

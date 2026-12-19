@@ -157,7 +157,7 @@ mmev serve --audio-head runs/custom.safetensors
 
 MMev chooses the shallowest layer with the best held-out accuracy across folds. It fits the temperature on those predictions, refits the classifier on all training clips and loads just the selected prefix for inference. Keep a separate test set to measure accuracy after selection.
 
-For a frozen CPU sound encoder, install `python -m pip install -e '.[audio,serve]'` and replace `--select-depth` with `--sound-model perch` or `--sound-model yamnet`. The saved head identifies the encoder. Perch averages embeddings across five-second windows for longer clips. The wildlife benchmark tested only the first five seconds. Noise augmentation requires the separate `--calibration` option.
+For a frozen CPU sound encoder, install `python -m pip install -e '.[audio,serve]'` and replace `--select-depth` with `--sound-model perch` or `--sound-model yamnet`. The saved head identifies the encoder. Perch averages embeddings across five-second windows for longer clips. We [tested how much listening longer helped](results/audio-transfer/README.md#does-listening-longer-help) on the same wildlife recordings. Noise augmentation requires the separate `--calibration` option.
 
 ## Balance multiple-choice positions
 

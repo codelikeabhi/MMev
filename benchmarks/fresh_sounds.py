@@ -91,9 +91,9 @@ def _download(cache, suffix, digest):
     return data
 
 
-def _clip(data, target):
+def _clip(data, target, *, seconds=5):
     rate = 16000
-    limit = 5 * rate * 2
+    limit = seconds * rate * 2
     samples = bytearray()
     resample = av.AudioResampler(format="s16", layout="mono", rate=rate)
     with av.open(io.BytesIO(data), options={"protocol_whitelist": "pipe"}) as stream:

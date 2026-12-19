@@ -241,3 +241,23 @@ def test_confirmations_and_chart(transfer):
                 baseline = test["methods"][other]
                 assert baseline["questions"] == score["questions"]
                 assert baseline["correct"] + delta["fixed"] - delta["broken"] == score["correct"]
+
+
+def test_paired_window_results():
+    root = Path(__file__).parents[1] / "results/audio-transfer"
+    wildlife = json.loads((root / "report.json").read_text())["tasks"]["wildlife"]
+    replay = json.loads((root / "windows.json").read_text())
+    assert replay["head_sha256"] == wildlife["perch"]["model"]["head_sha256"]
+    for split in ["test", "confirmation"]:
+        panel = replay[split]
+        ref = wildlife[split]["methods"]["perch"]
+        first = panel["five_seconds"]
+        extended = panel["up_to_thirty_seconds"]
+        assert first["windows"] == first["recordings"] == extended["recordings"] == ref["questions"]
+        for key in ["correct", "accepted_at_90", "accepted_errors"]:
+            assert first[key] == ref[key]
+        assert first["windows"] <= extended["windows"] <= 6 * first["windows"]
+        assert extended["correct"] == first["correct"] + panel["fixed"] - panel["broken"]
+        for label, count in ref["correct_by_class"].items():
+            assert first[label] == count
+        assert sum(extended[k] for k in ref["correct_by_class"]) == extended["correct"]

@@ -1,0 +1,59 @@
+{
+  "head_sha256": "ae81ccaffb6ddcf1d9b747e155507d3be5d31a94634f3aaee3b8720f2b7ee950",
+  "test": {
+    "five_seconds": {
+      "recordings": 90,
+      "windows": 90,
+      "correct": 68,
+      "Bird": 20,
+      "accepted_at_90": 39,
+      "accepted_errors": 4,
+      "Amphibian": 20,
+      "Insect": 28
+    },
+    "up_to_thirty_seconds": {
+      "recordings": 90,
+      "windows": 341,
+      "correct": 69,
+      "Bird": 22,
+      "accepted_at_90": 42,
+      "accepted_errors": 2,
+      "Amphibian": 20,
+      "Insect": 27
+    },
+    "fixed": 7,
+    "broken": 6,
+    "delta_ci95": [
+      -0.06666666666666667,
+      0.08888888888888889
+    ]
+  },
+  "confirmation": {
+    "five_seconds": {
+      "recordings": 90,
+      "windows": 90,
+      "correct": 47,
+      "Bird": 20,
+      "accepted_at_90": 37,
+      "accepted_errors": 8,
+      "Amphibian": 11,
+      "Insect": 16
+    },
+    "up_to_thirty_seconds": {
+      "recordings": 90,
+      "windows": 341,
+      "correct": 54,
+      "Bird": 23,
+      "accepted_at_90": 41,
+      "accepted_errors": 6,
+      "Amphibian": 13,
+      "Insect": 18
+    },
+    "fixed": 10,
+    "broken": 3,
+    "delta_ci95": [
+      0.0,
+      0.15555555555555556
+    ]
+  }
+}
