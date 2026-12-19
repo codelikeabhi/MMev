@@ -11,7 +11,7 @@ import torch
 from pydantic import BaseModel, ConfigDict, Field
 
 from .audio_depth import load_audio
-from .model import MMev
+from .model import MMev, available_devices
 
 
 class Profile(BaseModel):
@@ -19,7 +19,7 @@ class Profile(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     path: str = Field(default="", max_length=4096)
     audio_head: str = Field(default="", max_length=4096)
-    device: Literal["auto", "cpu", "cuda", "mps"] = "auto"
+    device: Literal["auto", "cpu", "cuda", "mps", "xpu"] = "auto"
     backend: Literal["auto", "gemma", "transformers"] = "auto"
     balance_choices: bool = False
 
@@ -66,10 +66,8 @@ def validate_profile(profile):
         if profile.backend != "auto" or profile.balance_choices:
             raise ValueError("Audio classifiers use automatic backend selection and fixed options.")
         profile.audio_head = str(head)
-    if profile.device == "cuda" and not torch.cuda.is_available():
-        raise ValueError("CUDA is unavailable. Select Automatic or CPU.")
-    if profile.device == "mps" and not torch.backends.mps.is_available():
-        raise ValueError("Apple Metal is unavailable. Select Automatic or CPU.")
+    if profile.device != "auto" and profile.device not in available_devices():
+        raise ValueError("This device is unavailable. Select Automatic or CPU.")
 
 
 class ModelLibrary:
@@ -137,14 +135,13 @@ class ModelLibrary:
         return MMev(backend=profile.backend, balance_choices=profile.balance_choices, **settings)
 
     def unload(self):
+        device = str(getattr(self.model, "device", "")).split(":")[0]
         self.model = None
         self.active = None
         self.generation = uuid4().hex
         gc.collect()
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-        if torch.backends.mps.is_available():
-            torch.mps.empty_cache()
+        if device in ("cuda", "mps", "xpu") and device in available_devices():
+            getattr(torch, device).empty_cache()
 
     def change(self, change):
         if change.action == "unload":

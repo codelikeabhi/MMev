@@ -30,17 +30,17 @@ $("run").title = "Run with Ctrl or Command + Enter";
 const percent = (x) => (x * 100).toFixed(1) + "%";
 const examples = [
   [
-    "News topic",
+    "News Topic",
     "The central bank held interest rates steady after inflation eased. Shares rose as investors welcomed the policy decision.",
     "ag_news",
   ],
   [
-    "Question type",
+    "Question Type",
     "In what city did the first modern Olympic Games take place?",
     "trec",
   ],
   [
-    "Entity type",
+    "Entity Type",
     "The peregrine falcon is a fast bird of prey found on every continent except Antarctica.",
     "dbpedia_14",
   ],
@@ -166,7 +166,7 @@ function profile() {
   );
   const caption = node("div", undefined, "row caption");
   const value = node("span", undefined, "value");
-  caption.append(node("span", "Test accuracy"), value);
+  caption.append(node("span", "Test Accuracy"), value);
   const graph = node("div", undefined, "graph");
   const min = Math.floor((Math.min(...scores) - 0.005) * 100) / 100;
   const max = Math.ceil((Math.max(...scores) + 0.005) * 100) / 100;
@@ -210,7 +210,7 @@ function profile() {
       "small",
     ),
   );
-  const link = node("a", "Inspect the experiment", "link");
+  const link = node("a", "Inspect the Experiment", "link");
   link.href =
     "https://github.com/codelikeabhi/MMev/tree/main/results/v0.4.0#test-accuracy-by-layer";
   div.append(link);
@@ -219,7 +219,7 @@ function profile() {
 
 function render() {
   $("thresholdBox").hidden = !active;
-  $("outputTitle").textContent = active ? "Decision" : "Test results";
+  $("outputTitle").textContent = active ? "Decision" : "Test Results";
   $("json").hidden = !active;
   $("history").hidden = !history.length;
   $("runs").replaceChildren();
@@ -252,7 +252,7 @@ function render() {
       node("h3", winner),
       node(
         "span",
-        review ? "REVIEW" : "ACCEPT",
+        review ? "Review" : "Accept",
         review ? "badge review" : "badge",
       ),
     );
@@ -374,7 +374,7 @@ $("form").onsubmit = async (event) => {
       "form button,form input,form select,form textarea,#tasks button,#clear",
     ))
       el.disabled = false;
-    $("run").textContent = "Run decision";
+    $("run").textContent = "Run Decision";
     $("run").append(icon("run"));
     $("form").removeAttribute("aria-busy");
   }
@@ -404,10 +404,10 @@ async function init() {
   $("swap").hidden = false;
   $("credits").hidden = false;
 
-  $("model").textContent = "BGE Small / On device";
+  $("model").textContent = "BGE Small / On Device";
   $("engine").textContent =
     "English text · WebAssembly · Timing includes local model loading.";
-  $("more").replaceChildren(icon("external"), "Use your own model");
+  $("more").replaceChildren(icon("external"), "Use Your Own Model");
   $("more").href = "../";
   $("limit").textContent = "Up to 254 wordpieces";
   engine = await import("./browser.js");
@@ -418,7 +418,7 @@ async function init() {
   select(0);
   $("run").disabled = false;
   $("run").append(icon("run"));
-  const studio = await import("./studio.js");
+  const studio = await import("./studio.js?v=6");
   studio.setup((value) => {
     select(0);
     if (value !== undefined) {

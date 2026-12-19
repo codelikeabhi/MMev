@@ -160,17 +160,27 @@ class DecisionHead(nn.Module):
             raise ValueError("Invalid decision head")
 
 
+def available_devices() -> dict[str, str]:
+    """PyTorch device keys in automatic selection order, with their runtime names."""
+    devices = {}
+    if torch.cuda.is_available():
+        # PyTorch also uses the cuda device namespace on ROCm builds.
+        devices["cuda"] = "ROCm" if getattr(torch.version, "hip", None) else "CUDA"
+    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        devices["mps"] = "Metal"
+    if getattr(torch, "xpu", None) and torch.xpu.is_available():
+        devices["xpu"] = "XPU"
+    devices["cpu"] = "CPU"
+    return devices
+
+
 def resolve_model(model, model_path, revision, offline, device):
     from transformers import AutoConfig
 
     if model and model_path:
         raise ValueError("Choose either model or model_path")
     if device == "auto":
-        device = (
-            "cuda"
-            if torch.cuda.is_available()
-            else ("mps" if torch.backends.mps.is_available() else "cpu")
-        )
+        device = next(iter(available_devices()))
     source = str(model_path or model or CHECKPOINT)
     local = bool(model_path) or Path(source).is_dir()
     if local and revision:

@@ -1,8 +1,11 @@
-import { activeName, change, connect, generation, openLibrary, suggested } from "./models.js?v=3";
+import { activeName, change, connect, devices, generation, openLibrary, suggested } from "./models.js?v=6";
 import { decorate, icon } from "./icons.js?v=3";
 
 decorate();
 const $ = (id) => document.getElementById(id);
+const commandKey = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform);
+$("modifier").textContent = commandKey ? "⌘" : "Ctrl";
+$("run").setAttribute("aria-keyshortcuts", commandKey ? "Meta+Enter" : "Control+Enter");
 const el = (tag, text, cls) => {
   const element = document.createElement(tag);
   if (text !== undefined) element.textContent = text;
@@ -98,7 +101,7 @@ function count() {
   $("count").textContent = n;
   $("run").replaceChildren(
     icon("run"),
-    "Run " + n + (n === 1 ? " question" : " questions"),
+    "Run " + n + (n === 1 ? " Question" : " Questions"),
   );
   $("run").disabled = !hasModel() || busy || n < 1 || !!incompatible().length ||
     (model.question ? files.length !== 1 : !files.length && !$("note").value.trim());
@@ -112,7 +115,7 @@ async function working(fn) {
   if (busy) return;
   const previous = document.activeElement;
   busy = true;
-  for (const id of ["composer", "examples", "tabs", "out", "manage"])
+  for (const id of ["composer", "examples", "tabs", "out", "fileTools", "manage"])
     $(id).inert = true;
   $("workspace").setAttribute("aria-busy", "true");
   $("run").disabled = true;
@@ -123,7 +126,7 @@ async function working(fn) {
     notice(e.message, true);
   } finally {
     busy = false;
-    for (const id of ["composer", "examples", "tabs", "out", "manage"])
+    for (const id of ["composer", "examples", "tabs", "out", "fileTools", "manage"])
       $(id).inert = false;
     $("workspace").removeAttribute("aria-busy");
     count();
@@ -158,7 +161,7 @@ $("limits").onclick = () => {
   if (supports("video")) limits.push("Videos can run up to 30 seconds. Each uses up to eight frames and its soundtrack.");
   if (supports("audio") && !model.question) limits.push("Up to four audio tracks of 30 seconds each.");
   if (supports("audio")) limits.push("Raw audio is mono. Use 16 kHz big-endian L16 or 8 kHz A-law or μ-law.");
-  modal("Formats & limits", list, el("p", limits.join(" ")));
+  modal("Formats and Limits", list, el("p", limits.join(" ")));
 };
 function kind(file) {
   const extension = ext(file);
@@ -225,7 +228,7 @@ async function preview(file, page = 1, decoded = false, record = null) {
   if (!file) {
     box.append(
       button(
-        model?.question ? "Drop a recording here or choose audio" : "Drop files here or choose files",
+        model?.question ? "Choose or Drop a Recording" : "Choose or Drop Files",
         () => $("attach").click(),
         "upload",
       ),
@@ -277,7 +280,7 @@ async function preview(file, page = 1, decoded = false, record = null) {
         "expand",
         "expand",
       );
-      expand.setAttribute("aria-label", "Enlarge preview");
+      expand.setAttribute("aria-label", "Enlarge Preview");
       box.append(expand);
     }
     if (record) {
@@ -320,7 +323,7 @@ function upload(incoming, extra) {
   const invalid = next.find((f) => !Object.hasOwn(formats, ext(f)) || !f.size);
   if (invalid)
     return notice(
-      invalid.name + (invalid.size ? " is unsupported. See Formats & limits for accepted files." : " is empty. Choose a file with content."),
+      invalid.name + (invalid.size ? " is unsupported. See Formats and Limits for accepted files." : " is empty. Choose a file with content."),
       true,
     );
   if (
@@ -450,7 +453,7 @@ function question(key, original) {
   const details = el("details", undefined, "question");
   details.dataset.key = key;
   const summary = el("summary");
-  const name = el("span", original.instructions || "New question", "qTitle"),
+  const name = el("span", original.instructions || "New Question", "qTitle"),
     type = el("span", types[original.type], "qType");
   summary.append(type, name, icon("chevron"));
   const editor = el("div", undefined, "editor");
@@ -460,12 +463,11 @@ function question(key, original) {
   prompt.rows = 2;
   prompt.maxLength = 4096;
   const select = el("select");
-  select.setAttribute("aria-label", "Question type");
+  select.setAttribute("aria-label", "Question Type");
   for (const [value, label] of Object.entries(types))
     select.add(new Option(label, value));
   select.value = original.type;
   const options = el("textarea");
-  options.rows = 3;
   options.setAttribute("aria-label", "Options, one per line");
   options.value = (
     original.type === "choice"
@@ -476,13 +478,14 @@ function question(key, original) {
   ).join("\n");
   const hint = el("label");
   function update() {
-    name.textContent = prompt.value.trim() || "New question";
+    name.textContent = prompt.value.trim() || "New Question";
     type.textContent = types[select.value];
     options.hidden = hint.hidden = select.value === "noul";
+    options.rows = Math.max(2, Math.min(6, options.value.split("\n").length));
     const title =
       select.value === "score"
-        ? "Levels, lowest first · one per line"
-        : "Choices · one per line";
+        ? "Levels · Lowest First, One per Line"
+        : "Choices · One per Line";
     if (!hint.firstChild) hint.append(title, options);
     else hint.firstChild.textContent = title;
   }
@@ -575,7 +578,7 @@ $("editJson").onclick = () => {
       area,
       error,
       button(
-        "Apply questions",
+        "Apply Questions",
         () => {
           try {
             setQuestions(validate(JSON.parse(area.value)));
@@ -664,7 +667,7 @@ function answerCard(key, answer) {
   const flag = el("span", "Review", "flag");
   flag.dataset.confidence = confidence * 100;
   flag.hidden = confidence * 100 >= Number($("threshold").value);
-  info.append(flag);
+  small.append(flag);
   for (const [label, p] of items) {
     const line = el("div", undefined, "prob");
     const track = el("span", undefined, "track");
@@ -687,6 +690,7 @@ function render(next = "answers") {
   $("backToQuestions").hidden = !active;
   $("jump").hidden = busy || !active || !!$("status").textContent;
   $("review").hidden = !active || tab !== "answers";
+  $("fileTools").replaceChildren();
   $("pct").textContent = $("threshold").value + "%";
   const out = $("out"),
     meta = $("meta");
@@ -697,8 +701,8 @@ function render(next = "answers") {
     decorate(start);
     const profile = suggested();
     start.querySelector("#suggested").textContent = profile.name;
-    start.querySelector("#suggestedDetail").textContent = profile.path ? "Local checkpoint" :
-      model.offline ? "Offline · Cached weights required" : "First download · 10.3 GB";
+    start.querySelector("#suggestedDetail").textContent = profile.path ? "Local Checkpoint" :
+      model.offline ? "Offline · Cached Weights Required" : "First Download · 10.3 GB";
     const load = start.querySelector("#load");
     load.disabled = !$("questions").children.length || (!files.length && !$("note").value.trim());
     load.onclick = () => working(async () => {
@@ -715,7 +719,7 @@ function render(next = "answers") {
   if (!active) {
     const blank = el("div", undefined, "empty");
     blank.append(
-      el("h3", model?.question ? "Classify a recording" : "Ready for your questions"),
+      el("h3", model?.question ? "Classify a Recording" : "Ready for Your Questions"),
       el(
         "p",
         model?.question ? "Choose a single clip. The model always picks one of its trained options, even for unfamiliar sounds." :
@@ -727,7 +731,7 @@ function render(next = "answers") {
   }
   const { result, ms, questions } = active;
   const n = Object.keys(questions).length;
-  $("readyCount").textContent = "View " + n + (n === 1 ? " answer" : " answers");
+  $("readyCount").textContent = "View " + n + (n === 1 ? " Answer" : " Answers");
   const tokens = result.usage?.total_input_tokens;
   meta.append(
     el(
@@ -770,10 +774,10 @@ function render(next = "answers") {
   for (const [key, answer] of Object.entries(result.answers))
     out.append(answerCard(key, answer));
   if (active.files.length > 1) {
-    const tools = el("div", undefined, "fileTools");
+    const tools = $("fileTools");
     tools.append(
       button(
-        "Compare a field",
+        "Compare a Field",
         () => {
           render("checks");
           const select = document.querySelector(".experiments select");
@@ -781,13 +785,13 @@ function render(next = "answers") {
           select.onchange();
         },
         "compare",
-        "solid",
+        "action compareField",
       ),
     );
     if (mode === "match" && !dirty) {
       tools.append(
         button(
-          "Switch record",
+          "Switch Record",
           () =>
             choose("match", undefined, [
               "latitude.png",
@@ -799,7 +803,6 @@ function render(next = "answers") {
         ),
       );
     }
-    out.append(tools);
   }
 }
 $("threshold").oninput = () => {
@@ -835,10 +838,10 @@ $("history").onclick = () => {
     ),
   );
   modal(
-    "Recent runs",
+    "Recent Runs",
     ...items,
     button(
-      "Clear history",
+      "Clear History",
       () => {
         runs.length = 0;
         $("dialog").close();
@@ -909,6 +912,7 @@ document.addEventListener("keydown", (e) => {
     e.key === "Enter" &&
     (e.ctrlKey || e.metaKey) &&
     !$("dialog").open &&
+    !$("library").open &&
     !$("run").disabled
   ) {
     e.preventDefault();
@@ -923,7 +927,7 @@ function checks() {
   controls.setAttribute("aria-label", "Comparison");
   const tests = [];
   const names = [
-    ...(active.note.trim() ? ["Text context"] : []),
+    ...(active.note.trim() ? ["Text Context"] : []),
     ...active.files.map((f) => f.name),
   ];
   function add(label, description, method, value) {
@@ -932,7 +936,7 @@ function checks() {
   }
   if (active.files.length > 1) {
     add(
-      "Compare a field",
+      "Compare a Field",
       "Read one field in each file separately. The score estimates how often independent draws would pick the same answer.",
       "field",
     );
@@ -949,13 +953,13 @@ function checks() {
   }
   if (active.files.length > 1)
     add(
-      "Compare each file",
+      "Compare Each File",
       "Ask each question about one file at a time, excluding any shared text. Use questions that each file can answer independently.",
       "files",
     );
   if (packed() && Object.keys(active.questions).length > 1)
     add(
-      "Packed vs separate",
+      "Packed vs. Separate",
       "Run each question alone with identical evidence. Compare probabilities and the cost of reading the files repeatedly.",
       "separate",
     );
@@ -966,7 +970,7 @@ function checks() {
     for (const [key, q] of Object.entries(active.questions)) {
       if (q.type === "choice")
         add(
-          "Rotate options · " + key,
+          "Rotate Options · " + key,
           "Move the first choice to the end after sorting the keys. Compare the same labels and check whether any other answers change.",
           "rotate",
           key,
@@ -997,13 +1001,13 @@ function checks() {
   const instructions = el("textarea"),
     labels = el("textarea");
   instructions.rows = 2;
-  labels.rows = 3;
   instructions.placeholder = "Which value does this file show?";
   instructions.value = spec.instructions;
   labels.value = Object.keys(spec.criteria).join("\n");
+  labels.rows = Math.max(3, Math.min(6, Object.keys(spec.criteria).length));
   for (const [title, input] of [
-    ["Question for each file", instructions],
-    ["Options · one per line", labels],
+    ["Question for Each File", instructions],
+    ["Options · One per Line", labels],
   ]) {
     const label = el("label", title);
     label.append(input);
@@ -1012,7 +1016,7 @@ function checks() {
   field.oninput = () => report.replaceChildren();
 
   const start = button(
-    "Run check",
+    "Run Check",
     () =>
       working(async () => {
         const test = tests[controls.selectedIndex];
@@ -1055,7 +1059,7 @@ function checks() {
         el(
           "h3",
           check.method === "files"
-            ? "Answers by file"
+            ? "Answers by File"
             : pc(check.agreement.field.overlap) + " overlap",
         ),
         el(
@@ -1095,8 +1099,8 @@ function checks() {
       el(
         "h3",
         changes
-          ? changes + (changes === 1 ? " answer changed" : " answers changed")
-          : "Same top answers",
+          ? changes + (changes === 1 ? " Answer Changed" : " Answers Changed")
+          : "Same Top Answers",
       ),
     );
     if (tokenCount && check.tokens) {
@@ -1237,18 +1241,16 @@ async function experiment(test, questions) {
     answers,
   };
 }
-const titles = { image: "Images", audio: "Audio", video: "Video", document: "Documents", text: "UTF-8 text" };
+const titles = { image: "Images", audio: "Audio", video: "Video", document: "Documents", text: "UTF-8 Text" };
 
-function showRuntime() {
+function showRuntime(info) {
   const button = $("support");
   button.hidden = !hasModel();
   if (button.hidden) return;
   const device = model.device?.split(":")[0];
-  const [hardware, aboutDevice] = {
-    mps: ["Apple GPU", "Your Mac runs this model on its graphics processor using Apple Metal (MPS)."],
-    cuda: ["NVIDIA GPU", "The model runs on your NVIDIA graphics processor using CUDA."],
-    cpu: ["CPU", "The model runs on your computer’s main processor."],
-  }[device] || [model.device || "Model", "The selected model manages its own execution."];
+  const runtime = devices(info)[device];
+  const gpu = runtime && device !== "cpu";
+  const hardware = gpu ? "GPU" : runtime || model.device || "Model";
   const [method, aboutMethod] = model.balance_choices
     ? ["Averaged", "MMev rotates the choices and averages the probabilities across multiple passes to reduce order bias."]
     : packed()
@@ -1258,10 +1260,14 @@ function showRuntime() {
     : model.backend === "transformers"
     ? ["Transformers", "The model processes each question separately with the same files."]
     : ["Custom", "The connected model determines how to evaluate the questions."];
-  $("hardware").textContent = $("deviceTitle").textContent = hardware;
-  $("deviceInfo").textContent = aboutDevice;
+  $("hardware").textContent = hardware;
+  $("deviceTitle").textContent = gpu ? "GPU · " + runtime : hardware;
+  $("deviceInfo").textContent = gpu
+    ? "The model runs on the graphics processor of the machine hosting MMev."
+    : device === "cpu" ? "The model runs on the computer’s main processor."
+    : "The selected model manages its own execution.";
   $("method").textContent = method;
-  $("methodTitle").textContent = packed() ? "All questions in one pass" : method;
+  $("methodTitle").textContent = packed() ? "All Questions in One Pass" : method;
   $("methodInfo").textContent = aboutMethod;
   button.setAttribute("aria-label", hardware + " · " + method + ". Show how the model runs");
 }
@@ -1283,20 +1289,20 @@ function ready(info) {
   $("compact").hidden = !info.workspace;
   $("examples").hidden = fixed;
   $("model").textContent = activeName() || (model.pending ? "Models" : model.id);
-  $("manage").setAttribute("aria-label", info.workspace ? "Models · " + (activeName() || "Choose or add a model") : "Model details");
-  $("manage").title = info.workspace ? "Switch or configure models" : "Model details";
+  $("manage").setAttribute("aria-label", info.workspace ? "Models · " + (activeName() || "Choose or Add a Model") : "Model Details");
+  $("manage").title = info.workspace ? "Switch or Configure Models" : "Model Details";
   $("manage").dataset.loaded = String(hasModel());
   $("manage").disabled = false;
   $("lead").textContent = fixed ? "Upload one recording and compare probabilities across the trained options." :
     "Combine files, ask several questions and inspect the probability of each answer.";
   $("engine").replaceChildren(icon("shield"), "Files stay on this device");
-  showRuntime();
+  showRuntime(info);
   const allowed = model.modalities;
   $("files").accept = Object.keys(formats)
     .filter((k) => allowed.includes(formats[k][0]) || (k === ".webm" && allowed.includes("audio")))
     .join(",");
   $("files").multiple = !fixed;
-  $("attach").replaceChildren(icon("upload"), fixed ? "Choose audio" : "Choose files");
+  $("attach").replaceChildren(icon("upload"), fixed ? "Choose Audio" : "Choose Files");
   $("editJson").hidden = $("add").hidden = $("append").hidden = $("reset").hidden = fixed;
   $("checksTab").hidden = fixed;
   $("addNote").hidden = !allowed.includes("text");
@@ -1344,7 +1350,7 @@ $("manage").onclick = () => {
     openLibrary().catch(e => notice(e.message, true));
     return;
   }
-  modal("Model details", el("h3", model.id),
+  modal("Model Details", el("h3", model.id),
     el("p", "This API server uses a fixed model. To manage local models, open the multimodal playground in another terminal."),
     el("pre", "mmev playground"), el("p", "Open http://127.0.0.1:8010/ and select Models."));
 };
@@ -1370,15 +1376,15 @@ $("credits").onclick = async () => {
       }
       body.append(section);
     }
-    modal("Sample sources & licenses", body);
+    modal("Sources and Licenses", body);
   } catch (error) { notice(error.message, true); }
 };
 async function init() {
   const [info, types, examples, match] = await Promise.all([
     json("./v1/models?include_question=true"),
     json("./v1/formats"),
-    json("./samples/examples.json"),
-    json("./samples/match.json"),
+    json("./samples/examples.json?v=6"),
+    json("./samples/match.json?v=6"),
   ]);
   formats = types;
   templates = { ...examples, match };

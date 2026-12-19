@@ -1,9 +1,12 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
+import torch
 from fastapi.testclient import TestClient
 
 from mmev.local_playground import browser_app
+from mmev.model import available_devices, resolve_model
 from mmev.model_library import ModelLibrary
 from mmev.server import create_app
 
@@ -99,3 +102,36 @@ def test_repeated_paths_and_duplicate_names(tmp_path):
     library = ModelLibrary(tmp_path, paths + paths)
     assert [Path(p.path) for p in library.profiles.values() if p.path] == paths
     assert len(library.profiles) == 3
+
+
+@pytest.mark.parametrize(
+    "key,runtime",
+    [("cpu", "CPU"), ("cuda", "CUDA"), ("cuda", "ROCm"), ("mps", "Metal"), ("xpu", "XPU")],
+)
+def test_device_discovery_and_automatic_selection(workspace, checkpoint, monkeypatch, key, runtime):
+    # Exercise discovery and configuration only. No simulated device executes a model.
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: key == "cuda")
+    monkeypatch.setattr(torch.version, "hip", "test" if runtime == "ROCm" else None, raising=False)
+    monkeypatch.setattr(
+        torch.backends, "mps", SimpleNamespace(is_available=lambda: key == "mps"), raising=False
+    )
+    monkeypatch.setattr(
+        torch, "xpu", SimpleNamespace(is_available=lambda: key == "xpu"), raising=False
+    )
+    expected = {key: runtime, "cpu": "CPU"}
+    assert available_devices() == expected
+    assert workspace.get(ROUTE).json()["devices"] == expected
+    assert workspace.get("/v1/models?include_question=true").json()["devices"] == expected
+    assert resolve_model(None, checkpoint, None, True, "auto")[-1].type == key
+
+
+def test_unavailable_accelerator_keeps_current_model(workspace, checkpoint, monkeypatch):
+    monkeypatch.setattr("mmev.model_library.available_devices", lambda: {"cpu": "CPU"})
+    profile = dict(name="local", path=str(checkpoint), device="cpu")
+    loaded = switch(workspace, "load", profile).json()
+    for device in ("mps", "cuda", "xpu"):
+        response = switch(workspace, "load", {**profile, "device": device})
+        assert response.status_code == 422
+        assert "unavailable" in response.json()["detail"]
+    assert workspace.get(ROUTE).json()["generation"] == loaded["generation"]
+    assert workspace.post("/v1/decisions", json=QUERY).status_code == 200

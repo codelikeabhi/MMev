@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Choose from the CPU and GPUs PyTorch detects on your machine. Switch profiles on smaller screens and see how the active model runs in the playground header.
 - Open `mmev playground` on a PDF and JSON decision. Save, configure and switch local model profiles without restarting. The optional browser models now load at `/compact/` on demand. The fixed-model API still uses `mmev serve`.
 - Compare [wildlife classifiers on 150 new observers](results/wildlife/README.md). With identical training clips, grouping Perch species scores improved accuracy from 77.3% to 87.3%. Use `fit-audio --sound-model perch --label-groups` to supply your own groups.
 - Select how many Gemma audio layers to run with `mmev fit-audio --select-depth`, or train a classifier on Perch or YAMNet embeddings with `--sound-model`. [Tested on 780 external recordings](results/audio-transfer/README.md), including a second set of speakers and wildlife observers.

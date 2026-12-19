@@ -21,7 +21,7 @@ const modes = {
     "application/pdf",
     ["An animal photograph", "A bar chart", "A page of text", "A map"],
   ],
-  text: ["Text & JSON", null, null, []],
+  text: ["Text and JSON", null, null, []],
 };
 const element = (tag, text, cls) => {
   const el = document.createElement(tag);
@@ -58,7 +58,7 @@ function mark(active) {
   $("engine").textContent =
     mode === "text"
       ? "BGE Small · English · 254 wordpieces"
-      : "MMev / Multimodal playground";
+      : "MMev / Multimodal Playground";
 }
 function setMode(source) {
   if (loading) return;
@@ -371,7 +371,7 @@ export function setup(onText) {
     e.preventDefault();
     load([...e.dataTransfer.files], $("dropzone").contains(e.target));
   });
-  const textFile = element("button", "Open file", "link");
+  const textFile = element("button", "Open File", "link");
   textFile.prepend(icon("upload"));
   textFile.onclick = $("choose").onclick;
   $("textLab").querySelector(".toolbar").append(textFile);

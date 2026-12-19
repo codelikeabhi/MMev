@@ -21,6 +21,14 @@ export const generation = () => state?.generation;
 export const suggested = () => state?.profiles.find((p) => p.name === state.preferred);
 export const activeName = () => state?.active;
 
+// Older servers expose only the device of the running model.
+export function devices(info) {
+  if (info.devices) return info.devices;
+  const key = info.data[0]?.device?.split(":")[0];
+  const runtime = { cuda: "CUDA", mps: "Metal", xpu: "XPU" }[key];
+  return runtime ? { [key]: runtime, cpu: "CPU" } : { cpu: "CPU" };
+}
+
 export async function connect(onChange) {
   update = onChange;
   state = await request();
@@ -34,7 +42,7 @@ function fields() {
   $("typeLabel").hidden = builtIn;
   $("profileName").readOnly = !!selected;
   $("folder").required = !builtIn && !audio;
-  $("folderLabel").textContent = audio ? "Encoder folder (optional)" : "Model folder";
+  $("folderLabel").textContent = audio ? "Encoder Folder (Optional)" : "Model Folder";
   $("headLabel").hidden = !audio;
   $("audioHead").required = audio;
   $("backendLabel").hidden = $("balanceLabel").hidden = $("balanceHelp").hidden = audio;
@@ -48,36 +56,59 @@ function fields() {
 function select(profile) {
   selected = profile;
   const list = $("modelList");
+  const picker = $("profilePicker");
   list.replaceChildren();
+  picker.replaceChildren();
   for (const p of [...state.profiles, null]) {
+    if (p || !selected) {
+      const label = p ? p.name + (p.name === state.active ? " · Active" : "") : "New Model";
+      picker.add(new Option(label, p?.name || "", false, p === selected));
+    }
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("aria-pressed", p === selected);
     const name = document.createElement("span");
-    name.textContent = p?.name || "Add local model";
+    name.textContent = p?.name || "Add Local Model";
     button.append(icon(p ? (p.audio_head ? "audio" : "model") : "plus"), name);
     if (p && p.name === state.active) {
       const tag = document.createElement("small");
       tag.textContent = "Active";
       button.append(tag);
     }
-    button.onclick = () => select(p);
+    button.onclick = () => {
+      select(p);
+      list.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    };
     list.append(button);
   }
   $("profileType").value = profile?.audio_head ? "audio" : "local";
   $("profileName").value = profile?.name || "";
   $("folder").value = profile?.path || "";
   $("audioHead").value = profile?.audio_head || "";
-  $("device").value = profile?.device || "auto";
+  const device = $("device");
+  device.replaceChildren(new Option("Automatic", "auto"));
+  for (const [value, runtime] of Object.entries(devices(state)))
+    device.add(new Option(value === "cpu" ? "CPU" : "GPU · " + runtime, value));
+  device.value = profile?.device || "auto";
+  const unavailable = !device.value;
+  if (unavailable) device.value = "auto";
   $("backend").value = profile?.backend || "auto";
   $("balance").checked = !!profile?.balance_choices;
   const active = profile && profile.name === state.active;
   $("unload").hidden = !active;
   $("forget").hidden = !profile || active || profile === state.profiles[0];
-  $("apply").textContent = active ? "Apply changes" : profile ? "Load model" : "Save & load";
-  $("modelError").textContent = "";
+  $("apply").textContent = active ? "Apply Changes" : profile ? "Load Model" : "Save and Load";
+  $("modelError").textContent = unavailable
+    ? "The saved device is unavailable. Automatic is selected for this load."
+    : "";
   fields();
 }
+
+$("profilePicker").onchange = (e) => select(state.profiles.find(p => p.name === e.target.value));
+$("newProfile").onclick = () => {
+  select(null);
+  $("profileName").focus();
+};
 
 export async function openLibrary(add = false) {
   const fresh = await request();
@@ -109,6 +140,7 @@ async function apply(action, profile) {
   if (loading) return;
   loading = true;
   dialog.querySelector(".libraryBody").inert = true;
+  dialog.querySelector(".modelActions").inert = true;
   $("dismiss").disabled = true;
   $("modelError").className = "pending";
   $("modelError").textContent = action === "load" ? "Loading on this device…" : "Updating models…";
@@ -122,6 +154,7 @@ async function apply(action, profile) {
   } finally {
     loading = false;
     dialog.querySelector(".libraryBody").inert = false;
+    dialog.querySelector(".modelActions").inert = false;
     $("dismiss").disabled = false;
   }
 }
@@ -144,8 +177,8 @@ $("profile").onsubmit = (e) => {
   const audio = $("profileType").value === "audio";
   apply("load", {
     name,
-    path: $("folder").value.trim(),
-    audio_head: audio ? $("audioHead").value.trim() : "",
+    path: $("folder").value.trim().replace(/^"(.+)"$/, "$1"),
+    audio_head: audio ? $("audioHead").value.trim().replace(/^"(.+)"$/, "$1") : "",
     backend: audio ? "auto" : $("backend").value,
     device: $("device").value,
     balance_choices: !audio && $("balance").checked,

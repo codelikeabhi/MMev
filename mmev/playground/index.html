@@ -6,9 +6,9 @@
     <meta name="color-scheme" content="light" />
     <title>Multimodal Decisions · MMev</title>
     <link rel="icon" href="./mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./style.css?v=2" />
-    <link rel="stylesheet" href="./workspace.css?v=3" />
-    <script type="module" src="./app.js?v=3"></script>
+    <link rel="stylesheet" href="./style.css?v=6" />
+    <link rel="stylesheet" href="./workspace.css?v=6" />
+    <script type="module" src="./app.js?v=6"></script>
   </head>
   <body>
     <header>
@@ -44,27 +44,27 @@
     </header>
     <main>
       <section class="intro">
-        <h1>Multimodal decisions</h1>
+        <h1>Multimodal Decisions</h1>
         <p id="lead">
           Ask independent questions about the same files and compare the
           answers.
         </p>
       </section>
-      <div id="examples" hidden role="group" aria-label="File examples"></div>
+      <div id="examples" hidden role="group" aria-label="File Examples"></div>
       <template id="loadPanel">
         <div class="start">
-          <h3>Choose a model</h3>
-          <p>Run the example on your device or replace the files with your own.</p>
+          <div class="sectionHead"><h2>Choose a Model</h2></div>
+          <p>Run this example locally or replace the files with your own.</p>
           <div class="starter">
             <span data-icon="model"></span>
             <div><strong id="suggested"></strong><small id="suggestedDetail"></small></div>
-            <button id="load" class="solid" data-icon="run">Load &amp; run</button>
+            <button id="load" class="solid" data-icon="run">Load and Run</button>
           </div>
           <button class="addModel" data-icon="folder" id="addLocal">
-            <span><strong>Bring your own model</strong><small>Connect a local checkpoint or audio classifier</small></span>
+            <span><strong>Bring Your Own Model</strong><small>Connect a local checkpoint or audio classifier</small></span>
             <span data-icon="plus"></span>
           </button>
-          <a class="alternate" href="./compact/">Try smaller browser models<span data-icon="next"></span></a>
+          <a class="alternate" href="./compact/">Try Smaller Browser Models<span data-icon="next"></span></a>
         </div>
       </template>
       <p id="fatal" role="alert"></p>
@@ -77,10 +77,10 @@
           <div class="sectionHead">
             <h2>Evidence</h2>
             <button type="button" class="action" id="reset" data-icon="reset">
-              Reset example
+              Reset Example
             </button>
             <button type="button" class="action" id="attach" data-icon="upload">
-              Choose files
+              Choose Files
             </button>
           </div>
           <input type="file" multiple id="files" hidden />
@@ -89,16 +89,16 @@
             <div id="fileList"></div>
           </div>
           <div class="fileActions">
-            <button type="button" id="append" data-icon="plus">Add file</button>
+            <button type="button" id="append" data-icon="plus">Add File</button>
             <button type="button" id="addNote" data-icon="text">
-              Add text
+              Add Text
             </button>
             <button type="button" id="limits" data-icon="chevron">
-              Formats &amp; limits
+              Formats and Limits
             </button>
           </div>
           <div id="context" hidden>
-            <label for="note">Text or context</label>
+            <label for="note">Text or Context</label>
             <textarea
               id="note"
               rows="3"
@@ -118,7 +118,7 @@
           <div id="questions" role="group" tabindex="-1" aria-label="Questions"></div>
           <div id="bottom">
             <button type="submit" class="solid" id="run" disabled>Run</button>
-            <span id="shortcut">Ctrl / ⌘ + Enter</span>
+            <span id="shortcut"><kbd id="modifier">Ctrl</kbd> + <kbd>Enter</kbd></span>
           </div>
         </form>
         <section id="results" tabindex="-1" aria-label="Results">
@@ -132,26 +132,24 @@
             <div id="meta" role="status" aria-atomic="true"></div>
             <div id="out"></div>
           </div>
-          <button id="backToQuestions" type="button" data-icon="run">
-            Back to questions
-          </button>
           <div id="review" hidden>
-            <label for="threshold"
-              >Review below <output id="pct">80%</output></label
-            >
-            <input type="range" id="threshold" min="0" max="100" value="80" />
-            <p>
-              Confidence is the top option’s probability. It can be wrong even
-              when high.
-            </p>
+            <div class="confidence">
+              <label for="threshold">Review Below <output id="pct">80%</output></label>
+              <input type="range" id="threshold" min="0" max="100" value="80" aria-describedby="reviewHint" />
+              <p id="reviewHint">High confidence can still be wrong.</p>
+            </div>
+            <div id="fileTools"></div>
           </div>
+          <button id="backToQuestions" type="button" data-icon="run">
+            Back to Questions
+          </button>
         </section>
       </div>
     </main>
     <footer>
       <span id="engine" data-icon="shield">Files stay on this device</span>
-      <a id="compact" hidden href="./compact/">Browser models</a>
-      <button type="button" id="credits">Sources &amp; licenses</button>
+      <a id="compact" hidden href="./compact/">Browser Models</a>
+      <button type="button" id="credits">Sources and Licenses</button>
       <a href="https://github.com/codelikeabhi/MMev#benchmarks">Benchmarks <span data-icon="external"></span></a>
     </footer>
     <dialog id="library" aria-labelledby="libraryTitle">
@@ -160,49 +158,52 @@
         <button id="dismiss" aria-label="Close model settings" data-icon="close" type="button"></button>
       </div>
       <div class="libraryBody">
-        <div id="modelList" aria-label="Saved models"></div>
+        <div id="modelList" aria-label="Saved Models"></div>
+        <div class="mobileModels">
+          <select id="profilePicker" aria-label="Saved Models"></select>
+          <button type="button" id="newProfile" data-icon="plus">Add Model</button>
+        </div>
         <form id="profile">
-          <label id="typeLabel">Model type
+          <label id="typeLabel">Model Type
             <select id="profileType">
-              <option value="local">Transformers checkpoint</option>
-              <option value="audio">MMev audio classifier</option>
+              <option value="local">Transformers Checkpoint</option>
+              <option value="audio">MMev Audio Classifier</option>
             </select>
           </label>
-          <label id="nameLabel">Display name
+          <label id="nameLabel">Display Name
             <input id="profileName" placeholder="My local model" maxlength="80" autocomplete="off" required />
           </label>
-          <label id="headLabel">Classifier file
-            <input id="audioHead" placeholder="/path/to/classifier.safetensors" spellcheck="false" autocomplete="off" />
+          <label id="headLabel">Classifier File
+            <input id="audioHead" placeholder="Path to classifier.safetensors" spellcheck="false" autocomplete="off" />
           </label>
-          <label id="pathLabel"><span id="folderLabel">Model folder</span>
-            <input id="folder" placeholder="/path/to/checkpoint" spellcheck="false" autocomplete="off" />
+          <label id="pathLabel"><span id="folderLabel">Model Folder</span>
+            <input id="folder" placeholder="Paste the folder path" spellcheck="false" autocomplete="off" />
           </label>
           <p class="help" id="pathHelp"></p>
           <div class="settings">
             <label>Device
               <select id="device">
                 <option value="auto">Automatic</option><option value="cpu">CPU</option>
-                <option value="mps">Apple GPU (Metal)</option><option value="cuda">NVIDIA GPU (CUDA)</option>
               </select>
             </label>
             <label id="backendLabel">Backend
               <select id="backend">
-                <option value="auto">Automatic</option><option value="gemma">Gemma (shared input)</option>
+                <option value="auto">Automatic</option><option value="gemma">Gemma (Shared Input)</option>
                 <option value="transformers">Transformers</option>
               </select>
             </label>
           </div>
-          <label id="balanceLabel"><input type="checkbox" id="balance" />Average choice orders</label>
+          <label id="balanceLabel"><input type="checkbox" id="balance" />Average Choice Orders</label>
           <p id="balanceHelp" class="help">Rotate answer positions to check for order bias. This uses extra computation.</p>
-          <p id="modelError" role="status"></p>
-          <div class="modelActions">
-            <button id="forget" type="button">Remove profile</button>
-            <button id="unload" type="button">Unload</button>
-            <button id="apply" type="submit" class="solid">Load model</button>
-          </div>
+          <p class="libraryNote">One model runs across all tabs. Profiles stay on this device. Removing a profile keeps your files.</p>
         </form>
       </div>
-      <p class="libraryNote">One model runs at a time. Switching affects every tab on this server. Profiles are saved on this device. Removing a profile keeps your files.</p>
+      <p id="modelError" role="status"></p>
+      <div class="modelActions">
+        <button id="forget" type="button">Remove Profile</button>
+        <button id="unload" type="button">Unload</button>
+        <button id="apply" type="submit" form="profile" class="solid">Load Model</button>
+      </div>
     </dialog>
     <dialog id="dialog" aria-labelledby="dialogTitle">
       <div class="sectionHead">

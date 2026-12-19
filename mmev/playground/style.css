@@ -43,6 +43,7 @@ input,
 textarea {
   font: inherit;
   color: inherit;
+  border-radius: 0;
 }
 button,
 a {
@@ -215,8 +216,6 @@ h2,
 .source,
 .badge {
   font: 600 0.77rem var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 h2 b {
   font-weight: 500;
@@ -912,8 +911,8 @@ details p {
   padding: 12px 16px;
   margin-top: 7px;
 }
-#progress,
-#formatError {
+[data-mode="browser"] #progress,
+[data-mode="browser"] #formatError {
   font: 13px/1.5 var(--mono);
   margin-top: 9px;
   color: #923619;
@@ -1071,8 +1070,16 @@ main #modes {
   border: 0;
 }
 main #examples {
-  margin-bottom: 20px;
+  margin-bottom: var(--panel-gap);
+  padding: 4px;
+  border: 1px solid var(--line);
+  background: #fff;
 }
+main #examples .example {
+  flex: 1 0 auto;
+  justify-content: center;
+}
+main #examples .icon { width: 17px; height: 17px; }
 main #examples .example,
 main #modes button {
   transition: background-color 160ms, color 160ms;
@@ -1098,7 +1105,7 @@ main #examples .example[aria-pressed="true"] .icon {
 }
 main #workspace,
 main #studio {
-  gap: clamp(16px, 1.8vw, 24px);
+  gap: var(--panel-gap, 20px);
 }
 main #composer,
 main #results,
@@ -1117,10 +1124,12 @@ main #results #tabs {
   border-top: none;
 }
 main #composer .sectionHead,
+main .start .sectionHead,
 main #results #tabs {
   min-height: 54px;
 }
 main #composer .sectionHead h2,
+main .start .sectionHead h2,
 main #studio .head h2 {
   display: flex;
   align-items: center;
@@ -1156,7 +1165,7 @@ main #workspace #preview :is(pre,textarea) {
 }
 main #workspace .fileActions {
   border-color: var(--line);
-  padding: 8px 0 12px;
+  padding: 8px 0;
 }
 main #workspace .fileActions button {
   min-height: 30px;
@@ -1171,7 +1180,7 @@ main #workspace .eyebrow {
 }
 main #composer #bottom {
   border-color: var(--line);
-  padding-block: 17px;
+  padding-block: 14px;
 }
 main #workspace #shortcut {
   font-size: 11px;
@@ -1201,7 +1210,6 @@ main #workspace .answer:has(.flag:not([hidden])) {
 main #workspace .track {
   height: 6px;
 }
-main #workspace #review,
 main #workspace #resultsBody:has(.report,pre,.empty) {
   padding-bottom: 18px;
 }
@@ -1249,8 +1257,8 @@ main #workspace :is(.action,button,.link) {
   body main .intro { margin: 18px 0 10px; }
   body main .intro h1 { font-size: 32px; }
   main #workspace .answer { padding: 13px 0; }
-  main #examples { margin-bottom: 15px; }
   main #composer .sectionHead,
+  main .start .sectionHead,
   main #results #tabs,
   main #results #tabs button { min-height: 46px; height: 46px; }
 }
@@ -1286,10 +1294,9 @@ main #workspace :is(.action,button,.link) {
   body main .intro h1 { font-size: clamp(25px,7.5vw,30px); }
   body main .intro p { font-size: 14px; }
   main #examples { margin-bottom: 12px; }
-  main #examples .example { background: #f0f0ed; }
   main #modes { gap: 1px; }
   main #modes button { font-size: 12px; padding: 9px 5px; }
-  main #composer .sectionHead h2,main #studio .head h2 { font-size: 15px; }
+  main #composer .sectionHead h2,main .start .sectionHead h2,main #studio .head h2 { font-size: 15px; }
   main #workspace .sectionHead { gap: 8px; }
   main #workspace #run { width: 100%; }
   main #workspace #shortcut { display: none; }

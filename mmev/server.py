@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .comparison import FileComparison, compare_files
 from .media import FORMATS, SAMPLE_RATE, TEXT_FORMATS, decode
+from .model import available_devices
 from .model_library import Change
 from .ordering import rotations
 from .schema import Choice, DecisionRequest, Media, Result
@@ -118,6 +119,8 @@ def create_app(model, *, loader=None, library=None) -> FastAPI:
     def describe(include_question):
         engine = current()
         response = {"data": []}
+        if include_question:
+            response["devices"] = available_devices()
         if library is not None:
             response["workspace"] = True
             response["generation"] = library.generation

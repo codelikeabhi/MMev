@@ -140,7 +140,7 @@ def main():
         sub.add_argument("--cache", type=Path, default=Path(".cache/mmev"))
     parser.set_defaults(backend="auto", head=None, audio_head=None, balance_choices=False)
     for sub in (decide, serve, train, test, bench, check, listen, sound):
-        sub.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto")
+        sub.add_argument("--device", choices=["auto", "cpu", "cuda", "mps", "xpu"], default="auto")
         source = sub.add_mutually_exclusive_group()
         source.add_argument("--model", help="Hugging Face model ID or checkpoint directory")
         source.add_argument("--model-path", type=Path, help="Local checkpoint directory")

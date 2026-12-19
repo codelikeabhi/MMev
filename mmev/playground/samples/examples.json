@@ -70,7 +70,7 @@
     }
   },
   "mixed": {
-    "label": "Mixed files",
+    "label": "Mixed Files",
     "files": ["invoice.pdf","payment.json"],
     "questions": {
       "match": {"type":"choice","instructions":"Is the payment in the JSON enough to pay the total on the invoice?","criteria":{"Overpaid":null,"Paid in full":null,"Underpaid":null,"Unknown":null}},
