@@ -87,6 +87,11 @@ def main():
     )
     sound.add_argument("--output", type=Path, required=True)
     sound.add_argument(
+        "--label-groups",
+        type=Path,
+        help="JSON mapping group names to disjoint Perch output indices (at least three per group)",
+    )
+    sound.add_argument(
         "--noise-augment",
         action="store_true",
         help="Add a noisy copy of each training clip at 5–25 dB SNR",
@@ -210,6 +215,8 @@ def main():
             if args.balance_choices or args.backend != "auto":
                 parser.error("Audio specialists have no letter options or language backend")
             if args.command == "fit-audio":
+                if args.label_groups and args.sound_model != "perch":
+                    parser.error("--label-groups requires --sound-model perch")
                 if args.select_depth or args.sound_model:
                     if args.noise_augment:
                         parser.error("--noise-augment requires the separate --calibration split")
@@ -218,8 +225,16 @@ def main():
                             parser.error(
                                 "--sound-model uses pinned CPU weights. Use --model-path for a local copy."
                             )
+                        groups = None
+                        if args.label_groups:
+                            groups = json.loads(args.label_groups.read_bytes())
+                            if not isinstance(groups, dict):
+                                parser.error("--label-groups must contain a JSON object")
                         encoder = SoundEncoder(
-                            args.sound_model, model_path=args.model_path, offline=args.offline
+                            args.sound_model,
+                            model_path=args.model_path,
+                            offline=args.offline,
+                            groups=groups,
                         )
                         plan = fit_sound(encoder, folded_audio(args.train))
                     else:

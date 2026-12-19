@@ -146,6 +146,9 @@ class Specialist:
         depth = getattr(self.encoder, "layers", None)
         if self.encoder.kind == "audio" and type(depth) is int and depth != 3:
             metadata["audio_layers"] = str(depth)
+        groups = getattr(self.encoder, "perch_groups", None)
+        if groups is not None:
+            metadata["perch_groups"] = groups
         return metadata
 
     def save(self, path):

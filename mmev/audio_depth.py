@@ -27,8 +27,11 @@ def load_audio(path, **settings):
         depth = int(meta.get("audio_layers", "3"))
     except (ValueError, SafetensorError) as exc:
         raise ValueError("Invalid audio specialist metadata") from exc
+    groups = meta.get("perch_groups")
+    if groups is not None and meta.get("encoder") != signature("perch", groups):
+        raise ValueError("Perch label groups and encoder signature do not match")
     for name in MODELS:
-        if meta.get("encoder") == signature(name):
+        if meta.get("encoder") == signature(name, groups):
             if (
                 settings.get("model")
                 or settings.get("revision")
@@ -42,6 +45,7 @@ def load_audio(path, **settings):
                     name,
                     model_path=settings.get("model_path"),
                     offline=settings.get("offline", False),
+                    groups=json.loads(groups) if groups is not None else None,
                 ),
                 path,
             )

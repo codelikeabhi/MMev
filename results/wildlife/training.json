@@ -1,0 +1,83 @@
+{
+  "taxonomy_sha256": "1f5362fb80c4e00361d2b5be21c24c5afd7b97bb4be653be5fff46d7b999547a",
+  "labels_sha256": "e4d5c0397d8fb08bf90c6b13a34810af53504faad927e472fcc567793c9de057",
+  "groups_sha256": "66284c341e3e77f00420f3e8c9a2bc79c92e67f7d2f14c29ed58de968360e2a2",
+  "fits": {
+    "embedding42": {
+      "examples": 42,
+      "folds": 7,
+      "correct_by_layer": [
+        35
+      ],
+      "selected": {
+        "id": "mmev-audio-specialist",
+        "backend": "ridge",
+        "revision": "84b7e3ff9c9bca6c35e2e5c102aab66e580ae6e812fbc808a3fcfcd726ff305b",
+        "modalities": [
+          "audio"
+        ],
+        "packed": false,
+        "device": "cpu",
+        "temperature": 0.09522690331478216,
+        "head_sha256": "ae81ccaffb6ddcf1d9b747e155507d3be5d31a94634f3aaee3b8720f2b7ee950"
+      }
+    },
+    "embedding222": {
+      "examples": 222,
+      "folds": 3,
+      "correct_by_layer": [
+        160
+      ],
+      "selected": {
+        "id": "mmev-audio-specialist",
+        "backend": "ridge",
+        "revision": "84b7e3ff9c9bca6c35e2e5c102aab66e580ae6e812fbc808a3fcfcd726ff305b",
+        "modalities": [
+          "audio"
+        ],
+        "packed": false,
+        "device": "cpu",
+        "temperature": 0.31306056096028134,
+        "head_sha256": "f88f7edde3c692c6693b123fddc341ffcac0ba4b56e12960fd56fcb5537a6517"
+      }
+    },
+    "grouped42": {
+      "examples": 42,
+      "folds": 7,
+      "correct_by_layer": [
+        38
+      ],
+      "selected": {
+        "id": "mmev-audio-specialist",
+        "backend": "ridge",
+        "revision": "5613f6f3c697f50b2857ad9b9eef7c6ccde240ecee6357c70b4bbf2e7d22e873",
+        "modalities": [
+          "audio"
+        ],
+        "packed": false,
+        "device": "cpu",
+        "temperature": 0.1874142071880114,
+        "head_sha256": "060449f5733ad9101e9b3db51ff9a8bac8d21e9c3b02566f95d5199eadbb890d"
+      }
+    },
+    "grouped222": {
+      "examples": 222,
+      "folds": 3,
+      "correct_by_layer": [
+        189
+      ],
+      "selected": {
+        "id": "mmev-audio-specialist",
+        "backend": "ridge",
+        "revision": "5613f6f3c697f50b2857ad9b9eef7c6ccde240ecee6357c70b4bbf2e7d22e873",
+        "modalities": [
+          "audio"
+        ],
+        "packed": false,
+        "device": "cpu",
+        "temperature": 0.24104080242264653,
+        "head_sha256": "c99768779f4d30cd248f14710d877da6fdd7df7bb8adbec4bf0284e2015e7758"
+      }
+    }
+  }
+}
