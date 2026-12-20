@@ -2,6 +2,8 @@
 
 **V4 Core is a research preview.** It adds the question-type classifier and keeps v3 Core’s sentiment decisions. The full v4 experiment includes both new classifiers. The three comparisons below informed this choice.
 
+[Model card and checkpoint](https://huggingface.co/abhishekdotai/MMev-Multimodal-E2B-v4-core) · [Run the pinned release](../../README.md#run-v4-core) · [Try the document classifier](#try-the-document-classifier)
+
 ## Confirmation after selection
 
 We froze Core and selected 280 additional files from the same source test sets. The inputs were distinct from the three selection panels. We used the landscape template again. All 14 net gains came from TREC. The full set improved from **267/360 to 281/360** correct, a gain of 3.89 percentage points with a paired 95% interval of +1.67 to +6.11 points. Core corrected 16 decisions and introduced two errors. The remaining 160 news and sentiment distributions were unchanged.

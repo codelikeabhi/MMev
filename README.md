@@ -2,11 +2,24 @@
 
 [![Checks](https://github.com/codelikeabhi/MMev/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/codelikeabhi/MMev/actions/workflows/checks.yml)
 [![Release](https://img.shields.io/github/v/release/codelikeabhi/MMev)](https://github.com/codelikeabhi/MMev/releases)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-v4%20Core-FFCC4D)](https://huggingface.co/abhishekdotai/MMev-Multimodal-E2B-v4-core)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
 **One decision workspace for text, images, audio, video and PDFs.** Combine files, ask several questions and compare answer probabilities. Load a compatible local model or try the included Gemma configuration.
 
-**[Open the Playground Locally](#run-locally)** · [Bring Your Own Model](#bring-your-own-model) · [Multimodal Results](results/zero-shot/README.md) · [Wildlife Accuracy](results/wildlife/README.md) · [Research Credits](#research-credits) · [Release History](CHANGELOG.md)
+**[Run V4 Core](#run-v4-core)** · [Open the Playground Locally](#run-locally) · [Bring Your Own Model](#bring-your-own-model) · [Multimodal Results](results/zero-shot/README.md) · [Wildlife Accuracy](results/wildlife/README.md) · [Research Credits](#research-credits) · [Release History](CHANGELOG.md)
+
+## Run V4 Core
+
+The [v4 Core research preview on Hugging Face](https://huggingface.co/abhishekdotai/MMev-Multimodal-E2B-v4-core) includes the trained decision layer and frozen Gemma backbone. In a Python 3.11+ virtual environment, install [MMev 0.6.0](https://github.com/codelikeabhi/MMev/releases/tag/v0.6.0) and download the pinned checkpoint (10.28 GB).
+
+```sh
+python -m pip install "mmev[serve,audio] @ https://github.com/codelikeabhi/MMev/releases/download/v0.6.0/mmev-0.6.0-py3-none-any.whl"
+hf download abhishekdotai/MMev-Multimodal-E2B-v4-core --revision 0bec81a837852a84a2371bc5d71d41a4450d761e --local-dir checkpoints/MMev-Multimodal-E2B-v4-core
+mmev playground --offline --model-path checkpoints/MMev-Multimodal-E2B-v4-core
+```
+
+Open the local address, select **MMev-Multimodal-E2B-v4-core** and run **Mixed Files**. On the bundled invoice and payment record, our run selected **Underpaid** (92.9%) and a **$75** balance. [Try the Python example](https://huggingface.co/abhishekdotai/MMev-Multimodal-E2B-v4-core#try-an-invoice-and-a-payment-together) or [classify a question on a PDF](results/flagship-v4/README.md#try-the-document-classifier).
 
 ## What Changed in the Research Checkpoint?
 
