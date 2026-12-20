@@ -14,6 +14,7 @@ from torch import nn
 
 from . import transformers_backend as portable
 from .checkpoint import HEAD, MANIFEST, PackedCheckpoint
+from .exits import audio_prefix, match_exits, read_exits
 from .media import Part, decode
 from .ordering import balance
 from .packing import LETTERS, MAX_TOKENS, options, pack
@@ -108,6 +109,8 @@ class DecisionHead(nn.Module):
         self.weight = nn.Parameter(embeddings.detach()[ids].float().cpu())
         self.register_buffer("original", self.weight.detach().clone(), persistent=False)
         self.support = None
+        self.exits = nn.ModuleList()
+        self.register_buffer("active", None)
         self.register_buffer("bias", bias.detach()[ids].float().cpu() if bias is not None else None)
         self.softcap = softcap
         self.register_buffer("temperature", torch.tensor(1.0))
@@ -118,12 +121,22 @@ class DecisionHead(nn.Module):
             + str((ids, softcap)).encode()
         ).hexdigest()
 
-    def forward(self, features, questions: list[Query]):
+    def forward(self, features, questions: list[Query], *, modalities=None):
         raw = nn.functional.linear(features, self.weight, self.bias)
         if self.support is not None:
-            codes = torch.tensor([Support.code(q.type, len(options(q))) for q in questions])
+            if self.active is not None:
+                if modalities is None:
+                    raise ValueError("This head requires the request modalities")
+                codes = torch.tensor(
+                    [Support.schema(modalities, q.type, q.criteria) for q in questions]
+                )
+            else:
+                codes = torch.tensor([Support.code(q.type, len(options(q))) for q in questions])
             initial = nn.functional.linear(features, self.original, self.bias)
-            raw = torch.lerp(initial, raw, self.support(features, codes))
+            factor = self.support(features, codes)
+            if self.active is not None:
+                factor = factor * self.active[modalities].reshape(-1, 1)
+            raw = torch.lerp(initial, raw, factor)
         if self.softcap:
             raw = self.softcap * torch.tanh(raw / self.softcap)
         rows = []
@@ -165,6 +178,14 @@ class DecisionHead(nn.Module):
                     raise ValueError("Wrong support feature dimension")
             else:
                 self.support = None
+            self.active = tensors.get("active")
+            if self.active is not None and (
+                self.support is None
+                or self.active.dtype != torch.bool
+                or self.active.shape != (32,)
+            ):
+                raise ValueError("Invalid modality selection")
+            self.exits = read_exits(tensors)
             self.load_state_dict(tensors)
         except (RuntimeError, KeyError) as exc:
             raise ValueError("Incompatible decision head tensors") from exc
@@ -219,6 +240,35 @@ class MMev:
     """Select the model at startup. Requests can never change the loaded weights."""
 
     balance_choices = False
+
+    @classmethod
+    def from_hub(
+        cls,
+        repo_id,
+        *,
+        revision,
+        cache_dir=None,
+        offline=False,
+        device="auto",
+        balance_choices=False,
+    ):
+        """Fetch a pinned MMev bundle, then use the same checksum-verified local loader."""
+        import re
+
+        from huggingface_hub import snapshot_download
+
+        from .checkpoint import BACKBONE_FILES
+
+        if not isinstance(revision, str) or not re.fullmatch("[0-9a-f]{40}", revision):
+            raise ValueError("Use the full 40-character Hub commit hash")
+        folder = snapshot_download(
+            repo_id=repo_id,
+            revision=revision,
+            cache_dir=cache_dir,
+            local_files_only=offline,
+            allow_patterns=[MANIFEST, HEAD, *BACKBONE_FILES],
+        )
+        return cls.from_pretrained(folder, device=device, balance_choices=balance_choices)
 
     @classmethod
     def from_pretrained(cls, path, *, device="auto", balance_choices=False):
@@ -307,6 +357,23 @@ class MMev:
                 packed=True,
             )
         self._bind_head(head)
+        if bundle and (bundle.format == "mmev-packed-v2") != bool(
+            self.head.exits or self.head.active is not None
+        ):
+            raise ValueError("Checkpoint version does not match head")
+        if self.head.exits:
+            if self.backend != "gemma":
+                raise ValueError("Audio exits require packed Gemma")
+            cfg = self.backbone.audio_tower.config
+            if any(
+                route.depth > cfg.num_hidden_layers or route.center.numel() != 2 * cfg.hidden_size
+                for route in self.head.exits
+            ):
+                raise ValueError("Audio exit does not match the backbone")
+            # Preserve intermediate, pre-projection frames for packed requests
+            # that include both a supported question and an arbitrary question.
+            cfg.output_hidden_states = True
+            cfg.tie_last_hidden_states = False
         if bundle:
             self.model_id, self.revision = bundle.name, bundle.files[HEAD]
 
@@ -405,6 +472,16 @@ class MMev:
             "device": str(self.device) if self.device else None,
             "temperature": self.head.temperature.item() if self.head is not None else None,
             "head_sha256": head_hash,
+            **(
+                {
+                    "audio_exits": [
+                        {"depth": r.depth, "question": r.question.model_dump()}
+                        for r in self.head.exits
+                    ]
+                }
+                if self.head and self.head.exits
+                else {}
+            ),
         }
 
     def _validate(self, request):
@@ -428,6 +505,10 @@ class MMev:
             return portable.encode(self, request)
         if self.backend == "custom":
             raise ValueError("Custom scorers own their training and calibration")
+        features, usage, _ = self._packed(request, {})
+        return features, usage
+
+    def _packed(self, request, routes):
         batch, ends, usage = pack(
             request, self.processor, self.backbone.config.text_config.sliding_window
         )
@@ -440,8 +521,28 @@ class MMev:
                 inputs[key] = value.to(
                     device, dtype=dtype if value.is_floating_point() else value.dtype
                 )
-        hidden = self.backbone(**inputs, use_cache=False).last_hidden_state
-        return hidden[0, ends.to(device)].float().cpu(), usage
+        if len(routes) == len(request.questions):
+            audio = audio_prefix(
+                self.backbone.audio_tower, inputs, {r.depth for r in routes.values()}
+            )
+            features = None
+        else:
+            output = self.backbone(**inputs, use_cache=False)
+            features = output.last_hidden_state[0, ends.to(device)].float().cpu()
+            audio = output.audio_outputs if routes else None
+        early = {}
+        for name, route in routes.items():
+            frames = (
+                audio.last_hidden_state
+                if audio.hidden_states is None
+                else audio.hidden_states[route.depth]
+            )
+            probs = route(frames, audio.attention_mask)
+            # Choice balancing rotates presentation order after validation.
+            mapping = dict(zip(route.question.criteria, probs.tolist(), strict=True))
+            q = request.questions[name]
+            early[name] = answer(q, [mapping[k] for k in q.criteria])
+        return features, usage, early
 
     @torch.inference_mode()
     def predict(self, request: DecisionRequest) -> Result:
@@ -471,13 +572,25 @@ class MMev:
                     raise ValueError("Scorer logits must be finite numbers")
                 answers[name] = answer(q, torch.softmax(logits, dim=0).tolist())
             return Result(model=output_id, answers=answers, usage=None)
-        features, usage = self.encode(request)
-        logits = self.head(features, list(request.questions.values()))
+        early = {}
+        routes = match_exits(request, self.head.exits)
+        if routes:
+            self._validate(request)
+            features, usage, early = self._packed(request, routes)
+            if features is None:
+                return Result(model=output_id, answers=early, usage=usage)
+        else:
+            features, usage = self.encode(request)
+        logits = self.head(
+            features,
+            list(request.questions.values()),
+            modalities=Support.modality(b.type for b in request.blocks),
+        )
         probs = torch.softmax(logits / self.head.temperature, dim=-1)
         if not probs.isfinite().all():
             raise RuntimeError("Non-finite probabilities from the decision head")
         answers = {
-            key: answer(q, row[: len(options(q))].tolist())
+            key: early.get(key) or answer(q, row[: len(options(q))].tolist())
             for (key, q), row in zip(request.questions.items(), probs, strict=True)
         }
         return Result(model=output_id, answers=answers, usage=usage)

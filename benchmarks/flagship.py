@@ -66,6 +66,8 @@ class Panel:
         self.source = []
         self.group = []
         self.groups = []
+        modalities = []
+        schemas = []
         codes = []
         values = []
         widths = []
@@ -81,6 +83,10 @@ class Panel:
                 self.source.append(r["source"])
                 self.group.append(r["group"])
                 self.groups.append((r["source"], name))
+                modalities.append(Support.modality(r["types"]))
+                schemas.append(
+                    Support.schema(modalities[-1], question["type"], question.get("criteria"))
+                )
                 codes.append(Support.code(question["type"], len(y)))
                 values.append(x)
                 widths.append(len(y))
@@ -91,16 +97,21 @@ class Panel:
         self.x = torch.from_numpy(np.stack(values))
         self.y = torch.tensor(gold)
         self.codes = torch.tensor(codes)
+        self.modalities = torch.tensor(modalities)
+        self.schemas = torch.tensor(schemas)
         position = torch.arange(max(widths))
         self.ids = position[None] + torch.tensor(indices)[:, None]
         self.mask = position[None] >= torch.tensor(widths)[:, None]
         if not self.x.isfinite().all():
             raise ValueError("Non-finite encoder output")
 
-    def logits(self, weight, original=None, support=None):
+    def logits(self, weight, original=None, support=None, active=None):
         z = self.x @ weight.T
         if support is not None:
-            z = torch.lerp(self.x @ original.T, z, support(self.x, self.codes))
+            factor = support(self.x, self.codes if active is None else self.schemas)
+            if active is not None:
+                factor = factor * active[self.modalities, None]
+            z = torch.lerp(self.x @ original.T, z, factor)
         return (30 * (z / 30).tanh()).gather(1, self.ids).masked_fill(self.mask, -torch.inf)
 
 
@@ -224,12 +235,26 @@ TEST = ("holdout", "transfer_test")
 
 def paired(panel, original, trained, temperature, support=None):
     """Stratify resampling by source and resample complete groups within each source."""
+    a = panel.logits(original).softmax(1).numpy()
+    b = (panel.logits(trained, original, support) / temperature).softmax(1).numpy()
+    return compare_predictions(panel, a, b)
+
+
+def compare_predictions(panel, a, b, *, subsets=None):
+    """Use the same grouped comparison for cached projections and live predictions."""
     from collections import defaultdict
 
     from mmev.evaluation import metrics
 
-    a = panel.logits(original).softmax(1).numpy()
-    b = (panel.logits(trained, original, support) / temperature).softmax(1).numpy()
+    for p in (a, b):
+        if (
+            p.shape != tuple(panel.mask.shape)
+            or not np.isfinite(p).all()
+            or (p < 0).any()
+            or (p[panel.mask.numpy()] != 0).any()
+            or not np.allclose(p.sum(1), 1)
+        ):
+            raise ValueError("Invalid probabilities for this panel")
     y = panel.y.numpy()
     target = np.eye(a.shape[1])[y]
     delta = (b.argmax(1) == y).astype(int) - (a.argmax(1) == y).astype(int)
@@ -268,6 +293,11 @@ def paired(panel, original, trained, temperature, support=None):
         )
 
     outputs = {name: compare({name: idx}) for name, idx in groups.items()}
+    if subsets is not None:
+        return dict(
+            sources=outputs,
+            **{name: compare({k: groups[k] for k in names}) for name, names in subsets.items()},
+        )
     transfer = {k: v for k, v in groups.items() if k.startswith("transfer-")}
     if not transfer:
         # Rendered document and ticket tests reuse items from the text and audio tests.
@@ -397,6 +427,8 @@ def main():
         model = MMev(model_path=args.model_path, backend="gemma", offline=True)
     else:
         model = MMev.from_pretrained(args.model_path)
+        if model.head.active is not None or model.head.exits:
+            parser.error("Use benchmarks/release_audit.py for v2 checkpoints")
     if model.head.softcap != 30 or model.head.bias is not None:
         raise ValueError("Unexpected Gemma readout")
     for name in DEVELOPMENT if training else DEVELOPMENT + TEST + ("confirmation",):

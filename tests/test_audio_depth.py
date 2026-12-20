@@ -261,3 +261,53 @@ def test_paired_window_results():
         for label, count in ref["correct_by_class"].items():
             assert first[label] == count
         assert sum(extended[k] for k in ref["correct_by_class"]) == extended["correct"]
+
+
+def test_packed_audio_exits(tmp_path, records, checkpoint, monkeypatch):
+    from mmev import MMev
+    from mmev.checkpoint import export_checkpoint
+    from mmev.exits import AudioExit
+
+    examples = [(r["fold"], labeled(r)) for r in records]
+    fitted = fit_audio(examples, model_path=checkpoint, device="cpu").selected
+    base = MMev(model_path=checkpoint, device="cpu")
+    head = base.head
+    head.exits.append(
+        AudioExit(
+            fitted.question,
+            fitted.encoder.layers,
+            **vars(fitted.head),
+            temperature=fitted.temperature,
+        )
+    )
+    out = tmp_path / "audio-packed"
+    export_checkpoint(checkpoint, out, head, name="early", backbone="fixture", revision="v1")
+    head.exits = torch.nn.ModuleList()
+    engine = MMev.from_pretrained(out, device="cpu")
+    assert engine.info()["audio_exits"][0]["depth"] == 1
+    request = examples[0][1].request
+    expected = fitted.predict(request).answers["pitch"]
+    with monkeypatch.context() as mp:
+
+        def reject(*args, **kwargs):
+            pytest.fail("Unexpected language pass")
+
+        mp.setattr(engine.backbone.language_model, "forward", reject)
+        early = engine.predict(request).answers["pitch"]
+        assert early.probabilities == pytest.approx(expected.probabilities, abs=1e-6)
+        engine.balance_choices = True
+        assert engine.predict(request).answers["pitch"].probabilities == early.probabilities
+    engine.balance_choices = False
+    changed = fitted.question.model_copy(update={"instructions": "Which pitch is absent?"})
+    together = engine.decide(input=request.input, questions={"a": fitted.question, "b": changed})
+    assert together.answers["a"] == early
+    assert (
+        together.answers["b"]
+        == base.decide(input=request.input, questions={"a": fitted.question, "b": changed}).answers[
+            "b"
+        ]
+    )
+    for arg in ["text", [request.blocks[0], {"type": "text", "text": "high"}]]:
+        assert engine.decide(input=arg, questions=request.questions) == base.decide(
+            input=arg, questions=request.questions
+        ).model_copy(update={"model": "mmev"})

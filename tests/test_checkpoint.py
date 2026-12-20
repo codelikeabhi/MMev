@@ -85,3 +85,35 @@ def test_local_profile_uses_trained_weights(checkpoint, tmp_path):
         model = r.json()["data"][0]
         assert model["head_sha256"] == engine.info()["head_sha256"]
         assert model["temperature"] == 1.25
+
+
+def test_hub_snapshot_uses_local_verifier(checkpoint, tmp_path, monkeypatch):
+    from mmev.checkpoint import BACKBONE_FILES
+
+    folder, engine = bundle(checkpoint, tmp_path)
+    revision = "a" * 40
+    calls = []
+
+    def resolve(**kwargs):
+        calls.append(kwargs)
+        return str(folder)
+
+    monkeypatch.setattr("huggingface_hub.snapshot_download", resolve)
+    with pytest.raises(ValueError, match="commit hash"):
+        MMev.from_hub("someone/fixture", revision="main")
+    assert not calls
+    kwargs = dict(revision=revision, offline=True, device="cpu", cache_dir=tmp_path)
+    loaded = MMev.from_hub("someone/fixture", **kwargs)
+    assert loaded.info()["head_sha256"] == engine.info()["head_sha256"]
+    assert calls == [
+        dict(
+            repo_id="someone/fixture",
+            revision=revision,
+            cache_dir=tmp_path,
+            local_files_only=True,
+            allow_patterns=[MANIFEST, HEAD, *BACKBONE_FILES],
+        )
+    ]
+    (folder / HEAD).write_bytes(b"bad")
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        MMev.from_hub("someone/fixture", **kwargs)

@@ -1,5 +1,7 @@
 """Interpolate a fitted readout only near supported frozen representations."""
 
+import hashlib
+import json
 from collections import defaultdict
 
 import torch
@@ -31,6 +33,21 @@ class Support(nn.Module):
         self.register_buffer("centers", centers)
         self.register_buffer("bounds", bounds)
         self.register_buffer("codes", codes)
+
+    @staticmethod
+    def modality(types):
+        """Stable bit mask. A mixed request has its own validation evidence."""
+        kinds = ("text", "image", "audio", "video", "document")
+        return sum(1 << kinds.index(kind) for kind in set(types))
+
+    @staticmethod
+    def schema(modality, kind, criteria):
+        """Keep unrelated vocabularies apart even when they have the same size."""
+        if kind != "choice":
+            return 0 if kind == "noul" else -len(criteria)
+        labels = list(criteria)
+        data = json.dumps([modality, kind, labels], ensure_ascii=False).encode()
+        return int.from_bytes(hashlib.sha256(data).digest()[:8], signed=True)
 
     @staticmethod
     def code(kind, width):

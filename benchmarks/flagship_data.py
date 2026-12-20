@@ -29,7 +29,7 @@ def checked(path, expected):
     return path
 
 
-def text_cases(root: Path, *, confirm=False):
+def text_cases(root: Path, *, confirm=False, extra=False):
     """Sample clean, representable question groups from Kev's decision-v2."""
     partitions = (
         ("train", "06aa8aa3b50a093fd24eb6899ef83159da94c669f1d6b0b90d9b1a1c083451d9"),
@@ -38,6 +38,8 @@ def text_cases(root: Path, *, confirm=False):
     if confirm:
         partitions = (("test", "cd7d129a84232e0c7a4e92b4840a6dfe14c8bb93c5d1904b526fa8c085325d2d"),)
     for source, checksum in partitions:
+        if extra and source == "calibration":
+            continue
         path = (
             checked(root / "bench/kev-decision-v2-test.jsonl", checksum)
             if confirm
@@ -56,10 +58,16 @@ def text_cases(root: Path, *, confirm=False):
             def rank(key):
                 return hashlib.sha256(("mmev-v1/" + key).encode()).digest()
 
-            for i, key in enumerate(
-                sorted(groups, key=rank)[: (16 if confirm else 40 if source == "train" else 8)]
-            ):
+            keys = sorted(groups, key=rank)
+            if extra:
+                # Disjoint from v1, including the groups used for model selection.
+                keys = keys[16:80] if confirm else keys[40:168]
+            else:
+                keys = keys[: (16 if confirm else 40 if source == "train" else 8)]
+            for i, key in enumerate(keys):
                 split = "calibration" if source == "calibration" else "dev" if i >= 32 else "train"
+                if extra:
+                    split = "audit" if confirm else "dev" if i >= 96 else "train"
                 for row in groups[key]:
                     for q in row["questions"].values():
                         if isinstance(q["instructions"], dict):
@@ -70,7 +78,10 @@ def text_cases(root: Path, *, confirm=False):
                                 for k, v in q["criteria"].items()
                             }
                     yield Item(
-                        "confirm" if confirm else split, "kev-" + family, key, transfer_example(row)
+                        "confirm" if confirm and not extra else split,
+                        "kev-" + family,
+                        key,
+                        transfer_example(row),
                     )
 
 
@@ -155,7 +166,7 @@ def images(root: Path):
             )
 
 
-def actions(root: Path, *, confirm=False):
+def actions(root: Path, *, confirm=False, audit=False):
     import tarfile
 
     from fresh_motion import ACTIONS, _clip
@@ -179,13 +190,12 @@ def actions(root: Path, *, confirm=False):
                     and group(name) not in excluded
                 ):
                     groups.setdefault(group(name), name)
-            if len(groups) < 12:
+            if len(groups) < (18 if audit else 12):
                 raise ValueError(f"Too few independent groups for {action}")
-            for i, (key, name) in enumerate(
-                list(groups.items())[8:12] if confirm else list(groups.items())[:8]
-            ):
+            cohort = slice(12, 18) if audit else slice(8, 12) if confirm else slice(8)
+            for i, (key, name) in enumerate(list(groups.items())[cohort]):
                 split = "train" if i < 5 else "dev" if i < 7 else "calibration"
-                path = root / "flagship/sample.avi"
+                path = root / ("flagship/audit.avi" if audit else "flagship/sample.avi")
                 with videos.extractfile(name) as clip:
                     _clip(clip.read(), path)
                 q = choice(
@@ -200,7 +210,7 @@ def actions(root: Path, *, confirm=False):
                     verify=binary(f"Does this show {propose.lower()}?", propose == label),
                 )
                 yield Item(
-                    "confirm" if confirm else split,
+                    "audit" if audit else "confirm" if confirm else split,
                     "UCF101",
                     key,
                     labeled(dict(input=[media(path)], questions=questions)),
@@ -373,7 +383,7 @@ def paired_audio(root: Path, *, test=False, confirm=False):
                     )
 
 
-def paper_cases(root: Path, *, confirm=False):
+def paper_cases(root: Path, *, confirm=False, extra=False):
     """Render existing training questions as a second view, preserving original groups."""
     import base64
     import io
@@ -382,7 +392,7 @@ def paper_cases(root: Path, *, confirm=False):
 
     from PIL import Image, ImageDraw, ImageFont
 
-    for item in text_cases(root, confirm=confirm):
+    for item in text_cases(root, confirm=confirm, extra=extra):
         if item.source not in {"kev-trec", "kev-agnews", "kev-sst5"}:
             continue
         body = item.example.request.blocks[0].text
@@ -451,9 +461,6 @@ def transfer_test(root: Path):
 
 def confirmation(root: Path):
     """Additional subjects, pictures, video groups and decision-v2 examples."""
-    import pyarrow.parquet as pq
-    from fresh_vision import SHA256, priority
-
     for subdir in ("confirm", "extra"):
         folder = root / "wildlife" / subdir
         for row in json.loads((folder / "rows.json").read_text()):
@@ -466,6 +473,15 @@ def confirmation(root: Path):
             )
     yield from text_cases(root, confirm=True)
     yield from paper_cases(root, confirm=True)
+    yield from test_images(root)
+    yield from actions(root, confirm=True)
+    yield from paired_audio(root, confirm=True)
+
+
+def test_images(root: Path, *, audit=False):
+    import pyarrow.parquet as pq
+    from fresh_vision import SHA256, priority
+
     table = pq.read_table(checked(root / "fresh/vision/test.parquet", SHA256))
     classes = json.loads(table.schema.metadata[b"huggingface"])["info"]["features"]["label"][
         "names"
@@ -473,18 +489,16 @@ def confirmation(root: Path):
     labels = table["label"].to_pylist()
     for category, label in enumerate(classes):
         ids = sorted((i for i, y in enumerate(labels) if y == category), key=priority)
-        for idx in ids[10:30]:
-            file = root / "flagship/confirmation.png"
+        for idx in ids[30:50] if audit else ids[10:30]:
+            file = root / ("flagship/audit.png" if audit else "flagship/confirmation.png")
             file.write_bytes(table["img"][idx]["bytes"].as_py())
             question = choice("What is the main subject in this image?", classes, label)
             yield Item(
-                "confirm",
+                "audit" if audit else "confirm",
                 "cifar10",
                 f"test/{idx}",
                 labeled(dict(input=[media(file)], questions=dict(classify=question))),
             )
-    yield from actions(root, confirm=True)
-    yield from paired_audio(root, confirm=True)
 
 
 def prepare(root: Path, include_test: bool):

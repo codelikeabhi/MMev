@@ -8,6 +8,14 @@
 
 **[Open the Playground Locally](#run-locally)** · [Bring Your Own Model](#bring-your-own-model) · [Multimodal Results](results/zero-shot/README.md) · [Wildlife Accuracy](results/wildlife/README.md) · [Research Credits](#research-credits) · [Release History](CHANGELOG.md)
 
+## How Does One Checkpoint Perform Across Modalities?
+
+On 1,426 new decisions with **no spoken digits**, our local MMev Multimodal E2B v2 candidate scored **77.3%**, up from **73.4%** for v1 and **73.8%** for the original Gemma projection. The paired gain over v1 was 3.9 percentage points with a 95% interval of +2.0 to +5.7. Wildlife audio and video account for most of the improvement over the original projection.
+
+![MMev original, v1 and v2 accuracy on the same held-out evidence](results/flagship-v2/accuracy.svg)
+
+The document average hides a weakness. V2 classified all 60 Treasury security types correctly but got only 30 of 60 percentage comparisons right. The [audit report](results/flagship-v2/README.md) includes regressions, data sources, uncertainty and the two separate stress tests. The [local checkpoint instructions](#local-multimodal-checkpoints) use a trained folder. The default playground still loads the original Gemma model.
+
 ## Run Locally
 
 With [uv](https://docs.astral.sh/uv/), launch the multimodal playground from Windows PowerShell, a macOS terminal or a Linux shell. A CPU is enough to start. Larger models need enough memory for the weights and the input.
@@ -328,15 +336,29 @@ Use the current source checkout to load a trained MMev folder. It contains a fro
 ```python
 from mmev import MMev, media
 
-model = MMev.from_pretrained("checkpoints/MMev-Multimodal-E2B-v1")
+model = MMev.from_pretrained("checkpoints/MMev-Multimodal-E2B-v2")
 result = model.decide(
-    input=[media("invoice.pdf"), media("payment.json")],
+    input=[media("mmev/playground/samples/invoice.pdf"), media("mmev/playground/samples/payment.json")],
     questions={"paid": {"type": "noul", "instructions": "Does the payment cover the invoice?"}},
 )
 print(model.info()["head_sha256"], result.answers["paid"])
 ```
 
-Run `mmev playground --offline --model-path checkpoints/MMev-Multimodal-E2B-v1` or select the folder under **Add Local Model**. The standalone folder requires about 10.3 GB. The default Gemma profile continues to use the original scoring weights.
+Run `mmev playground --offline --model-path checkpoints/MMev-Multimodal-E2B-v2` or select the folder under **Add Local Model**. The standalone folder requires about 10.3 GB. Use the current MMev source for v2. For an existing Hub repository containing a complete MMev bundle, use `MMev.from_hub(repo_id, revision=commit_hash)` with a full 40-character commit hash. The loader requests just the eight runtime files and verifies the manifest. No hosted v2 weights are required for the local recipe.
+
+### Train and Verify v2
+
+The [v2 recipe](benchmarks/flagship_v2.py) uses 4,740 training decisions, 1,332 development decisions and 704 for calibration. It limits the shared update to supported inputs. For multiple choice it checks the input modalities and option vocabulary as well as the representation. Standalone images and PDFs keep the original projection. The [audit instructions](results/flagship-v2/README.md#reproduce) cover the optional v1 comparison, grouped intervals and API replay.
+
+```sh
+python -m pip install -e ".[flagship,serve]"
+python benchmarks/flagship_v2.py --prepare --model-path models/gemma --output checkpoints/MMev-Multimodal-E2B-v2
+python benchmarks/release_audit.py --prepare --model-path checkpoints/MMev-Multimodal-E2B-v2 --report runs/v2.json --require-pass
+```
+
+Use an original [Gemma 4 E2B IT folder](https://huggingface.co/google/gemma-4-E2B-it/tree/4adf15748de9e1a0097b6274cee9c15836c41c37) at `models/gemma`. The source data, frozen features and weights stay outside Git.
+
+With one audio recording and no text context, select **Add a Trained Audio Question**. The exact question and options determine whether a classifier can read an intermediate layer. For spoken digits, environmental sounds and wildlife, v2 selected layers 5, 8 and 11 respectively. One matching task skips the remaining audio layers and the language model. Several matching tasks at different depths share a full audio pass. Edited questions and mixed files use the general model. In Python, inspect `model.info()["audio_exits"]` for the fitted schemas.
 
 ### Train and Evaluate a Shared Decision Layer
 
@@ -432,6 +454,9 @@ The JevBench public files match the dataset hashes in Kev's [0.8B](https://githu
 The [Kev-0.8B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/docs/model-cards/kev-0.8b.md) and [Kev-4B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/docs/model-cards/kev-4b.md) cards report test results for the two Kev suites. Their Jev figures use development splits. Dashes mark cases without a matching published Jev score. The reference systems had different training and inference conditions. These numbers describe the systems as evaluated and cannot isolate the effect of architecture.
 
 ## Research Credits
+
+- [Wortsman et al., WiSE-FT](https://arxiv.org/abs/2109.01903) motivated comparing the original and fitted projections under distribution shift. MMev varies their contribution using similarity to training features and validation results by input type. [The Gemma 4 technical report](https://arxiv.org/abs/2607.02770) describes the backbone. We select intermediate audio representations with group-held-out validation, extending the exit idea in [DeeBERT](https://aclanthology.org/2020.acl-main.204/) to fixed audio questions.
+- [TreasuryDirect](https://www.treasurydirect.gov/TA_WS/securities/auctioned?format=json) supplied the real document audit and structured labels. The [audio audit](benchmarks/release_audio.py) lists individual iNaturalist recording credits. [Prior audio test](benchmarks/wildlife_test.json) and [prior audio holdout](benchmarks/wildlife_holdout.json) recordings are development data for the v2 wildlife classifier.
 
 - [iNaturalist](https://registry.opendata.aws/inaturalist-open-data/), [Wikimedia Commons](https://commons.wikimedia.org/), [arXiv](https://arxiv.org/), and the [USGS earthquake catalog](https://earthquake.usgs.gov/fdsnws/event/1/) supply the recent observations, videos, papers and event readings. The [multimodal report](results/zero-shot/README.md#sources-and-selection) credits the older CIFAR-10, FSDD and UCF101 test sources and links each selection rule. See [sample credits](mmev/playground/samples/credits.txt) for the packaged examples.
 

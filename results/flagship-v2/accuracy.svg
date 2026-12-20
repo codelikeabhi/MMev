@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620" role="img" aria-labelledby="title desc">
+<title id="title">MMev v2 accuracy on new evidence</title>
+<desc id="desc">Paired results for the original projection and MMev v1 and v2. The companion table lists counts and intervals.</desc>
+<rect width="1000" height="620" fill="#fafaf8"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#181c21">
+<text x="34" y="45" font-size="28" text-anchor="start" fill="#202327" font-weight="700">MMev on new evidence</text>
+<text x="34" y="75" font-size="17" text-anchor="start" fill="#202327" font-weight="400">Same inputs, questions and Gemma 4 E2B backbone. No spoken digits in this audit.</text>
+<text x="788" y="119" font-size="15" text-anchor="end" fill="#585e64" font-weight="600">Original</text>
+<text x="872" y="119" font-size="15" text-anchor="end" fill="#162c45" font-weight="600">v1</text>
+<text x="959" y="119" font-size="15" text-anchor="end" fill="#bc3b13" font-weight="600">v2</text>
+<text x="34" y="119" font-size="15" text-anchor="start" fill="#202327" font-weight="600">Source</text>
+<text x="261" y="119" font-size="15" text-anchor="end" fill="#202327" font-weight="600">Decisions</text>
+<text x="303.0" y="119" font-size="14" text-anchor="middle" fill="#50535a" font-weight="400">0%</text>
+<path d="M303.0 132V414 M303.0 462V548" stroke="#e0e1df"/>
+<text x="399.25" y="119" font-size="14" text-anchor="middle" fill="#50535a" font-weight="400">25%</text>
+<path d="M399.25 132V414 M399.25 462V548" stroke="#e0e1df"/>
+<text x="495.5" y="119" font-size="14" text-anchor="middle" fill="#50535a" font-weight="400">50%</text>
+<path d="M495.5 132V414 M495.5 462V548" stroke="#e0e1df"/>
+<text x="591.75" y="119" font-size="14" text-anchor="middle" fill="#50535a" font-weight="400">75%</text>
+<path d="M591.75 132V414 M591.75 462V548" stroke="#e0e1df"/>
+<text x="688.0" y="119" font-size="14" text-anchor="middle" fill="#50535a" font-weight="400">100%</text>
+<path d="M688.0 132V414 M688.0 462V548" stroke="#e0e1df"/>
+<text x="34" y="163" font-size="16" text-anchor="start" fill="#202327" font-weight="600">All primary decisions</text>
+<text x="261" y="163" font-size="15" text-anchor="end" fill="#50535a" font-weight="400">1,426</text>
+<path d="M587.0252454417953 150L585.6753155680224 158L600.5245441795231 166" stroke="#c9cacc" stroke-width="2" fill="none"/>
+<circle cx="587.0" cy="150" r="4.6" stroke="#fafaf8" fill="#8b9197"/>
+<text x="788" y="163" font-size="16" text-anchor="end" fill="#585e64" font-weight="400">73.8%</text>
+<circle cx="585.7" cy="158" r="4.6" stroke="#fafaf8" fill="#162c45"/>
+<text x="872" y="163" font-size="16" text-anchor="end" fill="#162c45" font-weight="400">73.4%</text>
+<circle cx="600.5" cy="166" r="4.6" stroke="#fafaf8" fill="#bc3b13"/>
+<text x="959" y="163" font-size="16" text-anchor="end" fill="#bc3b13" font-weight="600">77.3%</text>
+<text x="34" y="210" font-size="16" text-anchor="start" fill="#202327" font-weight="400">Wildlife audio</text>
+<text x="261" y="210" font-size="15" text-anchor="end" fill="#50535a" font-weight="400">90</text>
+<path d="M431.3333333333333 197L431.3333333333333 205L572.5 213" stroke="#c9cacc" stroke-width="2" fill="none"/>
+<circle cx="431.3" cy="197" r="4.6" stroke="#fafaf8" fill="#8b9197"/>
+<text x="788" y="210" font-size="16" text-anchor="end" fill="#585e64" font-weight="400">33.3%</text>
+<circle cx="431.3" cy="205" r="4.6" stroke="#fafaf8" fill="#162c45"/>
+<text x="872" y="210" font-size="16" text-anchor="end" fill="#162c45" font-weight="400">33.3%</text>
+<circle cx="572.5" cy="213" r="4.6" stroke="#fafaf8" fill="#bc3b13"/>
+<text x="959" y="210" font-size="16" text-anchor="end" fill="#bc3b13" font-weight="600">70.0%</text>
+<text x="34" y="257" font-size="16" text-anchor="start" fill="#202327" font-weight="400">Video actions</text>
+<text x="261" y="257" font-size="15" text-anchor="end" fill="#50535a" font-weight="400">120</text>
+<path d="M594.9583333333333 244L617.4166666666667 252L630.25 260" stroke="#c9cacc" stroke-width="2" fill="none"/>
+<circle cx="595.0" cy="244" r="4.6" stroke="#fafaf8" fill="#8b9197"/>
+<text x="788" y="257" font-size="16" text-anchor="end" fill="#585e64" font-weight="400">75.8%</text>
+<circle cx="617.4" cy="252" r="4.6" stroke="#fafaf8" fill="#162c45"/>
+<text x="872" y="257" font-size="16" text-anchor="end" fill="#162c45" font-weight="400">81.7%</text>
+<circle cx="630.2" cy="260" r="4.6" stroke="#fafaf8" fill="#bc3b13"/>
+<text x="959" y="257" font-size="16" text-anchor="end" fill="#bc3b13" font-weight="600">85.0%</text>
+<text x="34" y="304" font-size="16" text-anchor="start" fill="#202327" font-weight="400">Images</text>
+<text x="261" y="304" font-size="15" text-anchor="end" fill="#50535a" font-weight="400">200</text>
+<path d="M639.875 291L643.725 299L639.875 307" stroke="#c9cacc" stroke-width="2" fill="none"/>
+<circle cx="639.9" cy="291" r="4.6" stroke="#fafaf8" fill="#8b9197"/>
+<text x="788" y="304" font-size="16" text-anchor="end" fill="#585e64" font-weight="400">87.5%</text>
+<circle cx="643.7" cy="299" r="4.6" stroke="#fafaf8" fill="#162c45"/>
+<text x="872" y="304" font-size="16" text-anchor="end" fill="#162c45" font-weight="400">88.5%</text>
+<circle cx="639.9" cy="307" r="4.6" stroke="#fafaf8" fill="#bc3b13"/>
+<text x="959" y="304" font-size="16" text-anchor="end" fill="#bc3b13" font-weight="600">87.5%</text>
+<text x="34" y="351" font-size="16" text-anchor="start" fill="#202327" font-weight="400">Text decisions</text>
+<text x="261" y="351" font-size="15" text-anchor="end" fill="#50535a" font-weight="400">896</text>
+<path d="M589.171875 338L583.15625 346L591.75 354" stroke="#c9cacc" stroke-width="2" fill="none"/>
+<circle cx="589.2" cy="338" r="4.6" stroke="#fafaf8" fill="#8b9197"/>
+<text x="788" y="351" font-size="16" text-anchor="end" fill="#585e64" font-weight="400">74.3%</text>
+<circle cx="583.2" cy="346" r="4.6" stroke="#fafaf8" fill="#162c45"/>
+<text x="872" y="351" font-size="16" text-anchor="end" fill="#162c45" font-weight="400">72.8%</text>
+<circle cx="591.8" cy="354" r="4.6" stroke="#fafaf8" fill="#bc3b13"/>
+<text x="959" y="351" font-size="16" text-anchor="end" fill="#bc3b13" font-weight="600">75.0%</text>
+<text x="34" y="398" font-size="16" text-anchor="start" fill="#202327" font-weight="400">Treasury PDFs</text>
+<text x="261" y="398" font-size="15" text-anchor="end" fill="#50535a" font-weight="400">120</text>
+<path d="M591.75 385L591.75 393L591.75 401" stroke="#c9cacc" stroke-width="2" fill="none"/>
+<circle cx="591.8" cy="385" r="4.6" stroke="#fafaf8" fill="#8b9197"/>
+<text x="788" y="398" font-size="16" text-anchor="end" fill="#585e64" font-weight="400">75.0%</text>
+<circle cx="591.8" cy="393" r="4.6" stroke="#fafaf8" fill="#162c45"/>
+<text x="872" y="398" font-size="16" text-anchor="end" fill="#162c45" font-weight="400">75.0%</text>
+<circle cx="591.8" cy="401" r="4.6" stroke="#fafaf8" fill="#bc3b13"/>
+<text x="959" y="398" font-size="16" text-anchor="end" fill="#bc3b13" font-weight="600">75.0%</text>
+<text x="34" y="444" font-size="16" text-anchor="start" fill="#202327" font-weight="600">Separate stress tests</text>
+<text x="34" y="481" font-size="16" text-anchor="start" fill="#202327" font-weight="400">Rendered text as PDF</text>
+<text x="261" y="481" font-size="15" text-anchor="end" fill="#50535a" font-weight="400">320</text>
+<path d="M552.046875 468L550.84375 476L552.046875 484" stroke="#c9cacc" stroke-width="2" fill="none"/>
+<circle cx="552.0" cy="468" r="4.6" stroke="#fafaf8" fill="#8b9197"/>
+<text x="788" y="481" font-size="16" text-anchor="end" fill="#585e64" font-weight="400">64.7%</text>
+<circle cx="550.8" cy="476" r="4.6" stroke="#fafaf8" fill="#162c45"/>
+<text x="872" y="481" font-size="16" text-anchor="end" fill="#162c45" font-weight="400">64.4%</text>
+<circle cx="552.0" cy="484" r="4.6" stroke="#fafaf8" fill="#bc3b13"/>
+<text x="959" y="481" font-size="16" text-anchor="end" fill="#bc3b13" font-weight="600">64.7%</text>
+<text x="34" y="528" font-size="16" text-anchor="start" fill="#202327" font-weight="400">Reservation + transfer</text>
+<text x="261" y="528" font-size="15" text-anchor="end" fill="#50535a" font-weight="400">256</text>
+<path d="M662.43359375 515L660.9296875 523L662.43359375 531" stroke="#c9cacc" stroke-width="2" fill="none"/>
+<circle cx="662.4" cy="515" r="4.6" stroke="#fafaf8" fill="#8b9197"/>
+<text x="788" y="528" font-size="16" text-anchor="end" fill="#585e64" font-weight="400">93.4%</text>
+<circle cx="660.9" cy="523" r="4.6" stroke="#fafaf8" fill="#162c45"/>
+<text x="872" y="528" font-size="16" text-anchor="end" fill="#162c45" font-weight="400">93.0%</text>
+<circle cx="662.4" cy="531" r="4.6" stroke="#fafaf8" fill="#bc3b13"/>
+<text x="959" y="528" font-size="16" text-anchor="end" fill="#bc3b13" font-weight="600">93.4%</text>
+<text x="34" y="579" font-size="15" text-anchor="start" fill="#202327" font-weight="400">The primary comparison includes 1,050 groups. The paired 95% interval for v2 minus v1 is +2.0 to +5.7 points.</text>
+<text x="34" y="601" font-size="15" text-anchor="start" fill="#202327" font-weight="400">On Treasury reports v2 scored 60/60 on security type and 30/60 on percentage comparison.</text>
+</g></svg>

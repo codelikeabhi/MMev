@@ -110,6 +110,9 @@ function count() {
   $("shortcut").hidden = !hasModel();
   $("manage").disabled = busy || !model;
   $("add").disabled = n >= 64;
+  $("audioExits").hidden = !model?.audio_exits?.length || files.length !== 1 ||
+    kind(files[0]) !== "audio" || !!$("note").value.trim();
+  $("audioExits").disabled = n >= 64;
 }
 async function working(fn) {
   if (busy) return;
@@ -556,14 +559,20 @@ function setQuestions(data) {
   }
   Object.entries(data).forEach(([k, q]) => question(k, q));
 }
-$("add").onclick = () => {
+function appendQuestion(spec) {
   let i = 1;
   const keys = [...$("questions").children].map((d) => d.dataset.key);
   while (keys.includes("q" + i)) i++;
-  const entry = question("q" + i, { type: "noul", instructions: "" });
+  const entry = question("q" + i, spec);
   entry.open = true;
   entry.querySelector("textarea").focus();
   questionsChanged();
+}
+$("add").onclick = () => appendQuestion({ type: "noul", instructions: "" });
+$("audioExits").onchange = (event) => {
+  const route = model.audio_exits[event.target.selectedIndex - 1];
+  event.target.selectedIndex = 0;
+  if (route) appendQuestion(route.question);
 };
 $("editJson").onclick = () => {
   try {
@@ -1285,6 +1294,12 @@ function ready(info) {
   notice();
   model = info.data[0] || { pending: true, offline: info.offline, modalities: Object.keys(titles) };
   const fixed = !!model.question;
+  const prompt = el("option", "Add a Trained Audio Question");
+  prompt.disabled = true;
+  $("audioExits").replaceChildren(prompt, ...(model.audio_exits || []).map(
+    ({ question }) => el("option", question.instructions),
+  ));
+  $("audioExits").selectedIndex = 0;
   $("workspace").hidden = false;
   $("compact").hidden = !info.workspace;
   $("examples").hidden = fixed;
