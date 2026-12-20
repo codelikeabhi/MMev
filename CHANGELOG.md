@@ -1,11 +1,16 @@
 # Release history
 
-## Unreleased
+## [0.6.0](https://github.com/codelikeabhi/MMev/releases/tag/v0.6.0) · 2026-12-20
 
+### Multimodal Checkpoints and Benchmarks
+
+- Load a complete MMev checkpoint with `MMev.from_pretrained` or a pinned Hugging Face revision with `MMev.from_hub`. The loader verifies the decision layer, processor, tokenizer and backbone against the manifest.
 - Train [v4 Core](results/flagship-v4/README.md) from v3 Core and verify the document classifier on 280 additional PDFs. Compare direct scoring, text review and temperature scaling on separate reasoning panels.
-
 - Evaluate [the experimental v3 checkpoint](results/flagship-v3/README.md) on images, rendered documents and wildlife recordings. Ask supported reworded audio questions or check a named PDF percentage with an explicit calculation trace.
+- Compare [v2 on 1,426 decisions](results/flagship-v2/README.md) across image, video, audio, text and PDF inputs.
 - Compare MMev and local Kev against [published Jev, Kev and Google scores](results/competitors/README.md) on the same public JevBench data.
+
+### Playground and Evaluation
 
 - Choose from the CPU and GPUs PyTorch detects on your machine. Switch profiles on smaller screens and see how the active model runs in the playground header.
 - Open `mmev playground` on a PDF and JSON decision. Save, configure and switch local model profiles without restarting. The optional browser models now load at `/compact/` on demand. The fixed-model API still uses `mmev serve`.
@@ -14,7 +19,7 @@
 - Compare [862 external decisions](results/zero-shot/README.md) by source, format and option order. On a separate month of USGS events, reading one field per file improved hemisphere matching from 50/100 to 100/100.
 - Try nine examples in the full playground, change a question, omit a file or compare distributions with `POST /v1/compare`. [Check all 40 extensions](results/packed/README.md) and measure packed versus separate passes.
 
-- Run both playgrounds on localhost. Use `mmev serve` for custom questions and the API or `mmev playground` for the compact models. GitHub Pages deployment has been retired.
+- Run both playgrounds on localhost with `mmev playground`. GitHub Pages deployment has been retired.
 - Add opt-in policy translation for the local Qwen MLX scorer. Compare rule decisions and fallbacks on [transfer-v4 and decision-v2](results/transfer-v4/README.md), including calibration, distinct inputs and paired uncertainty.
 - Test how explicit tool requirements affect the next action on Kev’s When2Call sample.
 

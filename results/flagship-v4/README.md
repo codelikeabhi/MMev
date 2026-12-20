@@ -1,6 +1,6 @@
 # MMev Multimodal E2B v4
 
-**V4 Core is a local research candidate.** It adds the question-type classifier and keeps v3 Core’s sentiment decisions. The full v4 experiment includes both new classifiers. The three comparisons below informed this choice.
+**V4 Core is a research preview.** It adds the question-type classifier and keeps v3 Core’s sentiment decisions. The full v4 experiment includes both new classifiers. The three comparisons below informed this choice.
 
 ## Confirmation after selection
 

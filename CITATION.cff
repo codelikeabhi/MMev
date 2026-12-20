@@ -5,6 +5,6 @@ type: software
 authors:
   - name: MMev contributors
 repository-code: "https://github.com/codelikeabhi/MMev"
-version: 0.3.0
-date-released: 2026-12-19
+version: 0.6.0
+date-released: 2026-12-20
 license: Apache-2.0

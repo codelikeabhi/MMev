@@ -14,7 +14,7 @@
 
 ![V4 Core confirmation and full v4 selection results](results/flagship-v4/documents.svg)
 
-The [text experiments](results/flagship-v4/README.md#text-reasoning) found a cheaper way to reduce overconfidence. On another 144 questions, temperature scaling cut the Brier score from 0.768 to 0.622 without changing the top answer. [Budgeted review](results/flagship-v4/README.md#testing-a-token-budget) reached 162/231 on public JevBench, up from 154/231 with direct scoring. That result is exploratory because the rule was chosen after seeing the benchmark. Direct scoring remains the default. V4 Core is a local research candidate.
+The [text experiments](results/flagship-v4/README.md#text-reasoning) found a cheaper way to reduce overconfidence. On another 144 questions, temperature scaling cut the Brier score from 0.768 to 0.622 without changing the top answer. [Budgeted review](results/flagship-v4/README.md#testing-a-token-budget) reached 162/231 on public JevBench, up from 154/231 with direct scoring. That result is exploratory because the rule was chosen after seeing the benchmark. Direct scoring remains the default. V4 Core is a research preview.
 
 ### Earlier multimodal improvements
 
@@ -349,12 +349,12 @@ This is an independent implementation inspired by [Kev](https://github.com/jared
 
 ## Local Multimodal Checkpoints
 
-Use the current source checkout to load a trained MMev folder. It contains a frozen Gemma backbone, processor, tokenizer, `decision.safetensors` and a file manifest in `mmev.json`. Loading verifies the file checksums. Keep the whole folder together when moving it. Generic Transformers loaders read the backbone alone.
+MMev 0.6.0 loads trained folders containing a frozen Gemma backbone, processor, tokenizer, `decision.safetensors` and a file manifest in `mmev.json`. Loading verifies the file checksums. Keep the whole folder together when moving it. Generic Transformers loaders read the backbone alone.
 
 ```python
 from mmev import MMev, media
 
-model = MMev.from_pretrained("checkpoints/MMev-Multimodal-E2B-v2")
+model = MMev.from_pretrained("checkpoints/MMev-Multimodal-E2B-v4-core")
 result = model.decide(
     input=[media("mmev/playground/samples/invoice.pdf"), media("mmev/playground/samples/payment.json")],
     questions={"paid": {"type": "noul", "instructions": "Does the payment cover the invoice?"}},
@@ -362,7 +362,7 @@ result = model.decide(
 print(model.info()["head_sha256"], result.answers["paid"])
 ```
 
-Run `mmev playground --offline --model-path checkpoints/MMev-Multimodal-E2B-v2` or select the folder under **Add Local Model**. The standalone folder requires about 10.3 GB. Use the current MMev source for v2. For an existing Hub repository containing a complete MMev bundle, use `MMev.from_hub(repo_id, revision=commit_hash)` with a full 40-character commit hash. The loader requests just the eight runtime files and verifies the manifest. No hosted v2 weights are required for the local recipe.
+Run `mmev playground --offline --model-path checkpoints/MMev-Multimodal-E2B-v4-core` or select the folder under **Add Local Model**. The standalone folder requires about 10.3 GB. For a Hub repository containing a complete MMev bundle, use `MMev.from_hub(repo_id, revision=commit_hash)` with a full 40-character commit hash. The loader requests just the eight runtime files and verifies the manifest.
 
 ### Calculate PDF Percentages
 
