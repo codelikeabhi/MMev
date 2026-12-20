@@ -68,7 +68,7 @@ def main():
         "--model-path",
         type=Path,
         action="append",
-        help="Local Transformers folder. Repeat to add more models.",
+        help="Local MMev or Transformers folder. Repeat to add more models.",
     )
     listen = commands.add_parser(
         "classify-audio", help="Apply a fixed choice classifier to a sound file"

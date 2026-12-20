@@ -24,6 +24,7 @@ dependencies = [
 
 [project.optional-dependencies]
 audio = ["onnxruntime>=1.22,<2"]
+flagship = ["pyarrow>=18", "imageio-ffmpeg>=0.5"]
 serve = ["fastapi>=0.120,<1", "uvicorn>=0.35,<1"]
 test = ["mmev[serve]", "pytest>=8", "httpx>=0.28"]
 

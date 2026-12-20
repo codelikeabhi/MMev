@@ -13,6 +13,7 @@ from safetensors.torch import load_file, save_file
 from torch import nn
 
 from . import transformers_backend as portable
+from .checkpoint import HEAD, MANIFEST, PackedCheckpoint
 from .media import Part, decode
 from .ordering import balance
 from .packing import LETTERS, MAX_TOKENS, options, pack
@@ -26,6 +27,7 @@ from .schema import (
     Result,
     ScoreAnswer,
 )
+from .support import Support
 
 CHECKPOINT = "google/gemma-4-E2B-it"
 REVISION = "4adf15748de9e1a0097b6274cee9c15836c41c37"
@@ -104,6 +106,8 @@ class DecisionHead(nn.Module):
             raise ValueError("Packed Gemma requires distinct Yes and No tokens")
         ids = (letters[:2] if self.binary_letters else binary) + letters
         self.weight = nn.Parameter(embeddings.detach()[ids].float().cpu())
+        self.register_buffer("original", self.weight.detach().clone(), persistent=False)
+        self.support = None
         self.register_buffer("bias", bias.detach()[ids].float().cpu() if bias is not None else None)
         self.softcap = softcap
         self.register_buffer("temperature", torch.tensor(1.0))
@@ -116,6 +120,10 @@ class DecisionHead(nn.Module):
 
     def forward(self, features, questions: list[Query]):
         raw = nn.functional.linear(features, self.weight, self.bias)
+        if self.support is not None:
+            codes = torch.tensor([Support.code(q.type, len(options(q))) for q in questions])
+            initial = nn.functional.linear(features, self.original, self.bias)
+            raw = torch.lerp(initial, raw, self.support(features, codes))
         if self.softcap:
             raw = self.softcap * torch.tanh(raw / self.softcap)
         rows = []
@@ -147,9 +155,18 @@ class DecisionHead(nn.Module):
                 "Legacy heads cannot verify the local Gemma revision. Check the original checkpoint before use.",
                 stacklevel=2,
             )
+        tensors = load_file(str(path))
         try:
-            self.load_state_dict(load_file(str(path)))
-        except RuntimeError as exc:
+            if "support.scale" in tensors:
+                self.support = Support(
+                    *(tensors[f"support.{k}"] for k in ("scale", "centers", "bounds", "codes"))
+                )
+                if self.support.scale.numel() != self.weight.shape[1]:
+                    raise ValueError("Wrong support feature dimension")
+            else:
+                self.support = None
+            self.load_state_dict(tensors)
+        except (RuntimeError, KeyError) as exc:
             raise ValueError("Incompatible decision head tensors") from exc
         if (
             not self.temperature.isfinite()
@@ -203,6 +220,13 @@ class MMev:
 
     balance_choices = False
 
+    @classmethod
+    def from_pretrained(cls, path, *, device="auto", balance_choices=False):
+        """Load a self-contained MMev checkpoint locally, without contacting the Hub."""
+        if not (Path(path) / MANIFEST).is_file():
+            raise ValueError("Expected a local MMev folder containing mmev.json")
+        return cls(model_path=path, device=device, balance_choices=balance_choices, offline=True)
+
     def __init__(
         self,
         model=None,
@@ -223,6 +247,14 @@ class MMev:
         source, settings, cfg, self.model_id, self.revision, self.device = resolve_model(
             model, model_path, revision, offline, device
         )
+        bundle = None
+        if self.revision == "local" and any((Path(source) / f).exists() for f in (MANIFEST, HEAD)):
+            if head is not None or backend == "transformers":
+                raise ValueError("A packed MMev checkpoint already defines its head and backend")
+            bundle = PackedCheckpoint.read(Path(source))
+            head = Path(source) / HEAD
+            self.model_id, self.revision = bundle.backbone, bundle.revision
+            backend = "gemma"
         device = self.device
         native = (
             cfg.model_type == "gemma4"
@@ -275,6 +307,8 @@ class MMev:
                 packed=True,
             )
         self._bind_head(head)
+        if bundle:
+            self.model_id, self.revision = bundle.name, bundle.files[HEAD]
 
     def _bind_head(self, path):
         self.head.metadata = {

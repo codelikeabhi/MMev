@@ -321,6 +321,36 @@ The media limits are 16 MiB total decoded file bytes, 32 blocks, 12 images inclu
 
 This is an independent implementation inspired by [Kev](https://github.com/jaredpalmer/kev), [TypeSafe's Jev interface](https://docs.typesafe.ai/introduction), [Archer Hume's architectural hypothesis](https://archerhume.com/posts/jevs-architecture-unmasked) and [Google's Decisions API](https://aistudio.google.com/docs/decisions-api). It uses its own model and request schema. It makes no claim to reproduce Jev's private architecture, proprietary weights or provider-specific confidence formulas. Bounding boxes and remote file uploads are outside this release.
 
+## Local Multimodal Checkpoints
+
+Use the current source checkout to load a trained MMev folder. It contains a frozen Gemma backbone, processor, tokenizer, `decision.safetensors` and a file manifest in `mmev.json`. Loading verifies the file checksums. Keep the whole folder together when moving it. Generic Transformers loaders read the backbone alone.
+
+```python
+from mmev import MMev, media
+
+model = MMev.from_pretrained("checkpoints/MMev-Multimodal-E2B-v1")
+result = model.decide(
+    input=[media("invoice.pdf"), media("payment.json")],
+    questions={"paid": {"type": "noul", "instructions": "Does the payment cover the invoice?"}},
+)
+print(model.info()["head_sha256"], result.answers["paid"])
+```
+
+Run `mmev playground --offline --model-path checkpoints/MMev-Multimodal-E2B-v1` or select the folder under **Add Local Model**. The standalone folder requires about 10.3 GB. The default Gemma profile continues to use the original scoring weights.
+
+### Train and Evaluate a Shared Decision Layer
+
+The [training recipe](benchmarks/flagship.py) fits one regularized update across text, images, video, audio and PDFs. It learns which representations resemble training examples of the same question type and option count. A close match uses more of the update. A distant match keeps the original logits. Both paths share one encoder pass and a fitted temperature. This estimates familiarity, not the probability that a decision is correct.
+
+Install the optional benchmark dependencies with `python -m pip install -e ".[flagship,serve]"`. Supply the original [pinned Gemma checkpoint](https://huggingface.co/google/gemma-4-E2B-it/tree/4adf15748de9e1a0097b6274cee9c15836c41c37) in a local folder. The following commands download additional datasets and write private features and reports under the cache and output directories.
+
+```sh
+python benchmarks/flagship.py train --prepare --model-path models/gemma --output checkpoints/MMev-Multimodal-E2B-v1 --report runs/fit.json
+python benchmarks/flagship.py evaluate --prepare --model-path checkpoints/MMev-Multimodal-E2B-v1 --report runs/evaluation.json
+```
+
+The [data recipe](benchmarks/flagship_data.py) combines [Kev decision-v2](https://github.com/jaredpalmer/kev/tree/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/evals/decision-v2), [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html), [ESC-10](https://github.com/karolpiczak/ESC-50), [FSDD](https://github.com/Jakobovski/free-spoken-digit-dataset), [UCF101](https://www.crcv.ucf.edu/data/UCF101.php) and generated pairs. The evaluation separates constructed tasks with reused evidence from the primary confirmation score. Grouped bootstrap intervals resample speakers, video groups and related questions together. See the [external sources](results/zero-shot/README.md) and [audio sources](results/audio-transfer/README.md) for provenance and limitations.
+
 ## Tune the Readout
 
 Use JSONL with one request per line. Add a `label` to each question. Use a boolean for `noul`, an exact option key for `choice` or an integer level for `score`. For example,
