@@ -1,0 +1,343 @@
+{
+  "datasets": {
+    "easy": "231df3c2c8e88a1a8c137ebe85de96ba70fabd330849098ac7b3c52c70b7172b",
+    "original": "5c2414edb3006b8bfcb70fda433f0f9ca015759433849f8d3104328a1f7c4180",
+    "hard": "89e9e6becb33ed88c1de7d42dcc87531b2fb64cfaef4e1986faf7c37b3f80ebb"
+  },
+  "published": {
+    "jevbench_revision": "609a664e81f46e03731600bd7bd9f1b7a61257c5",
+    "kev_revision": "9709e57a8e373ed96dead4e0d4ac6e9695f5624c",
+    "jev_sha256": "c772b3b85809f483449ec2a6ae0272347371ed5f40f7faff8394ecf4ee22ae7c"
+  },
+  "aggregate_only": {
+    "publisher": "Decagon",
+    "model": "Gemini Decision 1",
+    "source": "https://huggingface.co/decagon-ai/Decibel-30B-A3B-v0/raw/297fd7ec42fc98f6a480e2348e3f002f86ad409b/README.md",
+    "source_sha256": "4c2264c0d469c419c778a0d05d90fda1203b831ef76764e372ed99909348ce2d",
+    "dataset_revision": "51a8d73fa798aa337bb1b26abd10995c0ab847e9",
+    "questions": 231,
+    "reported_accuracy_percent": 93.1
+  },
+  "live": {
+    "mmev": {
+      "identity": {
+        "id": "MMev-Multimodal-E2B-v4",
+        "revision": "defa0efcedd363512ff3506718d235e5e6b7bcd128a1023d281389aab9c40085",
+        "head_sha256": "bec3ea8b473bfc807434487036e5225d999722a9297e6761227e7447ccf4a42c",
+        "backend": "gemma",
+        "device": "mps",
+        "balance_choices": false,
+        "max_tokens": 6144,
+        "text_mode": "reviewed"
+      },
+      "completed_utc": "2026-12-20T08:47:10.388115+00:00"
+    },
+    "kev_local": {
+      "identity": {
+        "run": "jaredpalmer/kev-0.8b@bf75a6a8848ea6960ff2ed108d9ed44c2941174f",
+        "base": "Qwen/Qwen3.5-0.8B-Base",
+        "backend": "mlx",
+        "dtype": "bfloat16",
+        "temperature": 2.3510958125672174,
+        "truncate_states": false
+      },
+      "completed_utc": "2026-12-20T08:01:16.399751+00:00"
+    }
+  },
+  "published_only": [
+    "jev",
+    "google"
+  ],
+  "accuracy": {
+    "easy": {
+      "questions": 48,
+      "groups": 48,
+      "mmev_correct": 48,
+      "comparisons": {
+        "kev_local": {
+          "correct": 48,
+          "mmev_only_correct": 0,
+          "other_only_correct": 0,
+          "accuracy_difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "jev-1.13.0": {
+          "correct": 48,
+          "mmev_only_correct": 0,
+          "other_only_correct": 0,
+          "accuracy_difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "kev-08b-r15": {
+          "correct": 48,
+          "mmev_only_correct": 0,
+          "other_only_correct": 0,
+          "accuracy_difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "kev-4b-r10": {
+          "correct": 48,
+          "mmev_only_correct": 0,
+          "other_only_correct": 0,
+          "accuracy_difference": 0.0,
+          "difference_ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "original": {
+      "questions": 72,
+      "groups": 36,
+      "mmev_correct": 60,
+      "comparisons": {
+        "kev_local": {
+          "correct": 59,
+          "mmev_only_correct": 10,
+          "other_only_correct": 9,
+          "accuracy_difference": 0.013888888888888888,
+          "difference_ci95": [
+            -0.125,
+            0.1388888888888889
+          ]
+        },
+        "jev-1.13.0": {
+          "correct": 71,
+          "mmev_only_correct": 0,
+          "other_only_correct": 11,
+          "accuracy_difference": -0.1527777777777778,
+          "difference_ci95": [
+            -0.2777777777777778,
+            -0.05555555555555555
+          ]
+        },
+        "kev-08b-r15": {
+          "correct": 59,
+          "mmev_only_correct": 10,
+          "other_only_correct": 9,
+          "accuracy_difference": 0.013888888888888888,
+          "difference_ci95": [
+            -0.125,
+            0.1388888888888889
+          ]
+        },
+        "kev-4b-r10": {
+          "correct": 67,
+          "mmev_only_correct": 2,
+          "other_only_correct": 9,
+          "accuracy_difference": -0.09722222222222222,
+          "difference_ci95": [
+            -0.20833333333333334,
+            0.0
+          ]
+        }
+      }
+    },
+    "hard": {
+      "questions": 111,
+      "groups": 111,
+      "mmev_correct": 47,
+      "comparisons": {
+        "kev_local": {
+          "correct": 39,
+          "mmev_only_correct": 26,
+          "other_only_correct": 18,
+          "accuracy_difference": 0.07207207207207207,
+          "difference_ci95": [
+            -0.04504504504504504,
+            0.18018018018018017
+          ]
+        },
+        "jev-1.13.0": {
+          "correct": 81,
+          "mmev_only_correct": 6,
+          "other_only_correct": 40,
+          "accuracy_difference": -0.3063063063063063,
+          "difference_ci95": [
+            -0.4144144144144144,
+            -0.1981981981981982
+          ]
+        },
+        "kev-08b-r15": {
+          "correct": 40,
+          "mmev_only_correct": 25,
+          "other_only_correct": 18,
+          "accuracy_difference": 0.06306306306306306,
+          "difference_ci95": [
+            -0.05405405405405406,
+            0.17117117117117117
+          ]
+        },
+        "kev-4b-r10": {
+          "correct": 60,
+          "mmev_only_correct": 14,
+          "other_only_correct": 27,
+          "accuracy_difference": -0.11711711711711711,
+          "difference_ci95": [
+            -0.22522522522522523,
+            -0.009009009009009009
+          ]
+        }
+      }
+    },
+    "public": {
+      "questions": 231,
+      "groups": 195,
+      "mmev_correct": 155,
+      "comparisons": {
+        "kev_local": {
+          "correct": 146,
+          "mmev_only_correct": 36,
+          "other_only_correct": 27,
+          "accuracy_difference": 0.03896103896103896,
+          "difference_ci95": [
+            -0.031849173553718975,
+            0.10964912280701754
+          ]
+        },
+        "jev-1.13.0": {
+          "correct": 200,
+          "mmev_only_correct": 6,
+          "other_only_correct": 51,
+          "accuracy_difference": -0.19480519480519481,
+          "difference_ci95": [
+            -0.25877192982456143,
+            -0.1336206896551724
+          ]
+        },
+        "kev-08b-r15": {
+          "correct": 147,
+          "mmev_only_correct": 35,
+          "other_only_correct": 27,
+          "accuracy_difference": 0.03463203463203463,
+          "difference_ci95": [
+            -0.035555555555555556,
+            0.1038961038961039
+          ]
+        },
+        "kev-4b-r10": {
+          "correct": 175,
+          "mmev_only_correct": 16,
+          "other_only_correct": 36,
+          "accuracy_difference": -0.08658008658008658,
+          "difference_ci95": [
+            -0.14957264957264957,
+            -0.025638297872340465
+          ]
+        }
+      }
+    }
+  },
+  "hard_by_family": {
+    "adversarial": {
+      "questions": 6,
+      "correct": {
+        "mmev": 2,
+        "kev_local": 4,
+        "jev-1.13.0": 6,
+        "kev-08b-r15": 4,
+        "kev-4b-r10": 5
+      }
+    },
+    "ambiguous": {
+      "questions": 7,
+      "correct": {
+        "mmev": 2,
+        "kev_local": 1,
+        "jev-1.13.0": 6,
+        "kev-08b-r15": 1,
+        "kev-4b-r10": 5
+      }
+    },
+    "judge_hard": {
+      "questions": 17,
+      "correct": {
+        "mmev": 10,
+        "kev_local": 7,
+        "jev-1.13.0": 13,
+        "kev-08b-r15": 7,
+        "kev-4b-r10": 9
+      }
+    },
+    "long_policy": {
+      "questions": 19,
+      "correct": {
+        "mmev": 8,
+        "kev_local": 4,
+        "jev-1.13.0": 12,
+        "kev-08b-r15": 5,
+        "kev-4b-r10": 6
+      }
+    },
+    "multi_hop": {
+      "questions": 18,
+      "correct": {
+        "mmev": 7,
+        "kev_local": 6,
+        "jev-1.13.0": 15,
+        "kev-08b-r15": 6,
+        "kev-4b-r10": 11
+      }
+    },
+    "probability": {
+      "questions": 10,
+      "correct": {
+        "mmev": 3,
+        "kev_local": 3,
+        "jev-1.13.0": 7,
+        "kev-08b-r15": 3,
+        "kev-4b-r10": 5
+      }
+    },
+    "routing_hard": {
+      "questions": 5,
+      "correct": {
+        "mmev": 4,
+        "kev_local": 4,
+        "jev-1.13.0": 5,
+        "kev-08b-r15": 4,
+        "kev-4b-r10": 5
+      }
+    },
+    "temporal_numeric": {
+      "questions": 15,
+      "correct": {
+        "mmev": 3,
+        "kev_local": 2,
+        "jev-1.13.0": 4,
+        "kev-08b-r15": 2,
+        "kev-4b-r10": 3
+      }
+    },
+    "tradeoff": {
+      "questions": 6,
+      "correct": {
+        "mmev": 2,
+        "kev_local": 1,
+        "jev-1.13.0": 5,
+        "kev-08b-r15": 1,
+        "kev-4b-r10": 3
+      }
+    },
+    "trap": {
+      "questions": 8,
+      "correct": {
+        "mmev": 6,
+        "kev_local": 7,
+        "jev-1.13.0": 8,
+        "kev-08b-r15": 7,
+        "kev-4b-r10": 8
+      }
+    }
+  }
+}

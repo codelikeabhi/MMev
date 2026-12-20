@@ -368,7 +368,12 @@ class MMev:
                 raise ValueError("Vision probes require packed Gemma")
             width = self.backbone.vision_tower.config.hidden_size * 2
             if any(
-                p.center.numel() not in (width, width + self.head.weight.shape[1])
+                p.center.numel()
+                not in (
+                    (self.head.weight.shape[1],)
+                    if p.question_only is not None
+                    else (width, width + self.head.weight.shape[1])
+                )
                 for p in self.head.probes
             ):
                 raise ValueError("Vision probe does not match the backbone")

@@ -23,7 +23,9 @@ def pool(tokens):
 class VisionProbe(nn.Module):
     """One ridge classifier tied to a set of complete, ordered question schemas."""
 
-    def __init__(self, schemas, center, scale, weight, strength, temperature):
+    def __init__(
+        self, schemas, center, scale, weight, strength, temperature, *, question_only=None
+    ):
         super().__init__()
         if (
             schemas.dtype != torch.uint8
@@ -47,6 +49,11 @@ class VisionProbe(nn.Module):
             )
         ):
             raise ValueError("Invalid vision probe")
+        if question_only is not None and (
+            question_only.dtype != torch.bool or question_only.shape or not question_only.item()
+        ):
+            raise ValueError("Invalid question feature flag")
+        self.register_buffer("question_only", question_only)
         self.keys = frozenset(bytes(row) for row in schemas.tolist())
         if len(self.keys) != len(schemas):
             raise ValueError("Duplicate visual schema")
@@ -62,7 +69,10 @@ class VisionProbe(nn.Module):
 
         if self.weight.shape[1] != logits.numel():
             raise ValueError("Wrong number of visual options")
-        x = visual if len(self.center) == len(visual) else torch.cat((visual, question))
+        if self.question_only is not None:
+            x = question
+        else:
+            x = visual if len(self.center) == len(visual) else torch.cat((visual, question))
         update = Ridge(self.center, self.scale, self.weight).logits(x)
         return ((logits + self.strength * update) / self.temperature).softmax(-1)
 
@@ -76,7 +86,10 @@ def read_probes(tensors):
     for i in range(len(ids)):
         prefix = f"probes.{i}."
         keys = ("schemas", "center", "scale", "weight", "strength", "temperature")
-        probe = VisionProbe(*(tensors[prefix + k] for k in keys))
+        probe = VisionProbe(
+            *(tensors[prefix + k] for k in keys),
+            question_only=tensors.get(prefix + "question_only"),
+        )
         if seen.intersection(probe.keys):
             raise ValueError("Overlapping vision probes")
         seen.update(probe.keys)

@@ -1,0 +1,280 @@
+{
+  "head_sha256": "794f928adb830bd8c4eea22ecd36a595d809c3fee6393a8a845ee21469f50424",
+  "usage": {
+    "initial": {
+      "questions": 144,
+      "reviewed": 0,
+      "direct_tokens": 21087,
+      "actual_tokens": 21087
+    },
+    "additional": {
+      "questions": 144,
+      "reviewed": 0,
+      "direct_tokens": 21437,
+      "actual_tokens": 21437
+    },
+    "easy": {
+      "questions": 48,
+      "reviewed": 0,
+      "direct_tokens": 4754,
+      "actual_tokens": 4754
+    },
+    "original": {
+      "questions": 72,
+      "reviewed": 0,
+      "direct_tokens": 7299,
+      "actual_tokens": 7299
+    },
+    "hard": {
+      "questions": 111,
+      "reviewed": 75,
+      "direct_tokens": 133857,
+      "actual_tokens": 171069
+    }
+  },
+  "reasoning": {
+    "initial": {
+      "requests": 144,
+      "ordered_request_sha256": "77da2e244ddacca2bff55a1ca94c612461f7023c87f73372e4877ffcd0935e72",
+      "changed_distributions": 144,
+      "max_abs_delta": 0.48595890251312496,
+      "sources": {
+        "aqua": {
+          "baseline": {
+            "questions": 48,
+            "correct": 14,
+            "accuracy": 0.2916666666666667,
+            "brier": 0.9899502773731564,
+            "nll": 2.116454268732157,
+            "ece": 0.3721000036845605
+          },
+          "fitted": {
+            "questions": 48,
+            "correct": 14,
+            "accuracy": 0.2916666666666667,
+            "brier": 0.7902604157151174,
+            "nll": 1.58901202731091,
+            "ece": 0.07619560173613786
+          },
+          "groups": 48,
+          "fixed": 0,
+          "regressed": 0,
+          "accuracy_change_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "logiqa": {
+          "baseline": {
+            "questions": 48,
+            "correct": 19,
+            "accuracy": 0.3958333333333333,
+            "brier": 0.9340548876125446,
+            "nll": 2.237515514706637,
+            "ece": 0.4100708831101656
+          },
+          "fitted": {
+            "questions": 48,
+            "correct": 19,
+            "accuracy": 0.3958333333333333,
+            "brier": 0.698599559386794,
+            "nll": 1.3246944362392719,
+            "ece": 0.1345116114430137
+          },
+          "groups": 48,
+          "fixed": 0,
+          "regressed": 0,
+          "accuracy_change_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "arc": {
+          "baseline": {
+            "questions": 48,
+            "correct": 37,
+            "accuracy": 0.7708333333333334,
+            "brier": 0.42551654765367,
+            "nll": 1.2419783070780654,
+            "ece": 0.2137930430471897
+          },
+          "fitted": {
+            "questions": 48,
+            "correct": 37,
+            "accuracy": 0.7708333333333334,
+            "brier": 0.36939256198496345,
+            "nll": 0.7299632200186149,
+            "ece": 0.12543383652590648
+          },
+          "groups": 48,
+          "fixed": 0,
+          "regressed": 0,
+          "accuracy_change_95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "all_reasoning": {
+        "baseline": {
+          "questions": 144,
+          "correct": 70,
+          "accuracy": 0.4861111111111111,
+          "brier": 0.7831739042131237,
+          "nll": 1.8653160301722866,
+          "ece": 0.3207837930983967
+        },
+        "fitted": {
+          "questions": 144,
+          "correct": 70,
+          "accuracy": 0.4861111111111111,
+          "brier": 0.6194175123622916,
+          "nll": 1.2145565611895988,
+          "ece": 0.07946082968232211
+        },
+        "groups": 144,
+        "fixed": 0,
+        "regressed": 0,
+        "accuracy_change_95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "additional": {
+      "requests": 144,
+      "ordered_request_sha256": "87f464c126977f49d329028b3a37529f60bcb370e1a0a8d487ccbd1882206008",
+      "changed_distributions": 144,
+      "max_abs_delta": 0.4852387994723998,
+      "sources": {
+        "aqua": {
+          "baseline": {
+            "questions": 48,
+            "correct": 15,
+            "accuracy": 0.3125,
+            "brier": 0.9443408396494625,
+            "nll": 2.0449289857051327,
+            "ece": 0.3691832156231006
+          },
+          "fitted": {
+            "questions": 48,
+            "correct": 15,
+            "accuracy": 0.3125,
+            "brier": 0.7821539405127558,
+            "nll": 1.5808703115196046,
+            "ece": 0.06793668832878916
+          },
+          "groups": 48,
+          "fixed": 0,
+          "regressed": 0,
+          "accuracy_change_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "logiqa": {
+          "baseline": {
+            "questions": 48,
+            "correct": 19,
+            "accuracy": 0.3958333333333333,
+            "brier": 0.9316317666986462,
+            "nll": 2.057578363562824,
+            "ece": 0.44097249147792655
+          },
+          "fitted": {
+            "questions": 48,
+            "correct": 19,
+            "accuracy": 0.3958333333333333,
+            "brier": 0.7060267789005166,
+            "nll": 1.29825165455068,
+            "ece": 0.10343214550354224
+          },
+          "groups": 48,
+          "fixed": 0,
+          "regressed": 0,
+          "accuracy_change_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "arc": {
+          "baseline": {
+            "questions": 48,
+            "correct": 35,
+            "accuracy": 0.7291666666666666,
+            "brier": 0.4294969152973493,
+            "nll": 1.1811706964844397,
+            "ece": 0.20394875605901083
+          },
+          "fitted": {
+            "questions": 48,
+            "correct": 35,
+            "accuracy": 0.7291666666666666,
+            "brier": 0.3792684087194725,
+            "nll": 0.7554477397312568,
+            "ece": 0.09018792515375708
+          },
+          "groups": 48,
+          "fixed": 0,
+          "regressed": 0,
+          "accuracy_change_95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "all_reasoning": {
+        "baseline": {
+          "questions": 144,
+          "correct": 69,
+          "accuracy": 0.4791666666666667,
+          "brier": 0.768489840548486,
+          "nll": 1.761226015250799,
+          "ece": 0.32017310915721786
+        },
+        "fitted": {
+          "questions": 144,
+          "correct": 69,
+          "accuracy": 0.4791666666666667,
+          "brier": 0.622483042710915,
+          "nll": 1.2115232352671805,
+          "ece": 0.04941934593528821
+        },
+        "groups": 144,
+        "fixed": 0,
+        "regressed": 0,
+        "accuracy_change_95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "jevbench": {
+    "metrics": {
+      "questions": 231,
+      "correct": 162,
+      "accuracy": 0.7012987012987013,
+      "brier": 0.3771274536489499,
+      "nll": 0.6807969026292269,
+      "ece": 0.0935724082435277
+    },
+    "correct": {
+      "easy": 48,
+      "original": 65,
+      "hard": 49
+    },
+    "hard": {
+      "long_policy": 8,
+      "probability": 3,
+      "temporal_numeric": 3,
+      "ambiguous": 2,
+      "multi_hop": 7,
+      "tradeoff": 2,
+      "adversarial": 2,
+      "trap": 6,
+      "judge_hard": 12,
+      "routing_hard": 4
+    }
+  }
+}

@@ -392,8 +392,8 @@ def paired_audio(root: Path, *, test=False, confirm=False):
                     )
 
 
-def paper_cases(root: Path, *, confirm=False, extra=False, transfer=False):
-    """Render existing training questions as a second view, preserving original groups."""
+def render_paper(ex):
+    """Render one text example without passing its labels to the renderer."""
     import base64
     import io
     import textwrap
@@ -401,31 +401,37 @@ def paper_cases(root: Path, *, confirm=False, extra=False, transfer=False):
 
     from PIL import Image, ImageDraw, ImageFont
 
+    body = ex.request.blocks[0].text
+    lines = textwrap.wrap(body, width=45)
+    if len(lines) > 17:
+        return None
+    image = Image.new("RGB", (840, 860), "white")
+    canvas = ImageDraw.Draw(image)
+    canvas.multiline_text(
+        (36, 52), "\n".join(lines), font=ImageFont.load_default(29), fill="#131a1e", spacing=9
+    )
+    buf = io.BytesIO()
+    epoch = time.gmtime(946684800)
+    image.save(buf, "PDF", creationDate=epoch, modDate=epoch)
+    block = dict(
+        type="document",
+        mime_type="application/pdf",
+        data=base64.b64encode(buf.getvalue()).decode("ascii"),
+    )
+    from mmev.schema import DecisionRequest
+
+    req = DecisionRequest(input=[block], questions=ex.request.questions)
+    return Example(req, ex.targets)
+
+
+def paper_cases(root: Path, *, confirm=False, extra=False, transfer=False):
+    """Render existing training questions as a second view, preserving original groups."""
     for item in text_cases(root, confirm=confirm, extra=extra, transfer=transfer):
         if item.source not in {"kev-trec", "kev-agnews", "kev-sst5"}:
             continue
-        body = item.example.request.blocks[0].text
-        lines = textwrap.wrap(body, width=45)
-        if len(lines) > 17:
-            continue
-        image = Image.new("RGB", (840, 860), "white")
-        canvas = ImageDraw.Draw(image)
-        canvas.multiline_text(
-            (36, 52), "\n".join(lines), font=ImageFont.load_default(29), fill="#131a1e", spacing=9
-        )
-        buf = io.BytesIO()
-        epoch = time.gmtime(946684800)
-        image.save(buf, "PDF", creationDate=epoch, modDate=epoch)
-        block = dict(
-            type="document",
-            mime_type="application/pdf",
-            data=base64.b64encode(buf.getvalue()).decode("ascii"),
-        )
-        ex = item.example
-        from mmev.schema import DecisionRequest
-
-        req = DecisionRequest(input=[block], questions=ex.request.questions)
-        yield Item(item.split, "pdf-" + item.source, item.group, Example(req, ex.targets))
+        example = render_paper(item.example)
+        if example is not None:
+            yield Item(item.split, "pdf-" + item.source, item.group, example)
 
 
 def holdout(root: Path):

@@ -1,0 +1,151 @@
+{
+  "requests": 280,
+  "ordered_request_sha256": "513951dc70fce978c0717be0fec6bdf5aea0969a1df7258d1276f6ce208338e4",
+  "changed_distributions": 200,
+  "max_abs_delta": 0.9148343503475189,
+  "sources": {
+    "pdf-agnews": {
+      "baseline": {
+        "questions": 120,
+        "correct": 102,
+        "accuracy": 0.85,
+        "brier": 0.27200145521706304,
+        "nll": 0.9395854956513919,
+        "ece": 0.13362412663476617
+      },
+      "fitted": {
+        "questions": 120,
+        "correct": 102,
+        "accuracy": 0.85,
+        "brier": 0.27200145521706304,
+        "nll": 0.9395854956513919,
+        "ece": 0.13362412663476617
+      },
+      "groups": 40,
+      "fixed": 0,
+      "regressed": 0,
+      "accuracy_change_95": [
+        0.0,
+        0.0
+      ]
+    },
+    "pdf-trec": {
+      "baseline": {
+        "questions": 200,
+        "correct": 156,
+        "accuracy": 0.78,
+        "brier": 0.4264444245400783,
+        "nll": 1.483204182258411,
+        "ece": 0.2051872804760933
+      },
+      "fitted": {
+        "questions": 200,
+        "correct": 170,
+        "accuracy": 0.85,
+        "brier": 0.23236427225849862,
+        "nll": 0.5301281775310531,
+        "ece": 0.06120651185512543
+      },
+      "groups": 200,
+      "fixed": 16,
+      "regressed": 2,
+      "accuracy_change_95": [
+        0.03,
+        0.11
+      ]
+    },
+    "pdf-sst5": {
+      "baseline": {
+        "questions": 40,
+        "correct": 9,
+        "accuracy": 0.225,
+        "brier": 1.4531282174492302,
+        "nll": 4.7598122019465565,
+        "ece": 0.7275599136948585
+      },
+      "fitted": {
+        "questions": 40,
+        "correct": 9,
+        "accuracy": 0.225,
+        "brier": 1.4531282174492302,
+        "nll": 4.7598122019465565,
+        "ece": 0.7275599136948585
+      },
+      "groups": 40,
+      "fixed": 0,
+      "regressed": 0,
+      "accuracy_change_95": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "all_documents": {
+    "baseline": {
+      "questions": 360,
+      "correct": 267,
+      "accuracy": 0.7416666666666667,
+      "brier": 0.4890394117556456,
+      "nll": 1.6660655111325322,
+      "ece": 0.2393742995532915
+    },
+    "fitted": {
+      "questions": 360,
+      "correct": 281,
+      "accuracy": 0.7805555555555556,
+      "brier": 0.38121710493254585,
+      "nll": 1.1365788418395553,
+      "ece": 0.1316363502283128
+    },
+    "groups": 280,
+    "fixed": 16,
+    "regressed": 2,
+    "accuracy_change_95": [
+      0.016666666666666666,
+      0.06111111111111111
+    ]
+  },
+  "news_breakdown": {
+    "topic": {
+      "baseline": {
+        "questions": 40,
+        "correct": 31,
+        "accuracy": 0.775,
+        "brier": 0.41001186188716865,
+        "nll": 1.3680431069184218,
+        "ece": 0.20197369307279586
+      },
+      "fitted": {
+        "questions": 40,
+        "correct": 31,
+        "accuracy": 0.775,
+        "brier": 0.41001186188716865,
+        "nll": 1.3680431069184218,
+        "ece": 0.20197369307279586
+      }
+    },
+    "binary": {
+      "baseline": {
+        "questions": 80,
+        "correct": 71,
+        "accuracy": 0.8875,
+        "brier": 0.20299625188201018,
+        "nll": 0.7253566900178772,
+        "ece": 0.10942524168158992
+      },
+      "fitted": {
+        "questions": 80,
+        "correct": 71,
+        "accuracy": 0.8875,
+        "brier": 0.20299625188201018,
+        "nll": 0.7253566900178772,
+        "ece": 0.10942524168158992
+      }
+    }
+  },
+  "heads": [
+    "ab72875571b2481089a138cc48cf29304970306e5806370445b5456c69f74bbb",
+    "794f928adb830bd8c4eea22ecd36a595d809c3fee6393a8a845ee21469f50424"
+  ],
+  "backbone": "2db5482b20d746879bb3ef79b5203e9075a2e2b98f54ec7c2f281c1477ddc550"
+}

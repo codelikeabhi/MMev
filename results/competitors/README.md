@@ -1,5 +1,7 @@
 # Paired Decisions on JevBench
 
+The [v4 follow-up](../flagship-v4/README.md#testing-a-token-budget) scored 154/231 with direct scoring, 155/231 with review on every question and 162/231 with an exploratory token budget. The comparisons below use the earlier direct checkpoints.
+
 MMev Multimodal E2B v2 and v3 each answered **154 of 231 public text questions correctly (66.7%)**. All of the systems with per-item outcomes got all 48 easy questions right. Hard questions account for 40 of the 46 additional correct answers from Jev 1.13.0.
 
 | System | Evidence | Easy / 48 | Original / 72 | Hard / 111 | Overall / 231 |

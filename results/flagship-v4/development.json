@@ -1,0 +1,183 @@
+{
+  "counts": {
+    "mmlu/choice": 36,
+    "emotion/choice": 36,
+    "tweet_offensive/noul": 36,
+    "qnli/noul": 36,
+    "paws/noul": 36,
+    "sciq/choice": 36,
+    "legacy_holdout/noul": 36,
+    "legacy_holdout/score": 36,
+    "composition_holdout/choice": 36
+  },
+  "results": {
+    "direct": {
+      "correct": 217,
+      "by_source": {
+        "mmlu/choice": 20,
+        "emotion/choice": 22,
+        "tweet_offensive/noul": 19,
+        "qnli/noul": 24,
+        "paws/noul": 28,
+        "sciq/choice": 33,
+        "legacy_holdout/noul": 36,
+        "legacy_holdout/score": 15,
+        "composition_holdout/choice": 20
+      },
+      "nll": 1.28208724756975
+    },
+    "forward": {
+      "correct": 226,
+      "by_source": {
+        "mmlu/choice": 20,
+        "emotion/choice": 23,
+        "tweet_offensive/noul": 21,
+        "qnli/noul": 28,
+        "paws/noul": 29,
+        "sciq/choice": 33,
+        "legacy_holdout/noul": 36,
+        "legacy_holdout/score": 13,
+        "composition_holdout/choice": 23
+      },
+      "nll": 1.343128323370237
+    },
+    "reverse": {
+      "correct": 231,
+      "by_source": {
+        "mmlu/choice": 16,
+        "emotion/choice": 20,
+        "tweet_offensive/noul": 22,
+        "qnli/noul": 31,
+        "paws/noul": 28,
+        "sciq/choice": 34,
+        "legacy_holdout/noul": 36,
+        "legacy_holdout/score": 18,
+        "composition_holdout/choice": 26
+      },
+      "nll": 1.4232382490943163
+    },
+    "verify": {
+      "correct": 188,
+      "by_source": {
+        "mmlu/choice": 11,
+        "emotion/choice": 11,
+        "tweet_offensive/noul": 14,
+        "qnli/noul": 19,
+        "paws/noul": 28,
+        "sciq/choice": 34,
+        "legacy_holdout/noul": 36,
+        "legacy_holdout/score": 14,
+        "composition_holdout/choice": 21
+      },
+      "nll": 1.9533793036749856
+    },
+    "orders": {
+      "correct": 229,
+      "by_source": {
+        "mmlu/choice": 20,
+        "emotion/choice": 22,
+        "tweet_offensive/noul": 22,
+        "qnli/noul": 30,
+        "paws/noul": 28,
+        "sciq/choice": 33,
+        "legacy_holdout/noul": 36,
+        "legacy_holdout/score": 15,
+        "composition_holdout/choice": 23
+      },
+      "nll": 1.2515172347203343
+    },
+    "equal": {
+      "correct": 231,
+      "by_source": {
+        "mmlu/choice": 21,
+        "emotion/choice": 22,
+        "tweet_offensive/noul": 22,
+        "qnli/noul": 30,
+        "paws/noul": 29,
+        "sciq/choice": 33,
+        "legacy_holdout/noul": 36,
+        "legacy_holdout/score": 15,
+        "composition_holdout/choice": 23
+      },
+      "nll": 1.1912315773064264
+    },
+    "direct_verify": {
+      "correct": 214,
+      "by_source": {
+        "mmlu/choice": 15,
+        "emotion/choice": 23,
+        "tweet_offensive/noul": 18,
+        "qnli/noul": 22,
+        "paws/noul": 29,
+        "sciq/choice": 33,
+        "legacy_holdout/noul": 36,
+        "legacy_holdout/score": 15,
+        "composition_holdout/choice": 23
+      },
+      "nll": 1.260696144374265
+    },
+    "double_direct": {
+      "correct": 231,
+      "by_source": {
+        "mmlu/choice": 20,
+        "emotion/choice": 22,
+        "tweet_offensive/noul": 23,
+        "qnli/noul": 30,
+        "paws/noul": 29,
+        "sciq/choice": 33,
+        "legacy_holdout/noul": 36,
+        "legacy_holdout/score": 15,
+        "composition_holdout/choice": 23
+      },
+      "nll": 1.1846849465423104
+    },
+    "direct_reverse": {
+      "correct": 229,
+      "by_source": {
+        "mmlu/choice": 20,
+        "emotion/choice": 23,
+        "tweet_offensive/noul": 23,
+        "qnli/noul": 30,
+        "paws/noul": 28,
+        "sciq/choice": 34,
+        "legacy_holdout/noul": 36,
+        "legacy_holdout/score": 15,
+        "composition_holdout/choice": 20
+      },
+      "nll": 1.245732378413586
+    },
+    "direct_forward": {
+      "correct": 227,
+      "by_source": {
+        "mmlu/choice": 19,
+        "emotion/choice": 23,
+        "tweet_offensive/noul": 22,
+        "qnli/noul": 28,
+        "paws/noul": 30,
+        "sciq/choice": 33,
+        "legacy_holdout/noul": 36,
+        "legacy_holdout/score": 15,
+        "composition_holdout/choice": 21
+      },
+      "nll": 1.2503079856666182
+    }
+  },
+  "double_direct_nll": {
+    "1.0": 1.1846849465423104,
+    "1.5": 0.8743416089271032,
+    "2.0": 0.7480654949554977,
+    "2.5": 0.6933573912994039,
+    "3.0": 0.6719168102096246,
+    "3.5": 0.6672899837362003,
+    "4.0": 0.6714662156573289
+  },
+  "direct_nll": {
+    "1.0": 1.28208724756975,
+    "1.5": 0.9442991219330374,
+    "2.0": 0.8044406366096328,
+    "2.5": 0.7411681888461288,
+    "3.0": 0.7136317726412431,
+    "3.5": 0.7044258880273391,
+    "4.0": 0.7050526671153077
+  }
+}

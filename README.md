@@ -10,6 +10,14 @@
 
 ## What Changed in the Research Checkpoint?
 
+[**V4 Core**](results/flagship-v4/README.md) answered **281 of 360** decisions correctly on 280 additional rendered PDFs, up from 267 for v3 Core. The gain was 3.89 percentage points with a paired 95% interval of +1.67 to +6.11 points. Every net gain came from identifying the type of answer a question calls for. News and review decisions stayed unchanged. [Try the trained PDF question](results/flagship-v4/README.md#try-the-document-classifier).
+
+![V4 Core confirmation and full v4 selection results](results/flagship-v4/documents.svg)
+
+The [text experiments](results/flagship-v4/README.md#text-reasoning) found a cheaper way to reduce overconfidence. On another 144 questions, temperature scaling cut the Brier score from 0.768 to 0.622 without changing the top answer. [Budgeted review](results/flagship-v4/README.md#testing-a-token-budget) reached 162/231 on public JevBench, up from 154/231 with direct scoring. That result is exploratory because the rule was chosen after seeing the benchmark. Direct scoring remains the default. V4 Core is a local research candidate.
+
+### Earlier multimodal improvements
+
 The [v3 evaluation](results/flagship-v3/README.md) found **557/600** correct image decisions, up from 524 for v2. Reworded wildlife questions improved from **40 to 83 correct out of 120** through better routing. On 81 additional auction PDFs, the model alone answered 48 percentage questions correctly. With the optional calculator, the system answered 81 correctly. These are separate tests.
 
 ![Changes in visual, audio and PDF decision accuracy](results/flagship-v3/transfer.svg)
@@ -386,6 +394,15 @@ Use an original [Gemma 4 E2B IT folder](https://huggingface.co/google/gemma-4-E2
 
 With one audio recording and no text context, select **Add a Trained Audio Question**. The runtime checks the meaning of the question and options against a small set of supported English forms. For spoken digits, environmental sounds and wildlife, v2 selected layers 5, 8 and 11 respectively. One matching task skips the remaining audio layers and the language model. Several matching tasks at different depths share a full audio pass. You can ask “What number did the speaker say?” with the ten digit names, or “Is the spoken digit seven?” for the corresponding probability. Explicit option descriptions define the labels, even with opaque keys. Binary answers assume one dominant class from the trained set. Unknown instructions, incomplete option sets, additional text and mixed files use the general model. In Python, inspect `model.info()["audio_exits"]` for the fitted schemas.
 
+### Train and Verify v4 Core
+
+Use a complete v3 Core folder from the recipe below. The [v4 experiment](results/flagship-v4/README.md) adds a classifier for the TREC question type on single PDFs. It requires the complete trained schema. Training downloads pinned public datasets and keeps them in a local cache.
+
+```sh
+python benchmarks/flagship_v4.py --model-path checkpoints/MMev-Multimodal-E2B-v3-core --output checkpoints/MMev-Multimodal-E2B-v4-core
+mmev playground --offline --model-path checkpoints/MMev-Multimodal-E2B-v4-core
+```
+
 ### Train and Verify v3
 
 Start with the complete v2 folder and its private training data cache. Run [the visual training script](benchmarks/flagship_v3.py) and [test the result](results/flagship-v3/README.md#reproduce). V3 Core is the default training recipe. Add `--experimental-documents` and use a different output folder to replicate the full research configuration. The image and document classifiers reuse the vision tokens in the same forward pass. Each learned correction requires one input file and a matching ordered question schema. New tasks retain the general decision layer.
@@ -504,6 +521,9 @@ The JevBench public files match the dataset hashes in Kev's [0.8B](https://githu
 The [Kev-0.8B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/docs/model-cards/kev-0.8b.md) and [Kev-4B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/docs/model-cards/kev-4b.md) cards report test results for the two Kev suites. Their Jev figures use development splits. Dashes mark cases without a matching published Jev score. The reference systems had different training and inference conditions. These numbers describe the systems as evaluated and cannot isolate the effect of architecture.
 
 ## Research Credits
+
+- [Li and Roth’s TREC question classes](https://cogcomp.seas.upenn.edu/Data/QA/QC/) and [Socher et al.’s Stanford Sentiment Treebank](https://aclanthology.org/D13-1170/) supply the labels for the [v4 document study](results/flagship-v4/README.md). We render training sentences as PDFs and compare three feature choices. [Guo et al.](https://proceedings.mlr.press/v70/guo17a.html) describe temperature scaling, which we use to adjust confidence on separate development examples.
+- [Research on option order](https://aclanthology.org/2024.findings-naacl.130/) motivated testing reversed presentation alongside direct decisions. [AQuA-RAT](https://aclanthology.org/P17-1015/), [LogiQA](https://ijcai.org/Proceedings/2020/501) and [ARC-Challenge](https://arxiv.org/abs/1803.05457) provide [the independent reasoning questions](benchmarks/reasoning_panel.py). The review method and its weights are MMev experiments.
 
 - [Zhang et al., Tip-Adapter](https://arxiv.org/abs/2207.09519) motivated adding visual evidence to pretrained scores. [MMev’s visual probes](mmev/vision.py) fit ridge classifiers on pooled Gemma features and save their weights. They store no training images or per-example embedding cache.
 - [Piczak’s ESC-50](https://github.com/karolpiczak/ESC-50/tree/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6) supplied the separate frog, bird and cricket evaluation. [Recording credits and terms](https://github.com/karolpiczak/ESC-50/blob/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/LICENSE) apply. The [UK Debt Management Office](https://www.dmo.gov.uk/publications/) supplied the second set of auction layouts. The [PDF comparison](mmev/numeric.py) uses a bounded parser and decimal arithmetic.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Train [v4 Core](results/flagship-v4/README.md) from v3 Core and verify the document classifier on 280 additional PDFs. Compare direct scoring, text review and temperature scaling on separate reasoning panels.
+
 - Evaluate [the experimental v3 checkpoint](results/flagship-v3/README.md) on images, rendered documents and wildlife recordings. Ask supported reworded audio questions or check a named PDF percentage with an explicit calculation trace.
 - Compare MMev and local Kev against [published Jev, Kev and Google scores](results/competitors/README.md) on the same public JevBench data.
 

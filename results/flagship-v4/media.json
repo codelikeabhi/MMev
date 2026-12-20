@@ -1,0 +1,113 @@
+{
+  "requests": 340,
+  "ordered_request_sha256": "53c97202b724bd1e60a26be3c2af0aa3dcb0b041cdd7f5699e88cf4cb9f0f119",
+  "changed_distributions": 0,
+  "max_abs_delta": 0.0,
+  "sources": {
+    "cifar10": {
+      "baseline": {
+        "questions": 200,
+        "correct": 187,
+        "accuracy": 0.935,
+        "brier": 0.12332785724154348,
+        "nll": 0.5782384359290236,
+        "ece": 0.05883928418159485
+      },
+      "fitted": {
+        "questions": 200,
+        "correct": 187,
+        "accuracy": 0.935,
+        "brier": 0.12332785724154348,
+        "nll": 0.5782384359290236,
+        "ece": 0.05883928418159485
+      },
+      "groups": 200,
+      "fixed": 0,
+      "regressed": 0,
+      "accuracy_change_95": [
+        0.0,
+        0.0
+      ]
+    },
+    "ESC-10": {
+      "baseline": {
+        "questions": 80,
+        "correct": 77,
+        "accuracy": 0.9625,
+        "brier": 0.0703511766557833,
+        "nll": 0.15897595906908304,
+        "ece": 0.04286851952045583
+      },
+      "fitted": {
+        "questions": 80,
+        "correct": 77,
+        "accuracy": 0.9625,
+        "brier": 0.0703511766557833,
+        "nll": 0.15897595906908304,
+        "ece": 0.04286851952045583
+      },
+      "groups": 57,
+      "fixed": 0,
+      "regressed": 0,
+      "accuracy_change_95": [
+        0.0,
+        0.0
+      ]
+    },
+    "UCF101": {
+      "baseline": {
+        "questions": 120,
+        "correct": 102,
+        "accuracy": 0.85,
+        "brier": 0.2507975391269502,
+        "nll": 0.5480790853047881,
+        "ece": 0.10583277161846733
+      },
+      "fitted": {
+        "questions": 120,
+        "correct": 102,
+        "accuracy": 0.85,
+        "brier": 0.2507975391269502,
+        "nll": 0.5480790853047881,
+        "ece": 0.10583277161846733
+      },
+      "groups": 60,
+      "fixed": 0,
+      "regressed": 0,
+      "accuracy_change_95": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "media": {
+    "baseline": {
+      "questions": 400,
+      "correct": 366,
+      "accuracy": 0.915,
+      "brier": 0.15097342569001346,
+      "nll": 0.48533813536976483,
+      "ece": 0.05173936186673024
+    },
+    "fitted": {
+      "questions": 400,
+      "correct": 366,
+      "accuracy": 0.915,
+      "brier": 0.15097342569001346,
+      "nll": 0.48533813536976483,
+      "ece": 0.05173936186673024
+    },
+    "groups": 317,
+    "fixed": 0,
+    "regressed": 0,
+    "accuracy_change_95": [
+      0.0,
+      0.0
+    ]
+  },
+  "heads": [
+    "ab72875571b2481089a138cc48cf29304970306e5806370445b5456c69f74bbb",
+    "bec3ea8b473bfc807434487036e5225d999722a9297e6761227e7447ccf4a42c"
+  ],
+  "backbone": "2db5482b20d746879bb3ef79b5203e9075a2e2b98f54ec7c2f281c1477ddc550"
+}

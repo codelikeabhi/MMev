@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="614" viewBox="0 0 1080 614" role="img" aria-labelledby="title desc">
+<title id="title">MMev v4 compared with v3 Core on rendered documents</title>
+<desc id="desc">Paired changes in percentage points. The first four rows report v4 Core on a separate confirmation set. The last three panels informed selection.</desc>
+<rect width="1080" height="614" fill="#fafaf8"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#181c21">
+<text x="32" y="48" font-size="30" font-weight="700" text-anchor="start" fill="#181c21">Where v4 Core improves document decisions</text>
+<text x="32" y="80" font-size="18" font-weight="400" text-anchor="start" fill="#585e63">Core keeps the question-type classifier. Bars show paired 95% intervals for each change in accuracy.</text>
+<text x="32" y="126" font-size="17" font-weight="700" text-anchor="start" fill="#181c21">Confirmation set</text>
+<text x="338" y="126" font-size="16" font-weight="700" text-anchor="middle" fill="#181c21">v3 Core</text>
+<text x="448" y="126" font-size="16" font-weight="700" text-anchor="middle" fill="#181c21">v4 Core</text>
+<text x="1004" y="126" font-size="16" font-weight="700" text-anchor="middle" fill="#181c21">Change</text>
+<text x="516" y="126" font-size="15" font-weight="400" text-anchor="middle" fill="#585e63">-10</text>
+<path d="M516 142 L516 342" stroke="#dedfdc" stroke-width="1"/>
+<path d="M516 395 L516 545" stroke="#dedfdc" stroke-width="1"/>
+<text x="591" y="126" font-size="15" font-weight="400" text-anchor="middle" fill="#585e63">-5</text>
+<path d="M591 142 L591 342" stroke="#dedfdc" stroke-width="1"/>
+<path d="M591 395 L591 545" stroke="#dedfdc" stroke-width="1"/>
+<text x="666" y="126" font-size="15" font-weight="400" text-anchor="middle" fill="#585e63">0</text>
+<path d="M666 142 L666 342" stroke="#858a8e" stroke-width="1"/>
+<path d="M666 395 L666 545" stroke="#858a8e" stroke-width="1"/>
+<text x="741" y="126" font-size="15" font-weight="400" text-anchor="middle" fill="#585e63">+5</text>
+<path d="M741 142 L741 342" stroke="#dedfdc" stroke-width="1"/>
+<path d="M741 395 L741 545" stroke="#dedfdc" stroke-width="1"/>
+<text x="816" y="126" font-size="15" font-weight="400" text-anchor="middle" fill="#585e63">+10</text>
+<path d="M816 142 L816 342" stroke="#dedfdc" stroke-width="1"/>
+<path d="M816 395 L816 545" stroke="#dedfdc" stroke-width="1"/>
+<text x="891" y="126" font-size="15" font-weight="400" text-anchor="middle" fill="#585e63">+15</text>
+<path d="M891 142 L891 342" stroke="#dedfdc" stroke-width="1"/>
+<path d="M891 395 L891 545" stroke="#dedfdc" stroke-width="1"/>
+<text x="32" y="171" font-size="17" font-weight="400" text-anchor="start" fill="#181c21">All 280 files</text>
+<text x="338" y="171" font-size="17" font-weight="400" text-anchor="middle" fill="#181c21">267/360</text>
+<text x="448" y="171" font-size="17" font-weight="400" text-anchor="middle" fill="#181c21">281/360</text>
+<path d="M691.0 165 L757.6666666666666 165" stroke="#193553" stroke-width="3"/>
+<path d="M691.0 160 L691.0 170" stroke="#193553" stroke-width="2"/>
+<path d="M757.6666666666666 160 L757.6666666666666 170" stroke="#193553" stroke-width="2"/>
+<circle cx="724.3333333333334" cy="165" r="7" fill="#b33b16" stroke="#fafaf8" stroke-width="2"/>
+<text x="1004" y="171" font-size="17" font-weight="700" text-anchor="middle" fill="#b33b16">+3.9 pp</text>
+<text x="32" y="222" font-size="17" font-weight="400" text-anchor="start" fill="#181c21">Question type</text>
+<text x="338" y="222" font-size="17" font-weight="400" text-anchor="middle" fill="#181c21">156/200</text>
+<text x="448" y="222" font-size="17" font-weight="400" text-anchor="middle" fill="#181c21">170/200</text>
+<path d="M711.0 216 L831.0 216" stroke="#193553" stroke-width="3"/>
+<path d="M711.0 211 L711.0 221" stroke="#193553" stroke-width="2"/>
+<path d="M831.0 211 L831.0 221" stroke="#193553" stroke-width="2"/>
+<circle cx="771.0" cy="216" r="7" fill="#b33b16" stroke="#fafaf8" stroke-width="2"/>
+<text x="1004" y="222" font-size="17" font-weight="700" text-anchor="middle" fill="#b33b16">+7.0 pp</text>
+<text x="32" y="273" font-size="17" font-weight="400" text-anchor="start" fill="#181c21">Review sentiment</text>
+<text x="338" y="273" font-size="17" font-weight="400" text-anchor="middle" fill="#181c21">9/40</text>
+<text x="448" y="273" font-size="17" font-weight="400" text-anchor="middle" fill="#181c21">9/40</text>
+<path d="M666.0 267 L666.0 267" stroke="#193553" stroke-width="3"/>
+<path d="M666.0 262 L666.0 272" stroke="#193553" stroke-width="2"/>
+<path d="M666.0 262 L666.0 272" stroke="#193553" stroke-width="2"/>
+<circle cx="666.0" cy="267" r="7" fill="#585e63" stroke="#fafaf8" stroke-width="2"/>
+<text x="1004" y="273" font-size="17" font-weight="700" text-anchor="middle" fill="#585e63">0.0 pp</text>
+<text x="32" y="324" font-size="17" font-weight="400" text-anchor="start" fill="#181c21">News topic and checks</text>
+<text x="338" y="324" font-size="17" font-weight="400" text-anchor="middle" fill="#181c21">102/120</text>
+<text x="448" y="324" font-size="17" font-weight="400" text-anchor="middle" fill="#181c21">102/120</text>
+<path d="M666.0 318 L666.0 318" stroke="#193553" stroke-width="3"/>
+<path d="M666.0 313 L666.0 323" stroke="#193553" stroke-width="2"/>
+<path d="M666.0 313 L666.0 323" stroke="#193553" stroke-width="2"/>
+<circle cx="666.0" cy="318" r="7" fill="#585e63" stroke="#fafaf8" stroke-width="2"/>
+<text x="1004" y="324" font-size="17" font-weight="700" text-anchor="middle" fill="#585e63">0.0 pp</text>
+<text x="32" y="424" font-size="17" font-weight="400" text-anchor="start" fill="#181c21">New landscape PDFs</text>
+<text x="338" y="424" font-size="17" font-weight="400" text-anchor="middle" fill="#181c21">290/400</text>
+<text x="448" y="424" font-size="17" font-weight="400" text-anchor="middle" fill="#181c21">298/400</text>
+<path d="M666.0 418 L726.0 418" stroke="#193553" stroke-width="3"/>
+<path d="M666.0 413 L666.0 423" stroke="#193553" stroke-width="2"/>
+<path d="M726.0 413 L726.0 423" stroke="#193553" stroke-width="2"/>
+<circle cx="696.0" cy="418" r="7" fill="#b33b16" stroke="#fafaf8" stroke-width="2"/>
+<text x="1004" y="424" font-size="17" font-weight="700" text-anchor="middle" fill="#b33b16">+2.0 pp</text>
+<text x="32" y="475" font-size="17" font-weight="400" text-anchor="start" fill="#181c21">Earlier test PDFs</text>
+<text x="338" y="475" font-size="17" font-weight="400" text-anchor="middle" fill="#181c21">207/320</text>
+<text x="448" y="475" font-size="17" font-weight="400" text-anchor="middle" fill="#181c21">212/320</text>
+<path d="M656.625 469 L726.9375 469" stroke="#193553" stroke-width="3"/>
+<path d="M656.625 464 L656.625 474" stroke="#193553" stroke-width="2"/>
+<path d="M726.9375 464 L726.9375 474" stroke="#193553" stroke-width="2"/>
+<circle cx="689.4375" cy="469" r="7" fill="#b33b16" stroke="#fafaf8" stroke-width="2"/>
+<text x="1004" y="475" font-size="17" font-weight="700" text-anchor="middle" fill="#b33b16">+1.6 pp</text>
+<text x="32" y="526" font-size="17" font-weight="400" text-anchor="start" fill="#181c21">Earlier development PDFs</text>
+<text x="338" y="526" font-size="17" font-weight="400" text-anchor="middle" fill="#181c21">289/400</text>
+<text x="448" y="526" font-size="17" font-weight="400" text-anchor="middle" fill="#181c21">297/400</text>
+<path d="M662.25 520 L729.75 520" stroke="#193553" stroke-width="3"/>
+<path d="M662.25 515 L662.25 525" stroke="#193553" stroke-width="2"/>
+<path d="M729.75 515 L729.75 525" stroke="#193553" stroke-width="2"/>
+<circle cx="696.0" cy="520" r="7" fill="#b33b16" stroke="#fafaf8" stroke-width="2"/>
+<text x="1004" y="526" font-size="17" font-weight="700" text-anchor="middle" fill="#b33b16">+2.0 pp</text>
+<path d="M32 353 L1048 353" stroke="#cfd0ce" stroke-width="1"/>
+<text x="32" y="380" font-size="17" font-weight="700" text-anchor="start" fill="#181c21">Selection panels</text>
+<text x="338" y="380" font-size="16" font-weight="700" text-anchor="middle" fill="#181c21">v3 Core</text>
+<text x="448" y="380" font-size="16" font-weight="700" text-anchor="middle" fill="#181c21">Full v4</text>
+<text x="32" y="585" font-size="16" font-weight="400" text-anchor="start" fill="#585e63">Full v4 also used the sentiment classifier. Changes are measured in percentage points (pp).</text>
+</g></svg>

@@ -126,3 +126,24 @@ def test_balanced_choices_never_apply_one_asymmetric_probe(checkpoint, tmp_path)
     original = model.predict(req)
     model.head.probes.append(probe(q))
     assert model.predict(req) == original
+
+
+def test_question_features_even_when_widths_match():
+    q = Choice(instructions="Which?", criteria={"x": None, "y": None})
+    head = VisionProbe(
+        torch.tensor([list(fingerprint("document", q))], dtype=torch.uint8),
+        torch.zeros(2),
+        torch.ones(2),
+        torch.eye(2),
+        torch.tensor(1.0),
+        torch.tensor(1.0),
+        question_only=torch.tensor(True),
+    )
+    state = {"probes.0." + k: v for k, v in head.state_dict().items()}
+    recovered = read_probes(state)[0]
+    result = recovered(torch.tensor([1.0, 0.0]), torch.tensor([0.0, 1.0]), torch.zeros(2))
+    assert result.argmax() == 1
+    for invalid in (torch.tensor(1), torch.tensor([True]), torch.tensor(False)):
+        state["probes.0.question_only"] = invalid
+        with pytest.raises(ValueError, match="question feature"):
+            read_probes(state)
