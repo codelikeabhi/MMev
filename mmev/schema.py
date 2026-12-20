@@ -98,10 +98,22 @@ class DecisionRequest(StrictModel):
         return self
 
 
+class PDFCalculation(StrictModel):
+    method: Literal["native_pdf_percentage"] = "native_pdf_percentage"
+    field: str
+    value: str
+    operator: Literal[">", "<", "==", ">=", "<="]
+    threshold: str
+    page: int = Field(ge=1)
+    line: int = Field(ge=1)
+    model_noul: float = Field(ge=0, le=1)
+
+
 class NoulAnswer(StrictModel):
     type: Literal["noul"] = "noul"
     noul: float
     confidence: float
+    calculation: PDFCalculation | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class ChoiceAnswer(StrictModel):

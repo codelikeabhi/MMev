@@ -1,0 +1,114 @@
+{
+  "v2": {
+    "clips": 120,
+    "sources": 90,
+    "correct": 40,
+    "accuracy": 0.3333333333333333,
+    "source_bootstrap_95": [
+      0.2288018817563059,
+      0.44537815126050423
+    ],
+    "brier": 1.3113327477763466,
+    "accepted_at_90": 120,
+    "accepted_errors": 80,
+    "constant_correct": 40,
+    "per_class": {
+      "frog": {
+        "clips": 40,
+        "sources": 21,
+        "correct": 0,
+        "predictions": {
+          "Amphibians": 0,
+          "Birds": 40,
+          "Insects": 0
+        }
+      },
+      "chirping_birds": {
+        "clips": 40,
+        "sources": 31,
+        "correct": 40,
+        "predictions": {
+          "Amphibians": 0,
+          "Birds": 40,
+          "Insects": 0
+        }
+      },
+      "crickets": {
+        "clips": 40,
+        "sources": 38,
+        "correct": 0,
+        "predictions": {
+          "Amphibians": 0,
+          "Birds": 40,
+          "Insects": 0
+        }
+      }
+    }
+  },
+  "v3": {
+    "clips": 120,
+    "sources": 90,
+    "correct": 83,
+    "accuracy": 0.6916666666666667,
+    "source_bootstrap_95": [
+      0.5966386554621849,
+      0.7844827586206896
+    ],
+    "brier": 0.4571151349534064,
+    "accepted_at_90": 3,
+    "accepted_errors": 0,
+    "constant_correct": 40,
+    "per_class": {
+      "frog": {
+        "clips": 40,
+        "sources": 21,
+        "correct": 26,
+        "predictions": {
+          "Amphibians": 26,
+          "Birds": 8,
+          "Insects": 6
+        }
+      },
+      "chirping_birds": {
+        "clips": 40,
+        "sources": 31,
+        "correct": 32,
+        "predictions": {
+          "Amphibians": 6,
+          "Birds": 32,
+          "Insects": 2
+        }
+      },
+      "crickets": {
+        "clips": 40,
+        "sources": 38,
+        "correct": 25,
+        "predictions": {
+          "Amphibians": 5,
+          "Birds": 10,
+          "Insects": 25
+        }
+      }
+    }
+  },
+  "fixed": 51,
+  "regressed": 8,
+  "paired_gain_95": [
+    0.23770491803278687,
+    0.47580645161290325
+  ],
+  "heads": [
+    "aade299d3124d3a15939cce732223ec72fc2cddcda87e36179eaf1949858c174",
+    "8df995bbbbf5992dcc2f21891b4689e14af6de8e4908b9feba028090447734d6"
+  ],
+  "audio_sha256": "17a7dbfa25ca8ec145e638aed436d37a0f7cfdf1f75fac41a34d6277a664cfe2",
+  "question": {
+    "type": "choice",
+    "instructions": "What type of animal made this call?",
+    "criteria": {
+      "answer_2": "Amphibians",
+      "answer_1": "Birds",
+      "answer_0": "Insects"
+    }
+  }
+}

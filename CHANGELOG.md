@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Evaluate [the experimental v3 checkpoint](results/flagship-v3/README.md) on images, rendered documents and wildlife recordings. Ask supported reworded audio questions or check a named PDF percentage with an explicit calculation trace.
+- Compare MMev and local Kev against [published Jev, Kev and Google scores](results/competitors/README.md) on the same public JevBench data.
+
 - Choose from the CPU and GPUs PyTorch detects on your machine. Switch profiles on smaller screens and see how the active model runs in the playground header.
 - Open `mmev playground` on a PDF and JSON decision. Save, configure and switch local model profiles without restarting. The optional browser models now load at `/compact/` on demand. The fixed-model API still uses `mmev serve`.
 - Compare [wildlife classifiers on 150 new observers](results/wildlife/README.md). With identical training clips, grouping Perch species scores improved accuracy from 77.3% to 87.3%. Use `fit-audio --sound-model perch --label-groups` to supply your own groups.

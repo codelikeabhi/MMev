@@ -8,6 +8,16 @@
 
 **[Open the Playground Locally](#run-locally)** · [Bring Your Own Model](#bring-your-own-model) · [Multimodal Results](results/zero-shot/README.md) · [Wildlife Accuracy](results/wildlife/README.md) · [Research Credits](#research-credits) · [Release History](CHANGELOG.md)
 
+## What Changed in the Research Checkpoint?
+
+The [v3 evaluation](results/flagship-v3/README.md) found **557/600** correct image decisions, up from 524 for v2. Reworded wildlife questions improved from **40 to 83 correct out of 120** through better routing. On 81 additional auction PDFs, the model alone answered 48 percentage questions correctly. With the optional calculator, the system answered 81 correctly. These are separate tests.
+
+![Changes in visual, audio and PDF decision accuracy](results/flagship-v3/transfer.svg)
+
+**V3 Core** keeps the image improvement and preserves v2’s general document layer. The experimental document probes gained eight answers on one panel and lost five on the other. [The JevBench comparison](results/competitors/README.md) covers the same 231 public text questions for MMev, Kev, Jev and Gemini Decision 1. Jev and Google results come exclusively from published measurements.
+
+**Hardware coverage.** We physically tested the full checkpoint on Apple silicon with Metal. We have not physically tested it on Windows, Linux, NVIDIA, AMD, Intel or a CPU-only machine. The automated tests use small local fixtures. These hardware limits apply to the reported experiments.
+
 ## How Does One Checkpoint Perform Across Modalities?
 
 On 1,426 new decisions with **no spoken digits**, our local MMev Multimodal E2B v2 candidate scored **77.3%**, up from **73.4%** for v1 and **73.8%** for the original Gemma projection. The paired gain over v1 was 3.9 percentage points with a 95% interval of +2.0 to +5.7. Wildlife audio and video account for most of the improvement over the original projection.
@@ -346,6 +356,22 @@ print(model.info()["head_sha256"], result.answers["paid"])
 
 Run `mmev playground --offline --model-path checkpoints/MMev-Multimodal-E2B-v2` or select the folder under **Add Local Model**. The standalone folder requires about 10.3 GB. Use the current MMev source for v2. For an existing Hub repository containing a complete MMev bundle, use `MMev.from_hub(repo_id, revision=commit_hash)` with a full 40-character commit hash. The loader requests just the eight runtime files and verifies the manifest. No hosted v2 weights are required for the local recipe.
 
+### Calculate PDF Percentages
+
+Attach one PDF, enable **Calculate PDF Percentages**, and quote the row label in a Yes / No question. The playground shows the extracted value, page, text line and the model’s original probability. Leave the switch off for model-only scores.
+
+```python
+result = model.decide(
+    input=media("report.pdf"),
+    questions={"rate": {"type": "noul", "instructions": "Is 'Discount' at least 5%?"}},
+    compare_pdf_percentages=True,
+)
+answer = result.answers["rate"]
+print(answer.calculation, answer.noul)
+```
+
+The HTTP equivalent is `POST /v1/decisions?compare_pdf_percentages=true`. For a unique supported row, an exact decimal comparison returns 0 or 1. The confidence of 1 describes the arithmetic conditional on the extracted value. Check the PDF against the text layer, which may be hidden or inconsistent with the rendered page. An absent `calculation` means the model answered, including for ambiguous layouts, scans, mixed inputs and unsupported wording.
+
 ### Train and Verify v2
 
 The [v2 recipe](benchmarks/flagship_v2.py) uses 4,740 training decisions, 1,332 development decisions and 704 for calibration. It limits the shared update to supported inputs. For multiple choice it checks the input modalities and option vocabulary as well as the representation. Standalone images and PDFs keep the original projection. The [audit instructions](results/flagship-v2/README.md#reproduce) cover the optional v1 comparison, grouped intervals and API replay.
@@ -358,7 +384,31 @@ python benchmarks/release_audit.py --prepare --model-path checkpoints/MMev-Multi
 
 Use an original [Gemma 4 E2B IT folder](https://huggingface.co/google/gemma-4-E2B-it/tree/4adf15748de9e1a0097b6274cee9c15836c41c37) at `models/gemma`. The source data, frozen features and weights stay outside Git.
 
-With one audio recording and no text context, select **Add a Trained Audio Question**. The exact question and options determine whether a classifier can read an intermediate layer. For spoken digits, environmental sounds and wildlife, v2 selected layers 5, 8 and 11 respectively. One matching task skips the remaining audio layers and the language model. Several matching tasks at different depths share a full audio pass. Edited questions and mixed files use the general model. In Python, inspect `model.info()["audio_exits"]` for the fitted schemas.
+With one audio recording and no text context, select **Add a Trained Audio Question**. The runtime checks the meaning of the question and options against a small set of supported English forms. For spoken digits, environmental sounds and wildlife, v2 selected layers 5, 8 and 11 respectively. One matching task skips the remaining audio layers and the language model. Several matching tasks at different depths share a full audio pass. You can ask “What number did the speaker say?” with the ten digit names, or “Is the spoken digit seven?” for the corresponding probability. Explicit option descriptions define the labels, even with opaque keys. Binary answers assume one dominant class from the trained set. Unknown instructions, incomplete option sets, additional text and mixed files use the general model. In Python, inspect `model.info()["audio_exits"]` for the fitted schemas.
+
+### Train and Verify v3
+
+Start with the complete v2 folder and its private training data cache. Run [the visual training script](benchmarks/flagship_v3.py) and [test the result](results/flagship-v3/README.md#reproduce). V3 Core is the default training recipe. Add `--experimental-documents` and use a different output folder to replicate the full research configuration. The image and document classifiers reuse the vision tokens in the same forward pass. Each learned correction requires one input file and a matching ordered question schema. New tasks retain the general decision layer.
+
+```sh
+python benchmarks/flagship_v3.py --model-path checkpoints/MMev-Multimodal-E2B-v2 --output checkpoints/MMev-Multimodal-E2B-v3-core
+mmev playground --offline --model-path checkpoints/MMev-Multimodal-E2B-v3-core
+```
+
+To try the trained image classifier, attach one image and paste this question into **Edit JSON**. The image classifier assumes one of these ten subjects.
+
+```json
+{
+  "subject": {
+    "type": "choice",
+    "instructions": "What is the main subject in this image?",
+    "criteria": {
+      "airplane": null, "automobile": null, "bird": null, "cat": null, "deer": null,
+      "dog": null, "frog": null, "horse": null, "ship": null, "truck": null
+    }
+  }
+}
+```
 
 ### Train and Evaluate a Shared Decision Layer
 
@@ -454,6 +504,10 @@ The JevBench public files match the dataset hashes in Kev's [0.8B](https://githu
 The [Kev-0.8B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/docs/model-cards/kev-0.8b.md) and [Kev-4B](https://github.com/jaredpalmer/kev/blob/9709e57a8e373ed96dead4e0d4ac6e9695f5624c/docs/model-cards/kev-4b.md) cards report test results for the two Kev suites. Their Jev figures use development splits. Dashes mark cases without a matching published Jev score. The reference systems had different training and inference conditions. These numbers describe the systems as evaluated and cannot isolate the effect of architecture.
 
 ## Research Credits
+
+- [Zhang et al., Tip-Adapter](https://arxiv.org/abs/2207.09519) motivated adding visual evidence to pretrained scores. [MMev’s visual probes](mmev/vision.py) fit ridge classifiers on pooled Gemma features and save their weights. They store no training images or per-example embedding cache.
+- [Piczak’s ESC-50](https://github.com/karolpiczak/ESC-50/tree/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6) supplied the separate frog, bird and cricket evaluation. [Recording credits and terms](https://github.com/karolpiczak/ESC-50/blob/33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6/LICENSE) apply. The [UK Debt Management Office](https://www.dmo.gov.uk/publications/) supplied the second set of auction layouts. The [PDF comparison](mmev/numeric.py) uses a bounded parser and decimal arithmetic.
+- [Benchmark Heaven](https://github.com/fstandhartinger/jevbench), [Kev](https://github.com/jaredpalmer/kev) and [Decagon](https://huggingface.co/decagon-ai/Decibel-30B-A3B-v0) provide the [public text evaluation and matched references](results/competitors/README.md).
 
 - [Wortsman et al., WiSE-FT](https://arxiv.org/abs/2109.01903) motivated comparing the original and fitted projections under distribution shift. MMev varies their contribution using similarity to training features and validation results by input type. [The Gemma 4 technical report](https://arxiv.org/abs/2607.02770) describes the backbone. We select intermediate audio representations with group-held-out validation, extending the exit idea in [DeeBERT](https://aclanthology.org/2020.acl-main.204/) to fixed audio questions.
 - [TreasuryDirect](https://www.treasurydirect.gov/TA_WS/securities/auctioned?format=json) supplied the real document audit and structured labels. The [audio audit](benchmarks/release_audio.py) lists individual iNaturalist recording credits. [Prior audio test](benchmarks/wildlife_test.json) and [prior audio holdout](benchmarks/wildlife_holdout.json) recordings are development data for the v2 wildlife classifier.

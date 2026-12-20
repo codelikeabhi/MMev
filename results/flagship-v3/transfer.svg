@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="533" viewBox="0 0 1080 533" role="img" aria-labelledby="title desc">
+<title id="title">MMev accuracy on separate held-out panels</title>
+<desc id="desc">The first three pairs compare v2 and v3. The last two show the effect of enabling exact PDF percentage comparisons with fallback.</desc>
+<rect width="100%" height="100%" fill="#fafaf8"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#181c21">
+<text x="36" y="49" font-size="29" font-weight="700" text-anchor="start" fill="#181c21">What changed on the same inputs?</text>
+<text x="36" y="80" font-size="17" font-weight="400" text-anchor="start" fill="#181c21">Each row uses different evidence. The two comparisons measure different changes.</text>
+<text x="335.0" y="128" font-size="14" font-weight="400" text-anchor="middle" fill="#595a60">0%</text>
+<path d="M335.0 146V300 M335.0 365V460" stroke="#dddeda"/>
+<text x="443.75" y="128" font-size="14" font-weight="400" text-anchor="middle" fill="#595a60">25%</text>
+<path d="M443.75 146V300 M443.75 365V460" stroke="#dddeda"/>
+<text x="552.5" y="128" font-size="14" font-weight="400" text-anchor="middle" fill="#595a60">50%</text>
+<path d="M552.5 146V300 M552.5 365V460" stroke="#dddeda"/>
+<text x="661.25" y="128" font-size="14" font-weight="400" text-anchor="middle" fill="#595a60">75%</text>
+<path d="M661.25 146V300 M661.25 365V460" stroke="#dddeda"/>
+<text x="770.0" y="128" font-size="14" font-weight="400" text-anchor="middle" fill="#595a60">100%</text>
+<path d="M770.0 146V300 M770.0 365V460" stroke="#dddeda"/>
+<text x="36" y="128" font-size="17" font-weight="700" text-anchor="start" fill="#181c21">Checkpoint and runtime</text>
+<text x="282" y="128" font-size="15" font-weight="500" text-anchor="end" fill="#181c21">n</text>
+<text x="894" y="128" font-size="16" font-weight="600" text-anchor="end" fill="#193553">v2</text>
+<text x="1040" y="128" font-size="16" font-weight="600" text-anchor="end" fill="#b33b16">v3</text>
+<text x="36" y="343" font-size="17" font-weight="700" text-anchor="start" fill="#181c21">PDF percentages</text>
+<text x="282" y="343" font-size="15" font-weight="500" text-anchor="end" fill="#181c21">n</text>
+<text x="894" y="343" font-size="16" font-weight="600" text-anchor="end" fill="#193553">v3 alone</text>
+<text x="1040" y="343" font-size="16" font-weight="600" text-anchor="end" fill="#b33b16">+ Calculator</text>
+<text x="36" y="178" font-size="17" font-weight="400" text-anchor="start" fill="#181c21">Object recognition</text>
+<text x="282" y="178" font-size="16" font-weight="400" text-anchor="end" fill="#181c21">600</text>
+<path d="M714.9 168 L738.825 176" stroke="#bfc1c3" stroke-width="3"/>
+<circle cx="714.9" cy="168" r="7.5" fill="#193553" stroke="white" stroke-width="1.5"/>
+<text x="894" y="178" font-size="17" font-weight="600" text-anchor="end" fill="#193553">87.33%</text>
+<circle cx="738.825" cy="176" r="7.5" fill="#b33b16" stroke="white" stroke-width="1.5"/>
+<text x="1040" y="178" font-size="17" font-weight="600" text-anchor="end" fill="#b33b16">92.83%</text>
+<text x="36" y="229" font-size="17" font-weight="400" text-anchor="start" fill="#181c21">Rendered documents</text>
+<text x="282" y="229" font-size="16" font-weight="400" text-anchor="end" fill="#181c21">400</text>
+<path d="M649.2875 219 L657.9875 227" stroke="#bfc1c3" stroke-width="3"/>
+<circle cx="649.2875" cy="219" r="7.5" fill="#193553" stroke="white" stroke-width="1.5"/>
+<text x="894" y="229" font-size="17" font-weight="600" text-anchor="end" fill="#193553">72.25%</text>
+<circle cx="657.9875" cy="227" r="7.5" fill="#b33b16" stroke="white" stroke-width="1.5"/>
+<text x="1040" y="229" font-size="17" font-weight="600" text-anchor="end" fill="#b33b16">74.25%</text>
+<text x="36" y="280" font-size="17" font-weight="400" text-anchor="start" fill="#181c21">Wildlife • new phrasing</text>
+<text x="282" y="280" font-size="16" font-weight="400" text-anchor="end" fill="#181c21">120</text>
+<path d="M480.0 270 L635.875 278" stroke="#bfc1c3" stroke-width="3"/>
+<circle cx="480.0" cy="270" r="7.5" fill="#193553" stroke="white" stroke-width="1.5"/>
+<text x="894" y="280" font-size="17" font-weight="600" text-anchor="end" fill="#193553">33.33%</text>
+<circle cx="635.875" cy="278" r="7.5" fill="#b33b16" stroke="white" stroke-width="1.5"/>
+<text x="1040" y="280" font-size="17" font-weight="600" text-anchor="end" fill="#b33b16">69.17%</text>
+<text x="36" y="390" font-size="17" font-weight="400" text-anchor="start" fill="#181c21">US auction reports</text>
+<text x="282" y="390" font-size="16" font-weight="400" text-anchor="end" fill="#181c21">43</text>
+<path d="M577.7906976744187 380 L770.0 388" stroke="#bfc1c3" stroke-width="3"/>
+<circle cx="577.7906976744187" cy="380" r="7.5" fill="#193553" stroke="white" stroke-width="1.5"/>
+<text x="894" y="390" font-size="17" font-weight="600" text-anchor="end" fill="#193553">55.81%</text>
+<circle cx="770.0" cy="388" r="7.5" fill="#b33b16" stroke="white" stroke-width="1.5"/>
+<text x="1040" y="390" font-size="17" font-weight="600" text-anchor="end" fill="#b33b16">100.00%</text>
+<text x="36" y="441" font-size="17" font-weight="400" text-anchor="start" fill="#181c21">UK auction reports</text>
+<text x="282" y="441" font-size="16" font-weight="400" text-anchor="end" fill="#181c21">38</text>
+<path d="M609.7368421052631 431 L770.0 439" stroke="#bfc1c3" stroke-width="3"/>
+<circle cx="609.7368421052631" cy="431" r="7.5" fill="#193553" stroke="white" stroke-width="1.5"/>
+<text x="894" y="441" font-size="17" font-weight="600" text-anchor="end" fill="#193553">63.16%</text>
+<circle cx="770.0" cy="439" r="7.5" fill="#b33b16" stroke="white" stroke-width="1.5"/>
+<text x="1040" y="441" font-size="17" font-weight="600" text-anchor="end" fill="#b33b16">100.00%</text>
+<text x="36" y="490" font-size="16" font-weight="400" text-anchor="start" fill="#181c21">Audio uses a fixed three-class vocabulary. The calculator used native PDF text on 74 of 81 reports.</text>
+<text x="36" y="515" font-size="16" font-weight="400" text-anchor="start" fill="#181c21">The remaining seven reports used the model. See the table and grouped intervals below.</text>
+</g></svg>

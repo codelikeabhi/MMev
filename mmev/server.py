@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .comparison import FileComparison, compare_files
 from .media import FORMATS, SAMPLE_RATE, TEXT_FORMATS, decode
-from .model import available_devices
+from .model import MMev, available_devices
 from .model_library import Change
 from .ordering import rotations
 from .schema import Choice, DecisionRequest, Media, Result
@@ -128,6 +128,8 @@ def create_app(model, *, loader=None, library=None) -> FastAPI:
             response["can_load"] = loader is not None or library is not None
         else:
             info = engine.info()
+            if include_question and isinstance(engine, MMev) and "document" in engine.modalities:
+                response["pdf_calculations"] = True
             if include_question and info.get("backend") == "ridge":
                 info["question"] = engine.question.model_dump()
             response["data"] = [info]
@@ -213,12 +215,13 @@ def create_app(model, *, loader=None, library=None) -> FastAPI:
     def decide(
         request: DecisionRequest,
         rotate: str | None = None,
+        compare_pdf_percentages: bool = False,
         x_mmev_generation: str | None = Header(None),
     ) -> Result:
         with lock:
-            return run(current(x_mmev_generation), request, rotate)
+            return run(current(x_mmev_generation), request, rotate, compare_pdf_percentages)
 
-    def run(model, request, rotate):
+    def run(model, request, rotate, compare_pdf_percentages):
         if model is None:
             raise HTTPException(status_code=503, detail="Load the local model first")
         try:
@@ -233,6 +236,10 @@ def create_app(model, *, loader=None, library=None) -> FastAPI:
                 request = request.model_copy(
                     update={"questions": {**request.questions, rotate: view}}
                 )
+            if compare_pdf_percentages:
+                if not isinstance(model, MMev):
+                    raise ValueError("PDF calculations require a general MMev engine")
+                return model.predict(request, compare_pdf_percentages=True)
             return model.predict(request)
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc

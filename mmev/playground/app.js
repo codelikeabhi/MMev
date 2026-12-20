@@ -96,6 +96,8 @@ function questionsChanged() {
   edited = true;
   invalidate();
 }
+let pdfCalculations = false;
+$("calculate").onchange = invalidate;
 function count() {
   const n = $("questions").children.length;
   $("count").textContent = n;
@@ -113,6 +115,10 @@ function count() {
   $("audioExits").hidden = !model?.audio_exits?.length || files.length !== 1 ||
     kind(files[0]) !== "audio" || !!$("note").value.trim();
   $("audioExits").disabled = n >= 64;
+  $("pdfRule").hidden = !pdfCalculations || files.length !== 1 ||
+    kind(files[0]) !== "document" || !!$("note").value.trim();
+  $("calculate").disabled = busy;
+  if ($("pdfRule").hidden) $("calculate").checked = false;
 }
 async function working(fn) {
   if (busy) return;
@@ -627,6 +633,7 @@ function choose(name, run, filenames) {
     edited = run?.edited ?? false;
     files = next;
     $("note").value = run?.note || "";
+    $("calculate").checked = !!run?.calculate;
     $("context").hidden = !$("note").value;
     setQuestions(run?.questions ?? task.questions);
     showFiles();
@@ -666,6 +673,18 @@ function answerCard(key, answer) {
     el("p", active.questions[key].instructions),
     el("h3", winner),
   );
+  if (answer.calculation) {
+    const c = answer.calculation;
+    small.textContent = key + " · Calculated";
+    bars.append(
+      el("strong", c.field + " · " + c.value + "% " + c.operator + " " + c.threshold + "%"),
+      el("small", "PDF text · Page " + c.page + ", line " + c.line),
+      el("small", "Check the extracted value against the page. Model alone gave Yes " + pc(c.model_noul) + "."),
+    );
+    card.append(info, bars);
+    return card;
+  }
+  if (active.calculate && answer.type === "noul") small.textContent += " · Model";
   if (answer.type === "score")
     info.append(
       el(
@@ -860,9 +879,12 @@ $("history").onclick = () => {
     ),
   );
 };
-async function submit(input, questions, rotate) {
+async function submit(input, questions, rotate, calculate = false) {
+  const query = new URLSearchParams();
+  if (rotate) query.set("rotate", rotate);
+  if (calculate) query.set("compare_pdf_percentages", "true");
   return json(
-    "./v1/decisions" + (rotate ? "?rotate=" + encodeURIComponent(rotate) : ""),
+    "./v1/decisions" + (query.size ? "?" + query : ""),
     post({ input, questions }),
   );
 }
@@ -883,6 +905,7 @@ async function predict() {
     dirty,
     edited,
     checks: [],
+    calculate: !$("pdfRule").hidden && $("calculate").checked,
   };
   notice("Running locally…");
   $("run").replaceChildren(icon("run"), "Running…");
@@ -896,7 +919,7 @@ async function predict() {
   }
   const start = performance.now();
   try {
-    run.result = await submit(await inputs(run), questions);
+    run.result = await submit(await inputs(run), questions, null, run.calculate);
   } catch (error) {
     if (blank) render();
     throw error;
@@ -1211,7 +1234,7 @@ async function experiment(test, questions) {
     tokens = 0;
   if (method === "separate") {
     for (const [key, q] of Object.entries(questions)) {
-      const single = await submit(blocks, { [key]: q });
+      const single = await submit(blocks, { [key]: q }, null, active.calculate);
       answers[key] = single.answers[key];
       tokens += single.usage.total_input_tokens;
     }
@@ -1221,6 +1244,7 @@ async function experiment(test, questions) {
       blocks,
       questions,
       method === "rotate" ? value : null,
+      active.calculate,
     );
     answers = alternate.answers;
     tokens = alternate.usage?.total_input_tokens;
@@ -1283,6 +1307,8 @@ function showRuntime(info) {
 
 let templates;
 function ready(info) {
+  pdfCalculations = !!info.pdf_calculations;
+  $("calculate").checked = false;
   if (model && mode) {
     drafts.set(draftKey(), {
       mode, files, dirty, edited, note: $("note").value,

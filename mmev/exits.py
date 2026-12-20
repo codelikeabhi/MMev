@@ -1,11 +1,13 @@
 """Typed early exits using the audio layers already present in a packed Gemma checkpoint."""
 
 from copy import copy
+from dataclasses import dataclass
 
 import torch
 from torch import nn
 
-from .schema import Choice
+from .audio_intent import output_indices
+from .schema import Choice, Noul
 
 
 class AudioExit(nn.Module):
@@ -89,17 +91,46 @@ def read_exits(tensors):
     return routes
 
 
+@dataclass(frozen=True)
+class _MappedExit:
+    """Per-request view of an exit. Never change the checkpoint or its label order."""
+
+    route: AudioExit
+    question: Choice | Noul
+    indices: tuple[int, ...]
+
+    @property
+    def depth(self):
+        return self.route.depth
+
+    def __call__(self, frames, mask):
+        probabilities = self.route(frames, mask)
+        if isinstance(self.question, Noul):
+            yes = probabilities[self.indices[0]]
+            return torch.stack((1 - yes, yes))
+        return probabilities[list(self.indices)]
+
+
 def match_exits(request, exits):
     if not exits or len(request.blocks) != 1 or request.blocks[0].type != "audio":
         return {}
-    # Include instructions and descriptions. Matching just the option names can
-    # silently reverse the answer when a user changes the task or negates it.
-    return {
-        name: route
-        for name, q in request.questions.items()
-        for route in exits
-        if route.question == q
-    }
+    matches = {}
+    for name, q in request.questions.items():
+        if not isinstance(q, (Choice, Noul)):
+            continue
+        # A checkpoint's own exact schema always takes precedence over aliases.
+        exact = next((route for route in exits if route.question == q), None)
+        if exact is not None:
+            matches[name] = exact
+            continue
+        candidates = [
+            _MappedExit(route, q, order)
+            for route in exits
+            if (order := output_indices(route.question, q)) is not None
+        ]
+        if len(candidates) == 1:
+            matches[name] = candidates[0]
+    return matches
 
 
 def audio_prefix(tower, inputs, depths):

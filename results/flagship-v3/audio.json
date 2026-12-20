@@ -1,0 +1,36 @@
+{
+  "mode": "live",
+  "sources": {
+    "ESC-10": {
+      "clips": 80,
+      "canonical_correct": 77,
+      "variants": 320,
+      "changed_top_choices": 0,
+      "max_probability_delta": 0.0,
+      "binary_queries": 800,
+      "max_binary_delta": 0.0,
+      "local_negative_controls_rejected": 9
+    },
+    "AudioMNIST": {
+      "clips": 400,
+      "canonical_correct": 400,
+      "variants": 1600,
+      "changed_top_choices": 0,
+      "max_probability_delta": 0.0,
+      "binary_queries": 4000,
+      "max_binary_delta": 0.0,
+      "local_negative_controls_rejected": 9
+    },
+    "wildlife-audit": {
+      "clips": 90,
+      "canonical_correct": 63,
+      "variants": 360,
+      "changed_top_choices": 0,
+      "max_probability_delta": 0.0,
+      "binary_queries": 270,
+      "max_binary_delta": 0.0,
+      "local_negative_controls_rejected": 9
+    }
+  },
+  "head_sha256": "8df995bbbbf5992dcc2f21891b4689e14af6de8e4908b9feba028090447734d6"
+}

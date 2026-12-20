@@ -1091,3 +1091,16 @@ footer a > span { display: flex; margin: 0; }
   #workspace #preview.pairedPreview pre { font-size:10px; padding:6px; }
   #workspace #preview.pairedPreview .expand { padding:4px; }
 }
+
+#pdfRule {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 14px;
+  margin: 12px 0;
+  cursor: pointer;
+}
+#pdfRule[hidden] { display: none; }
+#pdfRule input { margin: 3px 0 0; width: 14px; height: 14px; flex: none; }
+#pdfRule small { display: block; margin-top: 4px; line-height: 1.45; color: var(--muted); }
+.answer .bars strong { overflow-wrap: anywhere; }

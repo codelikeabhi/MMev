@@ -60,10 +60,14 @@ def fit(
     if output.exists():
         raise ValueError(f"Output already exists: {output}")
     head = model.head
-    if getattr(head, "active", None) is not None or getattr(head, "exits", None):
+    if (
+        getattr(head, "active", None) is not None
+        or getattr(head, "exits", None)
+        or getattr(head, "probes", None)
+    ):
         raise ValueError(
             "This fit command only updates the shared layer. Use the original backbone "
-            "or benchmarks/flagship_v2.py to rebuild a checkpoint with exits."
+            "or the matching flagship recipe to rebuild a checkpoint with exits or probes."
         )
     trained = 0
     if train:

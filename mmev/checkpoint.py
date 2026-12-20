@@ -27,9 +27,15 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def packed_format(head):
+    if head.probes:
+        return "mmev-packed-v3"
+    return "mmev-packed-v2" if head.active is not None or head.exits else "mmev-packed-v1"
+
+
 class PackedCheckpoint(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    format: Literal["mmev-packed-v1", "mmev-packed-v2"]
+    format: Literal["mmev-packed-v1", "mmev-packed-v2", "mmev-packed-v3"]
     name: ModelId
     backbone: ModelId
     revision: str = Field(min_length=1, max_length=128)
@@ -70,7 +76,7 @@ def export_checkpoint(source: Path, output: Path, head, *, name, backbone, revis
         metadata = dict(head.metadata, backbone=backbone, revision=revision)
         save_file(head.state_dict(), str(folder / HEAD), metadata=metadata)
         bundle = PackedCheckpoint(
-            format="mmev-packed-v2" if head.active is not None or head.exits else "mmev-packed-v1",
+            format=packed_format(head),
             name=name,
             backbone=backbone,
             revision=revision,

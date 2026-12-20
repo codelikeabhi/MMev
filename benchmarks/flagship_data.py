@@ -29,7 +29,7 @@ def checked(path, expected):
     return path
 
 
-def text_cases(root: Path, *, confirm=False, extra=False):
+def text_cases(root: Path, *, confirm=False, extra=False, transfer=False):
     """Sample clean, representable question groups from Kev's decision-v2."""
     partitions = (
         ("train", "06aa8aa3b50a093fd24eb6899ef83159da94c669f1d6b0b90d9b1a1c083451d9"),
@@ -37,6 +37,10 @@ def text_cases(root: Path, *, confirm=False, extra=False):
     )
     if confirm:
         partitions = (("test", "cd7d129a84232e0c7a4e92b4840a6dfe14c8bb93c5d1904b526fa8c085325d2d"),)
+    if transfer:
+        partitions = (
+            ("development", "10e5a72102b844a167ade94c60cf4556cc63950b2ded17fb87bf96028cb557f1"),
+        )
     for source, checksum in partitions:
         if extra and source == "calibration":
             continue
@@ -59,7 +63,9 @@ def text_cases(root: Path, *, confirm=False, extra=False):
                 return hashlib.sha256(("mmev-v1/" + key).encode()).digest()
 
             keys = sorted(groups, key=rank)
-            if extra:
+            if transfer:
+                keys = keys[:80]
+            elif extra:
                 # Disjoint from v1, including the groups used for model selection.
                 keys = keys[16:80] if confirm else keys[40:168]
             else:
@@ -68,6 +74,8 @@ def text_cases(root: Path, *, confirm=False, extra=False):
                 split = "calibration" if source == "calibration" else "dev" if i >= 32 else "train"
                 if extra:
                     split = "audit" if confirm else "dev" if i >= 96 else "train"
+                if transfer:
+                    split = "transfer"
                 for row in groups[key]:
                     for q in row["questions"].values():
                         if isinstance(q["instructions"], dict):
@@ -131,7 +139,7 @@ def environment(root: Path, *, test=False):
             yield Item(split, "ESC-10", row["src_file"], _sound(row, criteria, folder))
 
 
-def images(root: Path):
+def images(root: Path, *, extra=False):
     import pyarrow.parquet as pq
 
     path = checked(
@@ -144,8 +152,9 @@ def images(root: Path):
     ]
     labels = table["label"].to_pylist()
     for category, label in enumerate(classes):
-        for i, idx in enumerate([j for j, y in enumerate(labels) if y == category][:32]):
-            split = "train" if i < 24 else "dev" if i < 28 else "calibration"
+        ids = [j for j, y in enumerate(labels) if y == category]
+        for i, idx in enumerate(ids[32:108] if extra else ids[:32]):
+            split = "train" if extra or i < 24 else "dev" if i < 28 else "calibration"
             file = path.parent / "sample.png"
             file.write_bytes(table["img"][idx]["bytes"].as_py())
             animal = label in {"bird", "cat", "deer", "dog", "frog", "horse"}
@@ -383,7 +392,7 @@ def paired_audio(root: Path, *, test=False, confirm=False):
                     )
 
 
-def paper_cases(root: Path, *, confirm=False, extra=False):
+def paper_cases(root: Path, *, confirm=False, extra=False, transfer=False):
     """Render existing training questions as a second view, preserving original groups."""
     import base64
     import io
@@ -392,7 +401,7 @@ def paper_cases(root: Path, *, confirm=False, extra=False):
 
     from PIL import Image, ImageDraw, ImageFont
 
-    for item in text_cases(root, confirm=confirm, extra=extra):
+    for item in text_cases(root, confirm=confirm, extra=extra, transfer=transfer):
         if item.source not in {"kev-trec", "kev-agnews", "kev-sst5"}:
             continue
         body = item.example.request.blocks[0].text
@@ -478,7 +487,7 @@ def confirmation(root: Path):
     yield from paired_audio(root, confirm=True)
 
 
-def test_images(root: Path, *, audit=False):
+def test_images(root: Path, *, audit=False, transfer=False):
     import pyarrow.parquet as pq
     from fresh_vision import SHA256, priority
 
@@ -489,12 +498,12 @@ def test_images(root: Path, *, audit=False):
     labels = table["label"].to_pylist()
     for category, label in enumerate(classes):
         ids = sorted((i for i, y in enumerate(labels) if y == category), key=priority)
-        for idx in ids[30:50] if audit else ids[10:30]:
+        for idx in ids[50:110] if transfer else ids[30:50] if audit else ids[10:30]:
             file = root / ("flagship/audit.png" if audit else "flagship/confirmation.png")
             file.write_bytes(table["img"][idx]["bytes"].as_py())
             question = choice("What is the main subject in this image?", classes, label)
             yield Item(
-                "audit" if audit else "confirm",
+                "transfer" if transfer else "audit" if audit else "confirm",
                 "cifar10",
                 f"test/{idx}",
                 labeled(dict(input=[media(file)], questions=dict(classify=question))),

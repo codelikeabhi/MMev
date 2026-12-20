@@ -1,0 +1,105 @@
+{
+  "summary": {
+    "prior_us": {
+      "pdfs": 60,
+      "positive": 30,
+      "answered": 60,
+      "deferred": 0,
+      "coverage": 1.0,
+      "correct": 60,
+      "accuracy_when_answered": 1.0,
+      "exact_values": 60,
+      "controls": {
+        "boundary_total": 120,
+        "boundary_answered": 120,
+        "boundary_correct": 120,
+        "unsupported": 180,
+        "false_accepts": 0
+      }
+    },
+    "fresh_us": {
+      "pdfs": 43,
+      "positive": 20,
+      "answered": 43,
+      "deferred": 0,
+      "coverage": 1.0,
+      "correct": 43,
+      "accuracy_when_answered": 1.0,
+      "exact_values": 43,
+      "controls": {
+        "boundary_total": 86,
+        "boundary_answered": 86,
+        "boundary_correct": 86,
+        "unsupported": 86,
+        "false_accepts": 0
+      }
+    },
+    "uk_conventional": {
+      "pdfs": 31,
+      "positive": 15,
+      "answered": 31,
+      "deferred": 0,
+      "coverage": 1.0,
+      "correct": 31,
+      "accuracy_when_answered": 1.0,
+      "exact_values": 31,
+      "controls": {
+        "boundary_total": 62,
+        "boundary_answered": 62,
+        "boundary_correct": 62,
+        "unsupported": 62,
+        "false_accepts": 0
+      }
+    },
+    "uk_index_linked": {
+      "pdfs": 7,
+      "positive": 0,
+      "answered": 0,
+      "deferred": 7,
+      "coverage": 0.0,
+      "correct": 0,
+      "accuracy_when_answered": null,
+      "exact_values": 0,
+      "controls": {
+        "boundary_total": 14,
+        "boundary_answered": 0,
+        "boundary_correct": 0,
+        "unsupported": 14,
+        "false_accepts": 0
+      }
+    }
+  },
+  "live": {
+    "head_sha256": "8df995bbbbf5992dcc2f21891b4689e14af6de8e4908b9feba028090447734d6",
+    "sources": {
+      "prior_us": {
+        "n": 60,
+        "model_correct": 30,
+        "combined_correct": 60,
+        "calculated": 60,
+        "deferred_correct": 0
+      },
+      "fresh_us": {
+        "n": 43,
+        "model_correct": 24,
+        "combined_correct": 43,
+        "calculated": 43,
+        "deferred_correct": 0
+      },
+      "uk_conventional": {
+        "n": 31,
+        "model_correct": 17,
+        "combined_correct": 31,
+        "calculated": 31,
+        "deferred_correct": 0
+      },
+      "uk_index_linked": {
+        "n": 7,
+        "model_correct": 7,
+        "combined_correct": 7,
+        "calculated": 0,
+        "deferred_correct": 7
+      }
+    }
+  }
+}

@@ -13,7 +13,7 @@ from safetensors.torch import load_file, save_file
 from torch import nn
 
 from . import transformers_backend as portable
-from .checkpoint import HEAD, MANIFEST, PackedCheckpoint
+from .checkpoint import HEAD, MANIFEST, PackedCheckpoint, packed_format
 from .exits import audio_prefix, match_exits, read_exits
 from .media import Part, decode
 from .ordering import balance
@@ -24,11 +24,13 @@ from .schema import (
     DecisionRequest,
     Noul,
     NoulAnswer,
+    PDFCalculation,
     Query,
     Result,
     ScoreAnswer,
 )
 from .support import Support
+from .vision import match_probes, pool, read_probes
 
 CHECKPOINT = "google/gemma-4-E2B-it"
 REVISION = "4adf15748de9e1a0097b6274cee9c15836c41c37"
@@ -110,6 +112,7 @@ class DecisionHead(nn.Module):
         self.register_buffer("original", self.weight.detach().clone(), persistent=False)
         self.support = None
         self.exits = nn.ModuleList()
+        self.probes = nn.ModuleList()
         self.register_buffer("active", None)
         self.register_buffer("bias", bias.detach()[ids].float().cpu() if bias is not None else None)
         self.softcap = softcap
@@ -186,6 +189,7 @@ class DecisionHead(nn.Module):
             ):
                 raise ValueError("Invalid modality selection")
             self.exits = read_exits(tensors)
+            self.probes = read_probes(tensors)
             self.load_state_dict(tensors)
         except (RuntimeError, KeyError) as exc:
             raise ValueError("Incompatible decision head tensors") from exc
@@ -357,10 +361,17 @@ class MMev:
                 packed=True,
             )
         self._bind_head(head)
-        if bundle and (bundle.format == "mmev-packed-v2") != bool(
-            self.head.exits or self.head.active is not None
-        ):
+        if bundle and bundle.format != packed_format(self.head):
             raise ValueError("Checkpoint version does not match head")
+        if self.head.probes:
+            if self.backend != "gemma":
+                raise ValueError("Vision probes require packed Gemma")
+            width = self.backbone.vision_tower.config.hidden_size * 2
+            if any(
+                p.center.numel() not in (width, width + self.head.weight.shape[1])
+                for p in self.head.probes
+            ):
+                raise ValueError("Vision probe does not match the backbone")
         if self.head.exits:
             if self.backend != "gemma":
                 raise ValueError("Audio exits require packed Gemma")
@@ -494,13 +505,7 @@ class MMev:
     @torch.no_grad()
     def encode(self, request: DecisionRequest):
         self._validate(request)
-        # Variable-length requests can leave multiple GiB in the Metal allocator.
-        if (
-            self.device is not None
-            and self.device.type == "mps"
-            and torch.mps.driver_allocated_memory() - torch.mps.current_allocated_memory() > 2**30
-        ):
-            torch.mps.empty_cache()
+        self._trim_device_cache()
         if self.backend == "transformers":
             return portable.encode(self, request)
         if self.backend == "custom":
@@ -508,7 +513,16 @@ class MMev:
         features, usage, _ = self._packed(request, {})
         return features, usage
 
-    def _packed(self, request, routes):
+    def _trim_device_cache(self):
+        # Variable-length requests can leave multiple GiB in the Metal allocator.
+        if (
+            self.device is not None
+            and self.device.type == "mps"
+            and torch.mps.driver_allocated_memory() - torch.mps.current_allocated_memory() > 2**30
+        ):
+            torch.mps.empty_cache()
+
+    def _packed(self, request, routes, probes=None):
         batch, ends, usage = pack(
             request, self.processor, self.backbone.config.text_config.sliding_window
         )
@@ -531,6 +545,16 @@ class MMev:
             features = output.last_hidden_state[0, ends.to(device)].float().cpu()
             audio = output.audio_outputs if routes else None
         early = {}
+        if probes:
+            visual = pool(output.image_outputs.last_hidden_state)
+            for i, (name, q) in enumerate(request.questions.items()):
+                if name in probes:
+                    logits = self.head(
+                        features[i : i + 1],
+                        [q],
+                        modalities=Support.modality([request.blocks[0].type]),
+                    )[0]
+                    early[name] = answer(q, probes[name](visual, features[i], logits).tolist())
         for name, route in routes.items():
             frames = (
                 audio.last_hidden_state
@@ -539,18 +563,36 @@ class MMev:
             )
             probs = route(frames, audio.attention_mask)
             # Choice balancing rotates presentation order after validation.
-            mapping = dict(zip(route.question.criteria, probs.tolist(), strict=True))
+            mapping = dict(zip(options(route.question), probs.tolist(), strict=True))
             q = request.questions[name]
-            early[name] = answer(q, [mapping[k] for k in q.criteria])
+            early[name] = answer(q, [mapping[k] for k in options(q)])
         return features, usage, early
 
     @torch.inference_mode()
-    def predict(self, request: DecisionRequest) -> Result:
+    def predict(self, request: DecisionRequest, *, compare_pdf_percentages=False) -> Result:
         if self.balance_choices:
             if self.backend == "custom":
                 raise ValueError("Option balancing requires a letter-based decision head")
-            return balance(request, self._predict)
-        return self._predict(request)
+            result = balance(request, self._predict)
+        else:
+            result = self._predict(request)
+        if compare_pdf_percentages:
+            from .numeric import compare_percentages
+
+            for name, rule in compare_percentages(request).items():
+                trace = PDFCalculation(
+                    field=rule.field,
+                    value=rule.value,
+                    operator=rule.operator,
+                    threshold=rule.threshold,
+                    page=rule.page,
+                    line=rule.line,
+                    model_noul=result.answers[name].noul,
+                )
+                result.answers[name] = NoulAnswer(
+                    noul=float(rule.result), confidence=1.0, calculation=trace
+                )
+        return result
 
     def _predict(self, request: DecisionRequest) -> Result:
         output_id = "mmev" if self.backend == "gemma" and request.model == "mmev" else self.model_id
@@ -574,9 +616,17 @@ class MMev:
             return Result(model=output_id, answers=answers, usage=None)
         early = {}
         routes = match_exits(request, self.head.exits)
-        if routes:
+        # A trained correction is tied to presentation order. Applying it on only
+        # one rotation would bias the other views of the same choice.
+        probes = match_probes(request, self.head.probes)
+        if self.balance_choices:
+            probes = {
+                k: v for k, v in probes.items() if not isinstance(request.questions[k], Choice)
+            }
+        if routes or probes:
             self._validate(request)
-            features, usage, early = self._packed(request, routes)
+            self._trim_device_cache()
+            features, usage, early = self._packed(request, routes, probes)
             if features is None:
                 return Result(model=output_id, answers=early, usage=usage)
         else:
@@ -595,5 +645,8 @@ class MMev:
         }
         return Result(model=output_id, answers=answers, usage=usage)
 
-    def decide(self, *, input, questions) -> Result:
-        return self.predict(DecisionRequest(input=input, questions=questions))
+    def decide(self, *, input, questions, compare_pdf_percentages=False) -> Result:
+        return self.predict(
+            DecisionRequest(input=input, questions=questions),
+            compare_pdf_percentages=compare_pdf_percentages,
+        )
