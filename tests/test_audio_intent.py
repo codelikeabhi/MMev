@@ -177,7 +177,9 @@ def test_context_rubrics_and_custom_checkpoints(exits):
     assert route([custom], DIGITS) is None
 
 
-def test_packed_model_preserves_mixed_questions(checkpoint, tmp_path, monkeypatch):
+def test_packed_model_preserves_mixed_questions(
+    checkpoint, tmp_path, monkeypatch, assert_answers_close
+):
     path = tmp_path / "sample.wav"
     with wave.open(str(path), "wb") as w:
         w.setparams((1, 2, 16000, 0, "NONE", ""))
@@ -216,7 +218,6 @@ def test_packed_model_preserves_mixed_questions(checkpoint, tmp_path, monkeypatc
     mixed = engine.decide(input=clip, questions={**known, "unknown": unknown}).answers
     for key, result in early.items():
         assert mixed[key] == result
-    assert (
-        mixed["unknown"]
-        == engine.decide(input=clip, questions={"unknown": unknown}).answers["unknown"]
-    )
+    # Only the language model fallback changes sequence length between these runs.
+    solo = engine.decide(input=clip, questions={"unknown": unknown}).answers["unknown"]
+    assert_answers_close(mixed["unknown"], solo, atol=5e-4)
